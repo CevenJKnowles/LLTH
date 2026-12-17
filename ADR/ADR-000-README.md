@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.72
+version: v1.73
 canonical: true
 scope: llth
 audience:
@@ -64,7 +64,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation**
   Path: `$LLTH_HOME/ADR/ADR-007-storage-and-memory-directory-tree-and-confirmation.md`
-  Status: amended (v1.14 — one root with `LLTH/` and `user/`, a movable default location, readable settings, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
+  Status: amended (v1.15 — one root with `LLTH/` and `user/`, a movable default location, readable settings in three files with a version key, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
 
 - **ADR-008 — Document Intake, Conversion and Filing**
   Path: `$LLTH_HOME/ADR/ADR-008-document-intake-conversion-and-filing.md`

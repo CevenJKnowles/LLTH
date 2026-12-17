@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.14
+version: v1.15
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-11-08"
+updated: "2026-12-17"
 tags:
   - llth
   - adr
@@ -25,15 +25,17 @@ relationships:
     - ADR-006
     - DOC-OVW-019
     - DOC-OVW-020
+    - ADR-013
 provenance:
   - human
+  - Claude Opus 5.5 (assist)
 ---
 
 # ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation
 
 ## Status
 
-Amended (v1.14)
+Amended (v1.15)
 
 ---
 
@@ -61,7 +63,7 @@ Plain folders and files fit the project's openness and the designer's wish to se
 ### §1 The root, and where it lives
 
 - LLTH's memory and storage files live under **one root folder**.
-- **The root has a default location inside `$LLTH_HOME`, and the user may choose to move it** at installation. The name of the default folder is open.
+- **The root has a default location inside `$LLTH_HOME`, the folder `data/`, and the user may choose to move it** at installation (ADR-013 §7).
 - **A tiny pointer file kept beside the code holds the root's location and nothing else.** It is how the code finds the root when it has been moved. Everything else is read from `LLTH/settings/`.
 - The root has exactly two parts, `LLTH/` and `user/`.
 
@@ -110,10 +112,22 @@ The two parts and the four user folders are the designer's; the folders below th
 
 ### §5 Settings
 
-- Settings are **plain readable files, JSON or similar, in `LLTH/settings/`**.
+- Settings are **plain readable JSON files in `LLTH/settings/`**.
 - The code reads each setting from there and from nowhere else, so that **a change to a setting file changes behaviour where it applies**.
-- The settings include the last-used expert and the accessibility setting that ADR-006 needs, the options the user chose at installation for memory and documents, and how far automatic reaches (§6).
-- **At installation the user chooses** where the files live (§1) and how memory and documents are handled: how far "automatic" reaches (§6), for example whether sessions may update memory automatically or must ask before saving.
+- **At installation the user chooses** where the files live (§1) and how far "automatic" reaches (§6), for memory and for documents separately (ADR-013 §7).
+
+**Three files, split by who writes them.** LLTH never rewrites a file that the installer or the user writes, so a hand edit is never overwritten.
+
+| File | Written by | Keys |
+|---|---|---|
+| `servers.json` | the installer; the user may tune it | `port` of `llama-server`, `binary`, `temperature_stop_c`, and the servers of ADR-005 §4 (`label`, `short`, `load_seconds`, `args`) |
+| `app.json` | the installer, from the answers of ADR-013 §7; the user may edit it | `port` of the page, `ocr_model` (`best` or `fast`), `confirm_reach` with `memory` and `documents`, each `new`, `change` or `all` |
+| `state.json` | LLTH, while it runs | `last_expert` (the file stem of an expert), `accessibility` (`always_highlight`, `true` or `false`) |
+
+- **`confirm_reach`** names how far automatic reaches (§6): `new` is kind 1, `change` is kinds 1 and 2, `all` is kinds 1 to 3. The default is `new`.
+- **A missing `state.json`** means the defaults: the first expert (Writing) and no permanent highlight.
+- **Every JSON file LLTH reads from the root,** the three settings files and the expert files of ADR-006 §4, **carries `"version": 1`** and is read strictly: broken JSON, an unknown key, a missing key or a wrong value stops LLTH with a message that names the file and the key. A later format gets a new version number, and the installer upgrades older files when it runs again (ADR-013 §11).
+- The location of the root is not a setting: it is in the pointer file (§1).
 
 ### §6 Who changes what, and how
 
@@ -216,3 +230,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.12 | 2026-11-07 | Amended after ADR-009 (export): the tree gains `user/preferences/templates/`, for the user's export styles and other templates, wherever a template helps (designer). Its subfolders are decided when it is built. No other decision changed. |
 | v1.13 | 2026-11-07 | Editorial revision for publication. |
 | v1.14 | 2026-11-08 | §8 (left for the build) removed: it listed details not yet decided, which is not a decision. |
+| v1.15 | 2026-12-17 | §5 gains the settings schema: three files split by who writes them (`servers.json`, `app.json`, `state.json`) with their keys, `confirm_reach` values, defaults for a missing `state.json`, and a version key with strict reading for every JSON file LLTH reads from the root, the expert files included; §1 names the default root folder `data/` (ADR-013) (designer). |
