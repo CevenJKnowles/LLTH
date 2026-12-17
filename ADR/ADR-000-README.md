@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.70
+version: v1.72
 canonical: true
 scope: llth
 audience:
@@ -11,12 +11,13 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-17"
 tags:
   - governance
   - adr
 provenance:
   - human
+  - Claude Opus 5.5 (assist)
 ---
 
 # Architecture Decision Records (ADR)
@@ -84,3 +85,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 - **ADR-012 — Code Checks in Continuous Integration**
   Path: `$LLTH_HOME/ADR/ADR-012-code-checks-in-continuous-integration.md`
   Status: accepted (v1.6 — lint, format and tests with stand-ins on every push and pull request, no GPU and no model; pytest, ruff, every supported Python version, a `code-check.yml` workflow)
+
+- **ADR-013 — Installer, Downloads, Locations and First-Run Choices**
+  Path: `$LLTH_HOME/ADR/ADR-013-installer-downloads-locations-and-first-run-choices.md`
+  Status: accepted (v1.12 — one folder, no `sudo`, every download pinned in one manifest and checked by SHA-256, four questions at installation)
