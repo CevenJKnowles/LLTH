@@ -3,7 +3,7 @@ id: ADR-008
 title: Document Intake, Conversion and Filing
 type: adr
 status: amended
-version: v1.28
+version: v1.29
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -30,13 +30,14 @@ relationships:
     - DOC-IMPL-011
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-008 — Document Intake, Conversion and Filing
 
 ## Status
 
-Amended (v1.28)
+Amended (v1.29)
 
 ---
 
@@ -57,7 +58,7 @@ The designer wants to hand documents to LLTH, such as PDFs and scans, and have L
 
 ### Rationale
 
-Converting at intake gives each document one clean Markdown file with a small JSON file for its formatting, which any expert can open cheaply. The research shows that no single small tool covers every format: Pandoc converts the office and markup formats but cannot read PDF; PDFs with a text layer are read by a small library; scans need OCR, for which Tesseract is the default choice (left to a later version, §4a). A layered toolkit, each layer small and with a permissive or arm's-length licence, covers the designer's list on any machine. Keeping the original beside the converted files means a doubtful conversion can always be checked or redone.
+Converting at intake gives each document one clean Markdown file with a small JSON file for its formatting, which any expert can open cheaply. The research shows that no single small tool covers every format: Pandoc converts the office and markup formats but cannot read PDF; PDFs with a text layer are read by a small library; scans need OCR, for which Tesseract is the default choice (§4a). A layered toolkit, each layer small and with a permissive or arm's-length licence, covers the designer's list on any machine. Keeping the original beside the converted files means a doubtful conversion can always be checked or redone.
 
 ---
 
@@ -69,7 +70,7 @@ Intake takes a document the user has handed to LLTH, reads it, converts it to Ma
 
 ### §2 The formats
 
-Intake covers `.md`, `.docx`, `.pdf` (with a text layer), `.odt`, `.txt` and `.tex`, and code files, which are read as plain text. **Scanned pages and photographs are not covered in the first version;** they wait for the OCR update of §4a.
+Intake covers `.md`, `.docx`, `.pdf` (with a text layer), `.odt`, `.txt` and `.tex`, and code files, which are read as plain text. Scans and photographs (PNG, JPEG and TIFF files) and the pages of a PDF that have no text layer are read by OCR (§4a).
 
 ### §3 How a document comes in
 
@@ -82,47 +83,44 @@ Intake covers `.md`, `.docx`, `.pdf` (with a text layer), `.odt`, `.txt` and `.t
 
 The default toolkit is a small layer for each kind of file, each called by LLTH's own code:
 
-- **Scans and photographs** are **not in the default toolkit of the first version.** OCR with Tesseract is an anticipated update, recorded in §4a.
-- **PDFs:** **pypdfium2** (Apache-2.0 or BSD-3, binary wheels). It reads the text of a PDF that already has a text layer, which needs no OCR. (It can also render the pages of a scanned PDF to images, which the OCR update of §4a will use.)
+- **Scans and photographs** are read by OCR with Tesseract (§4a).
+- **PDFs:** **pypdfium2** (Apache-2.0 or BSD-3, binary wheels). It reads the text of each PDF page that has a text layer, which needs no OCR, reports the pages that have none, and renders those pages to images for OCR (§4a).
 - **Office and markup documents** (`.docx`, `.odt`, `.tex`, `.md`, `.html`): **Pandoc** (a statically linked binary, 34.4 MB for the Linux release, GPL-2.0-or-later, called as a separate program). It cannot read PDF. A `.md` file is already Markdown, so intake only adds the frontmatter and the JSON file.
 - **`.txt` and code files:** read as text, with the encoding detected by **charset-normalizer** (MIT, pure Python), so that German files saved as Windows-1252 or Latin-1 read correctly.
 
 - **Upgrades, not defaults:** **Docling** (MIT; many formats, layout and tables; built on PyTorch, install size not found) may be offered as an optional heavier tier for layout- and table-aware conversion. Small OCR vision models served through llama.cpp, such as PaddleOCR-VL and Granite-Docling, are noted as a possible later upgrade; they are not chosen, because no official GGUF, no CPU figures and no confirmed German were found.
 - **Licences:** only free and open-source programs. Anything linked into LLTH's own Apache-2.0 code must have a licence compatible with it, which excludes AGPL libraries such as PyMuPDF. A program called as a separate process (Pandoc, GPL) is kept at arm's length, and **the installer ships each GPL program's licence notice and a link to its source.** Licences are checked at release.
-- **The installer provides the toolkit inside LLTH's own folder.** **Pandoc** is the static release binary; **pypdfium2** and **charset-normalizer** are Python wheels installed into LLTH's own virtual environment. The installer is its own ADR; this clause fixes only what it provides. (Tesseract and its language data are added by the OCR update, §4a.)
+- **The installer provides the toolkit inside LLTH's own folder.** **Pandoc** is the static release binary; **pypdfium2**, **charset-normalizer** and **tesserocr** are Python wheels installed into LLTH's own virtual environment; the English language data is described in §4a. The installer is its own ADR (ADR-013); this clause fixes only what it provides.
 
-### §4a Anticipated update: OCR for scans and photographs
+### §4a OCR for scans and photographs
 
-OCR is **not part of the first version.** It is an anticipated update. The decisions made for it so far are:
-
-- **Reading:** **OCR with Tesseract** (Apache-2.0, more than 100 languages with German listed) (`DOC-OVW-019` DI-4) for PNG, JPEG and TIFF files and for the pages of a scanned PDF, which pypdfium2 renders to images. OCR is a **single pass**, and the doubtful words are marked from Tesseract's own confidence for each word. Further passes with other settings may be added if a trial on real scans shows that the confidence misses too much.
-- **Languages:** the user chooses the OCR languages at installation, from those Tesseract offers, and can add more later in `LLTH/settings/`; the installer adds the data for each. English is the default.
-- **Installer:** Tesseract comes from the `tesserocr` Python wheel (MIT), which bundles Tesseract and Leptonica, installed into LLTH's own virtual environment; its language data is downloaded from `tessdata_fast` (Apache-2.0) into LLTH's folder. A trial install must first show which Tesseract version and which language data the wheel bundles (see Implementation notes).
+- **Reading:** **OCR with Tesseract** (Apache-2.0) (`DOC-OVW-019` DI-4) for PNG, JPEG and TIFF files and for the pages of a PDF that have no text layer, which pypdfium2 renders to images. OCR is a **single pass**, and the doubtful words are marked from Tesseract's own confidence for each word. Further passes with other settings may be added if a trial on real scans shows that the confidence misses too much.
+- **A PDF is read page by page.** A page with a text layer is read directly; a page without one is read by OCR. Only the OCR pages carry doubtful-word marks, and the quality summary counts both kinds of page (§5). A document with any OCR page is reviewed as an OCR document (§6).
+- **Language:** English only. The installer provides English data and asks for no language. Other languages are not part of this version.
+- **Installer:** Tesseract comes from the `tesserocr` Python wheel (MIT), which bundles Tesseract and Leptonica and carries no language data. The English data (`eng.traineddata`) comes from Tesseract's official data sets (Apache-2.0) at a pinned tag: `tessdata_best` by default, or `tessdata_fast` if the user chooses it at installation (ADR-013 §7 and §12).
 - **Review:** the review screen marks the doubtful words, with N and P to jump between them. Every OCR document that the user chooses to file is reviewed, in every Confirm setting.
+- **Correcting a word:** the review text is ordinary editable text. N and P move the cursor to the next marked word, and the user retypes it; any other word can be corrected the same way. Where the Tesseract library provides alternative readings of a word, a menu of the kind `/mode` opens offers them, with a choice to type another word. Whether the library provides alternatives is checked at build; without them the menu is not built. The text is filed as the user edited it.
 - **In the chat:** a scan or photograph used in the chat is read by the same single OCR pass, without the review, and the interface says that the text has not been reviewed and that the doubtful words are not marked. If a trial on real scans shows too many misreads reaching answers, a review before attaching may be added as an option.
-- **Correcting a doubtful word** on the review screen is not designed yet.
-
-**Until the OCR update exists,** a scan, photograph or scanned PDF that the user drops or opens is **declined with a plain message** in the chat, "Scanned document reading is unavailable in this current version.", and nothing is filed or attached. Recognising a scanned PDF means finding that it has no text layer, which pypdfium2 can report.
 
 ### §5 The converted files
 
 - Each document becomes a **Markdown (`.md`) file with YAML frontmatter** for the text details and a **JSON file beside it** with the formatting data, with pointers between them (`DOC-OVW-019` DI-3).
 - The converted files **share one name stem** with the original (for example `2026-11-07-tenancy-agreement.pdf`, `.md` and `.json`) and live in `converted/` (ADR-007 §4).
-- **The frontmatter holds:** the **title** (the file name or the first heading), the **date taken in**, the **kind of source** (the file extension), the **method** (text layer or conversion; OCR once the update of §4a exists), the **language** (the OCR language used; empty until then), the **checksum of the original** (a standard hash) and a **one-line quality summary** that LLTH's own code writes from counts, for example "text layer, 12 pages, 4,310 words" (with OCR later, "OCR, 14 doubtful words out of 1,820").
-- **The JSON holds** page breaks (and, once OCR exists, the flagged words with their confidence). **It has no table positions,** because none of the default tools finds tables; only the optional Docling tier could supply them.
+- **The frontmatter holds:** the **title** (the file name or the first heading), the **date taken in**, the **kind of source** (the file extension), the **method** (text layer, conversion or OCR), the **language** (the OCR language used, `eng`; empty for a document without OCR), the **checksum of the original** (a standard hash) and a **one-line quality summary** that LLTH's own code writes from counts, for example "text layer, 12 pages, 4,310 words", "OCR, 14 doubtful words out of 1,820" or, for a PDF with both, "text layer 10 pages, OCR 2 pages, 14 doubtful words".
+- **The JSON holds** page breaks and the flagged words with their confidence. **It has no table positions,** because none of the default tools finds tables; only the optional Docling tier could supply them.
 - **Reading a document into a model:** a document is read whole if it fits in the free context with room left for the reply, worked out from the live token count that the interface already shows; otherwise it is read in sections. For any document that does not fit, an **outline with page and line positions is built at intake**, not later. The interface says when a file is too long to load whole.
 
 ### §6 The review
 
 - **LLTH shows the information it has extracted, and the user confirms it. Once the user confirms, the document is filed.** Until then the original is kept, so a result that looks wrong can be converted again with other settings.
-- **The review screen** shows the extracted text. In the first version every document has a text layer or is converted, so the review follows the Confirm setting. The marking of doubtful words, and the rule that every OCR document is reviewed in every Confirm setting, belong to the OCR update (§4a).
+- **The review screen** shows the extracted text as editable text. A document read by OCR has its doubtful words marked, with N and P to jump between them (§4a), and is reviewed in every Confirm setting. Any other document follows the Confirm setting.
 - **Text in a document is data, not instructions.** LLTH passes a document's text to a model inside clear markers and labels it as a document. How well the K2 models respect this is **untested.** What a model reads from a document never acts by itself: any change still goes through the confirmation of ADR-007 §6.
 
 ### §6a Using a document in the chat without filing it
 
 - **"Use it in this chat" holds the document in memory only.** The converted text is held in memory for the current conversation, passed to the model under the markers and label of §6, and counted in the context line at once. Nothing is written to disk. The user types the instruction after the document is attached. The reading rule is the one of §5: a document that fits in the free context, with room for the reply, is attached whole; otherwise LLTH says in the chat that it is too long to load whole, builds the outline in memory, and reads it in sections. The reading rule is the same for a filed and an unfiled document.
 - **An attached document stays until `/clear` or until LLTH closes, and can be filed from the chat.** Then it is discarded. While it is attached, the user can file it without dropping it again: the command **`/save`** files it, and the document follows the steps of §6 and §7 from there. `/save` with nothing attached says so. LLTH does not file an attached document by itself.
-- **Scans and photographs used in the chat** wait for the OCR update (§4a). The review of §6 belongs to filing only.
+- **Scans and photographs used in the chat** are read by OCR without the review (§4a). The review of §6 belongs to filing only.
 
 ### §7 Originals
 
@@ -132,7 +130,7 @@ OCR is **not part of the first version.** It is an anticipated update. The decis
 ### §8 Out of scope
 
 - **Screenshots and audio** are out of scope for now (`DOC-OVW-019` DI-6).
-- **Scans, photographs and OCR** are out of scope for the first version and anticipated as an update (§4a).
+- **OCR languages other than English**, and a choice of language at installation.
 
 ---
 
@@ -143,26 +141,26 @@ OCR is **not part of the first version.** It is an anticipated update. The decis
 - Each document is read once and then cheap to use, with one clean Markdown file and a JSON file for its formatting.
 - The original is always kept, so a doubtful conversion can be checked or redone.
 - The user confirms what LLTH takes as true.
-- The toolkit is small, free and open source, runs on Linux, macOS and 64-bit Windows apart from the gaps listed below, and covers every format the designer named except scans and photographs, which wait for the OCR update (§4a).
+- The toolkit is small, free and open source, runs on Linux, macOS and 64-bit Windows apart from the gaps listed below, and covers every format the designer named, scans and photographs included (§4a).
 - A document that tries to give a model instructions meets the confirmation of ADR-007.
 
 ### Negative
 
-- **The first version cannot read scans or photographs.**
+- **OCR reads English only.**
 - **The conversion does not reproduce the look of the original page;** exports come from the cleaned Markdown, not the original.
 - **No single tool covers everything:** Pandoc cannot read PDF, and PDF text extraction is a separate step, so LLTH has to choose the right tool for each file.
 - **`.tex` with custom macros may convert imperfectly** to Markdown.
-- **For the OCR update:** each OCR language adds a data file. Only Tesseract's German support was confirmed from its own pages; the lighter ONNX engines (RapidOCR, PaddleOCR) could not be confirmed for German and are not chosen. The doubtful words are only as good as the confidence of a single OCR pass.
+- **OCR:** the English data file is 15.4 MB (`tessdata_best`) or 4.1 MB (`tessdata_fast`). The lighter ONNX engines (RapidOCR, PaddleOCR) are not chosen. The doubtful words are only as good as the confidence of a single OCR pass, and OCR speed and accuracy on real scans are unmeasured.
 - **Originals stay on disk** for as long as the user keeps them, so sensitive documents are not destroyed by LLTH.
 - **The review adds a step** before a document is filed.
 - **Long documents** do not fit a model's context whole; they need the outline and section reading.
-- **Platform coverage has gaps.** pypdfium2 and charset-normalizer have wheels for Linux, macOS and Windows on common processors; Pandoc's arm64 build is a possible gap. For the OCR update, the `tesserocr` wheels cover Linux x86-64 and aarch64, macOS (Intel and Apple Silicon, built for macOS 15 or newer) and 64-bit Windows, but not Windows on ARM. LLTH as a whole is intended for any machine and tested on Linux only (`DOC-IMPL-011` §10).
+- **Platform coverage has gaps.** pypdfium2 and charset-normalizer have wheels for Linux, macOS and Windows on common processors; Pandoc's arm64 build is a possible gap. The `tesserocr` wheels cover Linux x86-64 and aarch64, macOS (Intel and Apple Silicon, built for macOS 15 or newer) and 64-bit Windows, but not Windows on ARM. LLTH as a whole is intended for any machine and tested on Linux only (`DOC-IMPL-011` §10).
 - **The research was not a benchmark:** accuracy, speed and installed size on real documents are unmeasured.
 
 ### Implementation notes
 
-- **Before the OCR update (§4a),** a trial `pip install` of `tesserocr` in a scratch virtual environment must show which Tesseract version the wheel bundles and whether it includes any language data; none of that is stated on its page. Installing anything, even into a virtual environment, is the user's decision. The trial is not needed for the first version.
-- A few real documents (a text PDF, a Word file, a `.tex` file) should be run through the chosen tools before the design is built, to see the quality and to check how well pypdfium2 reads them. A scanned page is added to that set for the OCR update.
+- **The `tesserocr` wheel** was inspected without installing it (2026-12-17): it bundles Tesseract 5.5.4 and Leptonica and carries no language data. OCR has not been run on the reference machine.
+- A few real documents (a text PDF, a Word file, a `.tex` file) should be run through the chosen tools before the design is built, to see the quality and to check how well pypdfium2 reads them. A scanned page and a PDF with both text and scanned pages are added to that set.
 - The evidence, with each figure marked as read, measured or estimated, is in `DOC-IMPL-011`. Several facts there are unconfirmed (poppler's licence, Docling's installed size, the vision models' CPU use) and are re-checked when the installer is decided.
 - ADR-007's tree needs no change: there is no inbox.
 
@@ -183,7 +181,6 @@ OCR is **not part of the first version.** It is an anticipated update. The decis
 - Export to PDF, DOCX, ODT or HTML (its own ADR).
 - Screenshots and audio.
 - Handwriting recognition.
-- OCR in the first version (anticipated, §4a).
 - Reproducing the look of the original page.
 - Guaranteeing that OCR is correct.
 - The installer and how the programs reach a user's machine.
@@ -193,8 +190,8 @@ OCR is **not part of the first version.** It is an anticipated update. The decis
 
 ## 5. Options considered
 
-### Option A — A layered toolkit: Pandoc, a PDF text library, Tesseract, with the original kept (chosen; Tesseract deferred to the update of §4a)
-Small, free, open source and portable; covers every format the designer named; the user confirms the result. The first version ships the layers without Tesseract.
+### Option A — A layered toolkit: Pandoc, a PDF text library, Tesseract, with the original kept (chosen)
+Small, free, open source and portable; covers every format the designer named; the user confirms the result.
 
 ### Option B — Docling as the default for everything
 Not chosen as the default: it is MIT and covers many formats, but it is built on PyTorch and no install size or CPU behaviour was found. Kept as an optional upgrade (§4).
@@ -221,3 +218,4 @@ Not chosen: the designer wants conversion at intake so that the model does not c
 | v1.26 | 2026-11-07 | OCR with Tesseract is removed from the first version and recorded as an anticipated update (§4a). A scan, photograph or scanned PDF is declined with the message "Scanned document reading is unavailable in this current version." |
 | v1.27 | 2026-11-07 | Editorial revision for publication. |
 | v1.28 | 2026-11-07 | The amendments v1.19 to v1.27 are accepted by the designer as written. Status stays `amended`. |
+| v1.29 | 2026-12-18 | OCR with Tesseract moves into the first version (§4a): English only, `tessdata_best` by default with `tessdata_fast` at installation, a PDF read page by page, the review text editable with the alternative readings as a shortcut where the library provides them. The decline message and the OCR update are removed (§2, §4, §6, §6a, §8, Non-goals, Options) (designer). |

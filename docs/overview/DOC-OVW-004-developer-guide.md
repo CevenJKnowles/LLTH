@@ -3,7 +3,7 @@ id: DOC-OVW-004
 title: Developer Guide
 type: overview
 status: active
-version: v1.21
+version: v1.22
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-27"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - developer-guide
@@ -25,6 +25,7 @@ relationships:
     - DOC-IMPL-006
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # LLTH developer guide
@@ -134,7 +135,7 @@ Acer ConceptD 7 (CN715-71): i7-9750H (6 cores / 12 threads), RTX 2060 Mobile 6 G
 | `ADR-005` | Fleet selection: K2 3.7B and K2 MoVA, four experts chosen by the user from a menu, no automatic routing | amended (v1.5) |
 | `ADR-006` | Interface: a local web page (FastAPI and one HTML file), localhost only; the Confirm setting from ADR-007; document intake from ADR-008; the export menu from ADR-009 | amended (v1.18) |
 | `ADR-007` | Storage and memory: one root with `LLTH/` and `user/`, a movable default location, readable settings, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation | amended (v1.13) |
-| `ADR-008` | Document intake: dropping a file onto the window or `/open`; pypdfium2, Pandoc and charset-normalizer, provided inside LLTH's folder; a review before filing; originals kept; OCR for scans is an anticipated update | amended (v1.28) |
+| `ADR-008` | Document intake: dropping a file onto the window or `/open`; pypdfium2, Pandoc and charset-normalizer, provided inside LLTH's folder; a review before filing; originals kept; OCR with Tesseract for scans and photographs, English only | amended (v1.29) |
 | `ADR-009` | Export: PDF, DOCX, ODT and HTML with Pandoc and Typst, the browser's print as a fallback, templates in `user/preferences/templates/` | amended (v1.3) |
 | `ADR-010` | Documentation checks in continuous integration: one workflow and a standard-library script | accepted (v1.6) |
 
@@ -154,8 +155,7 @@ Updates that may follow the first version. None is scheduled. Contributions are 
 
 | Anticipated update | What it would add | Recorded in |
 |---|---|---|
-| OCR for scans and photographs | Reading scans, photographs and scanned PDFs with Tesseract, the doubtful-word review and the OCR languages. The first version declines them with a message. | `ADR-008` §4a |
-| Correcting a doubtful word | Fixing a word on the review screen; not designed yet. | `ADR-008` §4a |
+| OCR in other languages | OCR languages other than English and a choice of language at installation. | `ADR-008` §4a, `ADR-013` §12 |
 | A heavier document tier | Docling as an optional tier for layout- and table-aware conversion. | `ADR-008` §4 |
 | OCR vision models | Small OCR vision models served through llama.cpp, if they prove themselves. | `ADR-008` §4, Option D |
 | Native tool calling | Letting a model call tools (write, save, delete, move) through the engine's built-in support. | `ADR-007` Non-goals |
