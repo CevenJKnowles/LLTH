@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.73
+version: v1.76
 canonical: true
 scope: llth
 audience:
@@ -11,13 +11,14 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-12-17"
+updated: "2026-12-18"
 tags:
   - governance
   - adr
 provenance:
   - human
   - Claude Opus 5.5 (assist)
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # Architecture Decision Records (ADR)
@@ -56,23 +57,23 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-005 — Fleet Selection, Roles and Category Profiles**
   Path: `$LLTH_HOME/ADR/ADR-005-fleet-selection-roles-and-category-profiles.md`
-  Status: amended (v1.5 — K2 3.7B steward and K2 MoVA specialist, four experts, no automatic routing; command `/mode`)
+  Status: amended (v1.6 — K2 3.7B steward and K2 MoVA specialist, four experts, no automatic routing; command `/mode`)
 
 - **ADR-006 — Interface, a Local Web Page with an Expert Menu**
   Path: `$LLTH_HOME/ADR/ADR-006-interface-local-web-page-and-expert-menu.md`
-  Status: amended (v1.18 — local web page, FastAPI and one HTML file, localhost only; the Confirm setting from ADR-007; document intake from ADR-008, with a drop or a file chooser; the export menu from ADR-009; depends on ADR-005)
+  Status: amended (v1.19 — local web page, FastAPI and one HTML file, localhost only; the Confirm setting from ADR-007; document intake from ADR-008, with a drop or a file chooser; the export menu from ADR-009; depends on ADR-005)
 
 - **ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation**
   Path: `$LLTH_HOME/ADR/ADR-007-storage-and-memory-directory-tree-and-confirmation.md`
-  Status: amended (v1.15 — one root with `LLTH/` and `user/`, a movable default location, readable settings in three files with a version key, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
+  Status: amended (v1.16 — one root with `LLTH/` and `user/`, a movable default location, readable settings in three files with a version key, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
 
 - **ADR-008 — Document Intake, Conversion and Filing**
   Path: `$LLTH_HOME/ADR/ADR-008-document-intake-conversion-and-filing.md`
-  Status: amended (v1.28 — dropping a file onto the window or a file chooser, a layered toolkit of free tools for .md, .docx, .pdf (text layer), .odt, .txt and .tex, OCR for scans an anticipated update, conversion to Markdown with a JSON formatting file, review before filing, originals kept; depends on ADR-007)
+  Status: amended (v1.29 — dropping a file onto the window or a file chooser, a layered toolkit of free tools for .md, .docx, .pdf (text layer), .odt, .txt and .tex, OCR with Tesseract for scans and photographs (English only, a PDF read page by page, an editable review), conversion to Markdown with a JSON formatting file, review before filing, originals kept; depends on ADR-007)
 
 - **ADR-009 — Export, Formats and the PDF Engine**
   Path: `$LLTH_HOME/ADR/ADR-009-export-formats-and-pdf-engine.md`
-  Status: amended (v1.3 — export to PDF, DOCX, ODT and HTML with Pandoc and Typst, the browser's print as a fallback; depends on ADR-007 and ADR-008)
+  Status: amended (v1.4 — export to PDF, DOCX, ODT and HTML with Pandoc and Typst, the browser's print as a fallback; depends on ADR-007 and ADR-008)
 
 - **ADR-010 — Documentation Checks in Continuous Integration**
   Path: `$LLTH_HOME/ADR/ADR-010-documentation-checks-in-continuous-integration.md`

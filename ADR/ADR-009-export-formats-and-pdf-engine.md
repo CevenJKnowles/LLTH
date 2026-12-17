@@ -3,7 +3,7 @@ id: ADR-009
 title: Export, Formats and the PDF Engine
 type: adr
 status: amended
-version: v1.3
+version: v1.4
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -28,13 +28,14 @@ relationships:
     - DOC-IMPL-011
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-009 — Export, Formats and the PDF Engine
 
 ## Status
 
-Amended (v1.3)
+Amended (v1.4)
 
 ---
 
@@ -83,9 +84,9 @@ An export is a **new file in the `outputs/` folder** of the project, or in `user
 3. **Formats at no extra cost:** Pandoc also writes Markdown, plain text and LaTeX source, so the menu offers `.md`, `.txt` and `.tex` as well, with no new dependency.
 4. **The look, and templates:** LLTH ships a plain default reference document for DOCX and ODT. **Templates live in `user/preferences/templates/`, wherever a template helps:** the user's own reference `.docx` or `.odt` for every export, a Typst template for PDF, a stylesheet for HTML, and later starting points for letters and other documents. The usual export format goes in `defaults.md`. The subfolders are decided when this is built.
 5. **HTML** is exported as one self-contained file (`--standalone` with `--embed-resources`).
-6. **Typst is provided by the installer** as a program inside LLTH's folder. Its release files, platforms and package behaviour were not confirmed (see Consequences), so this clause waits on a trial download.
+6. **Typst is provided by the installer** as a program inside LLTH's folder: the pinned release binary for the user's platform (ADR-013 §13).
 7. **When Typst is missing, LLTH says so** and offers the browser's print-to-PDF. The browser saves the file where the user chooses, which may be outside the root, so LLTH cannot place that file in `outputs/` itself.
-8. **LLTH makes no claim that its PDF files are accessible.** Typst's pages read do not say whether it produces tagged PDF, PDF/A or PDF/UA, so this is checked before any claim is made; DOCX and HTML keep their headings and structure.
+8. **LLTH makes no claim that its PDF files are accessible.** Typst writes tagged PDF by default and can enforce PDF/UA-1, and no file exported by LLTH has been checked against the standard. DOCX and HTML keep their headings and structure.
 9. **Fonts:** exports use Typst's embedded fonts, plus the machine's own fonts for other scripts. A document in a script those fonts lack may show missing glyphs; LLTH warns the user before exporting.
 
 ---
@@ -101,7 +102,7 @@ An export is a **new file in the `outputs/` folder** of the project, or in `user
 
 ### Negative
 
-- **Typst's own pages leave gaps:** no release file names or sizes, no statement of platforms, no word on offline package use or on PDF accessibility. Whether the installer can provide it on every machine is **unconfirmed**.
+- **No Typst export has been run.** Its release files, options and offline behaviour were read from its release page and source (ADR-013 §13), not run.
 - **Pandoc's manual does not describe the Typst route:** it lists `typst` as a valid PDF engine but states no requirement for it, so the working combination has to be tried.
 - **PDF accessibility is unverified.**
 - **Exports do not reproduce the original's look,** because they come from cleaned Markdown.
@@ -113,7 +114,7 @@ An export is a **new file in the `outputs/` folder** of the project, or in `user
 ### Implementation notes
 
 - A trial export of a few real documents (a letter with a table, a longer text with headings, one with German umlauts and one with math) to DOCX, ODT, HTML and PDF should be done before the design is built.
-- Typst should be checked for its release files by platform, its package behaviour offline, and its PDF standards (the accessibility guide on its site was not read).
+- A real export through Pandoc and Typst, checked with a PDF/UA validator, should be done with the export build, before any statement on PDF accessibility is changed.
 - The evidence is in `DOC-IMPL-011`; the checks for this ADR are summarised in §1.
 
 ### Related
@@ -164,3 +165,4 @@ Not chosen: left out by the designer (2026-11-05) as heavy.
 |---------|------|---------|
 | v1.2 | 2026-11-07 | Drafted and reviewed, accepted by the designer. |
 | v1.3 | 2026-11-07 | Editorial revision for publication. |
+| v1.4 | 2026-12-18 | §4 items 6 and 8 state what was read from Typst's release page and source: the pinned release binary from the installer, tagged PDF by default and PDF/UA-1 available, no exported file checked, so the no-claim rule stands (designer). |
