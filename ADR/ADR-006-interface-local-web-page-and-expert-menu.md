@@ -3,7 +3,7 @@ id: ADR-006
 title: Interface, a Local Web Page with an Expert Menu
 type: adr
 status: amended
-version: v1.18
+version: v1.19
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -30,13 +30,14 @@ relationships:
     - DOC-IMPL-006
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-006 — Interface, a Local Web Page with an Expert Menu
 
 ## Status
 
-Amended (v1.18)
+Amended (v1.19)
 
 ---
 
@@ -84,7 +85,8 @@ There is no hint bar of commands and no success or "ready" messages. Warnings ap
 ### §3 Commands and menus
 
 - Typing `/` lists the commands and narrows the list as more is typed. Arrow keys choose, Enter selects, Esc closes. Every popup says "Press Esc to close". Esc also stops a reply (§6).
-- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** changes the Confirm setting for the session (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b).
+- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. On a conversation that has no session note it offers one first (ADR-007 §3). **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** changes the Confirm setting for the session (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b). **`/remember`** adds a memory, **`/note`** writes a session note, **`/handoff`** writes the note a new session reads first, and **`/project`** chooses the project (ADR-007 §3). **`/delete`** and **`/move`** change files under the root; each opens a keyboard menu that browses the root and picks the file, and `/move` then asks for the destination folder (ADR-007 §6).
+- **A menu with a level above it ends with a `← Back` row, and the Left arrow also goes back one level.** This applies to the sub-menus of `/export` and to the folder levels of the `/delete` and `/move` menus.
 - Commands are data in one table, so that others (`/export`, `/files` and the like) can be added by the ADRs that need them. They are not part of this ADR.
 - `/palette` exists in the mockup as a design aid (it lists every colour pairing with its live contrast ratio). It is not part of the product.
 - The expert menu lists the experts of ADR-005 §3 in plain words with a one-line description, and says "(current)" or "(loads MoVA, about 14 s)" where the choice needs the other server. The order and wording of the entries are placeholders until the designer decides them.
@@ -96,6 +98,7 @@ The interface reads the experts from small text files, one per expert, as ADR-00
 ### §5 Overview line
 
 The bottom line reads `Context: 9.4k of 34.8k [bar] 27% 62 tokens per second Confirm: ask Mode: Writing`.
+- **`Project:`** names the current project and is shown only while a project is set, before `Confirm:`: `Project: Rent dispute`.
 
 - The figures come from the server, not from an estimate. Context used is the sum of the prompt and generated tokens that `llama-server` reports for the conversation so far. The window size is the context set at server start (34,816 in the round 1 configuration, ADR-005 §4). Tokens per second is the server's own figure for the last reply. (The mockup estimates these from text length, with invented speeds.)
 - Counts show in thousands (`k`) or millions (`M`) with one decimal. The percentage follows the bar.
@@ -110,7 +113,7 @@ The bottom line reads `Context: 9.4k of 34.8k [bar] 27% 62 tokens per second Con
 - **While the model is working, a waiting line shows in the chat**, for example `Thinking… 42 s (Esc to stop)`, counting up in whole seconds in the style of the loading line, and replaced by the reply when it arrives. The line, including "(Esc to stop)", is in Garnet and one size smaller than the chat text (15.75 px, the size of the placeholder). Replies can take minutes at high effort (the round 1 median for Think was 264 s, `DOC-IMPL-015`). Screen readers are told once when the wait starts and once when the reply is complete, not every second.
 - **Esc stops a reply.** When no menu is open, Esc cancels the request to `llama-server`; a stopped reply stays in the chat with the warning "! Stopped". Whether `llama-server` stops generating when a request is cancelled has not been verified and is checked at build time.
 - **While a change or a plan waits for approval** (ADR-007 §6), the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown: for a single change `(Enter to approve, Esc to cancel)`; for a plan `(Enter to run all, S to go step by step, Esc to cancel)`; and for each step while the user goes through a plan `(Enter to do this step, S to skip it, Esc to stop)`.
-- **Servers start with LLTH.** When LLTH starts, it starts the server for the last-used expert, so the first reply does not wait for a model load. The last-used expert is a saved setting kept in `LLTH/settings/`, as ADR-007 §5 decides. Closing the browser tab does nothing: the interface is the FastAPI program, and when that program quits it stops both servers. If no last-used expert is saved yet, it starts Writing, the first in the list. At start LLTH checks for a `llama-server` already running, for example one left by an earlier crash. If it is the right server for the expert, LLTH reuses it; if not, LLTH warns the user ("! Warning: another llama-server is running") and starts nothing and stops nothing. How LLTH tells whether a running server is the right one is not yet decided and is checked at build time.
+- **Servers start with LLTH.** When LLTH starts, it starts the server for the last-used expert, so the first reply does not wait for a model load. The last-used expert is a saved setting kept in `LLTH/settings/`, as ADR-007 §5 decides. Closing the browser tab does nothing: the interface is the FastAPI program, and when that program quits it stops both servers. If no last-used expert is saved yet, it starts Writing, the first in the list. At start LLTH checks for a `llama-server` already running, for example one left by an earlier crash. If it is the right server for the expert, LLTH reuses it; if not, LLTH warns the user ("! Warning: another llama-server is running") and starts nothing and stops nothing. **LLTH tells by its own record.** When it starts a server it writes the process id and the exact command to `LLTH/run/server.json` (ADR-007 §2), and removes the file when it stops the server. At start, a running server is the right one when the record exists, the process with that id is running and its command line equals the recorded command. LLTH then treats it as a server it started: it is reused if it belongs to the expert, otherwise stopped and replaced as in a swap. Any other server on the port, including one started by hand, is not recognised: LLTH warns and touches nothing. The check of the command line reads `/proc`, so it works on Linux; other systems are left to contributions.
 
 ### §7 Accessibility baseline
 
@@ -120,8 +123,8 @@ The mockup built these in; the real interface keeps them:
 - The conversation is a live log that waits for a reply to finish before it is announced. The command prompt is a labelled combobox and the menus are listboxes that announce the selected item. Speaker names and status messages are kept as text for screen readers.
 - Menu rows are at least 44 px high. Reduced-motion settings show a reply at once. Rules exist for forced colours.
 - **A highlight box round the command prompt appears only after the Tab key is pressed, or when the system asks for more contrast or forced colours.** A mouse click switches it off again unless the system asks for it.
-- A page cannot detect a screen reader or low vision directly, so there is **an `/accessibility` command that opens a setting the user chooses.** What it contains is not yet designed. The first option is to always show the highlight box round the command prompt. A saved accessibility setting is kept in `LLTH/settings/` (ADR-007 §5).
-- **Colours** are the AAA neighbours of the designer's seven colours. They are CSS variables in one block, so that changing a colour needs no ADR. Several pairings are about 2.0:1 (Garnet text on Black Onyx, Black Onyx text on Garnet, Quartz on the Red Jasper warning badge) and the Garnet lines are under 3:1, so the interface does **not** claim WCAG conformance.
+- A page cannot detect a screen reader or low vision directly, so there is **an `/accessibility` command that opens a setting the user chooses.** It has two entries: always show the highlight box round the command prompt, and high-contrast colours. The high-contrast colours are a second set of the colour variables that uses only colours of the palette; they also apply when the system asks for more contrast, and the default colours are unchanged. The saved settings are kept in `LLTH/settings/state.json` (ADR-007 §5).
+- **Colours** are the AAA neighbours of the designer's seven colours. They are CSS variables in one block, so that changing a colour needs no ADR. Several pairings are about 2.0:1 (Garnet text on Black Onyx, Black Onyx text on Garnet, Quartz on the Red Jasper warning badge) and the Garnet lines are under 3:1, so the interface does **not** claim WCAG conformance. The high-contrast set carries no claim either.
 
 ### §7a Documents (from ADR-008)
 
@@ -129,6 +132,8 @@ ADR-008 (accepted) decides how a document is read, converted and filed. The inte
 
 - **There are two ways in** (ADR-008 §3). **The whole window accepts a dropped file,** and a **command** (`/open`) **opens the browser's own file chooser,** which works from the keyboard and with a screen reader. There is no inbox folder and no `/intake` command. Either way starts intake, which follows the steps of ADR-008.
 - **The review screen** (ADR-008 §6) is part of the chat. It shows the text LLTH extracted. It asks whether the document belongs to a project or to `user/documents/`, and files it after the user confirms. The prompt shows the approval instruction in Garnet, as for any other change (§6).
+- **After a file is read, LLTH asks what to do with it,** in a menu of the kind `/mode` opens: "What would you like to do with *name*?" with **File it**, **Use it in this chat** and **Cancel** (ADR-008 §3). Esc cancels. The prompt stays usable while the menu is open.
+- **"Use it in this chat" attaches the document to the conversation** and counts it in the Context figure at once. It stays until `/clear` or until LLTH closes (ADR-008 §6a). **`/save`** files an attached document and starts the review; with nothing attached, `/save` says so.
 - The dropped file is held in memory while the user reviews it and is discarded if the user cancels (ADR-008 §7).
 
 ### §7b Export (from ADR-009)
@@ -191,6 +196,7 @@ ADR-009 (accepted) decides how text becomes a file in another format. The interf
 - Network access, remote use, accounts or sign-in (localhost only, ADR-002).
 - A light theme, other themes, or a settings page.
 - Automatic routing between experts (ADR-005).
+- A stop on GPU temperature. LLTH does not read the temperature or stop a run on it; the guard of the benchmark scripts (ADR-004 §4a) is separate.
 - Packaging and the installer.
 
 ---
@@ -225,3 +231,4 @@ Not pursued: it talks to a single server and has no expert menu, no swapping bet
 | v1.16 | 2026-11-07 | Amended after the acceptance of ADR-009: `/export` is added to the commands, a new §7b (Export) describes the menu, what is exported, where the file goes and the fallback; the Non-goals line about export points to ADR-009. Status stays `amended`. |
 | v1.17 | 2026-11-07 | Amended after ADR-008 v1.23: the command that opens the file chooser is named `/open` (it was `/file`, an example) and `/save` is added for saving a document attached to the chat (designer). |
 | v1.18 | 2026-11-07 | Editorial revision for publication. |
+| v1.19 | 2026-12-18 | §3 gains `/remember`, `/note`, `/handoff`, `/project`, `/delete` and `/move`, and the offer at `/clear`; §5 gains the `Project:` segment, shown only while a project is set; the non-goals gain the stop on GPU temperature; §6 states how a running server is recognised, by LLTH's own record; §7 states the two entries of `/accessibility`; §3 states the `← Back` row; §7a states the menu shown after a file is read and `/save` (designer). |

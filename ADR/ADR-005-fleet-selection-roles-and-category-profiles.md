@@ -3,7 +3,7 @@ id: ADR-005
 title: Fleet Selection, Roles and Category Profiles
 type: adr
 status: amended
-version: v1.5
+version: v1.6
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -31,13 +31,14 @@ relationships:
     - DOC-OVW-019
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-005 — Fleet Selection, Roles and Category Profiles
 
 ## Status
 
-Amended (v1.5)
+Amended (v1.6)
 
 ---
 
@@ -110,7 +111,7 @@ The user chooses an expert for each request, from a menu that the `/mode` comman
 
 - **Sampling for all four:** temperature 1.0, top_p 0.95, top_k and min_p at the server defaults (the round 1 values, `DOC-IMPL-017` section 3). No fixed seed in use; a seed may be set for reproducing an answer.
 - **Output budget:** up to 32,768 tokens (the K2 card's recommendation, as in round 1).
-- **No system prompt** in any expert for now. The round 1 answers and the probes were produced without one; the steward routing prompt of `DOC-IMPL-017` section 5 is not used.
+- **No system prompt** in any expert for now. The round 1 answers and the probes were produced without one; the steward routing prompt of `DOC-IMPL-017` section 5 is not used. LLTH's own start block (ADR-007 §3) is not part of an expert: it is sent only when the user has preferences, memories or a project, and with none no system message is sent.
 - **Guidance, not enforcement.** Each menu entry carries a one-line description of what it is for (wording decided later). Nothing stops a user from asking the Writing expert for code.
 - **Answer extraction.** The reply text is the content after the end-of-thinking marker `</ifm|think>` wherever it appears, in `content` or in `reasoning_content` (KI-026, handled as KI-R14 in `quality_blind.py`). At low effort on MoVA and medium on the 3.7B the answer arrives in the reasoning field.
 
@@ -126,8 +127,8 @@ Two configurations, exactly as scored in round 1 and as timed in `DOC-IMPL-016`.
 - **`-c 34816`:** the 32,768-token output budget plus 2,048 for the prompt, the template and a margin (`DOC-IMPL-017` section 3).
 - **`q4_0` cache on both:** the only cache with which either model reaches 32K depth (`DOC-IMPL-012` §2 and `DOC-IMPL-013` §4). The early favourite "Option A" (3.7B, 16K, `q8_0`) was never scored and is not adopted (§5, Option F).
 - **`-ot attn_v_exps=CPU`:** MoVA does not load without it (KI-R13).
-- **One server at a time, on port 8080.** Choosing an expert on the other server means stopping the running one and starting the other (about 14 s to MoVA, 6 s back). How that is done, and the 92 °C safety stop, are part of ADR-006.
-- **Thermals.** Long runs reached 86 °C (MoVA at high effort) and 89 to 91 °C (3.7B at medium and high, long prompts; KI-023). The 92 °C stop of ADR-004 §4a stays a requirement for anything that starts these servers.
+- **One server at a time, on port 8080.** Choosing an expert on the other server means stopping the running one and starting the other (about 14 s to MoVA, 6 s back). How that is done is part of ADR-006.
+- **Thermals.** Long runs reached 86 °C (MoVA at high effort) and 89 to 91 °C (3.7B at medium and high, long prompts; KI-023). LLTH does not stop a run on temperature (ADR-006, Non-goals).
 
 ### §5 Routing and the steward test (closes PD-012)
 
@@ -150,7 +151,7 @@ Two configurations, exactly as scored in round 1 and as timed in `DOC-IMPL-016`.
 - **A wrong choice gives a worse answer.** The Writing expert (low effort) is confidently wrong on numbers and code, and Administration (medium) is better but not reliable (D4 was wrong). The menu descriptions (§3) are the only mitigation.
 - **The specialist is slow:** about 10 tokens per second, and a median 264 s per answer at high effort. Medium effort helps (the probe total fell from 971 s to 459 s), but MoVA answers are never instant.
 - **Crossing between the 3.7B experts (Writing, Administration) and the MoVA experts (Coding, Think) costs 6 to 14 seconds** while the other server loads.
-- **Thermal margin is small.** Long answers run at 86 to 91 °C, near the 92 °C stop.
+- **Long answers run hot.** They run at 86 to 91 °C, and LLTH does not stop a run on temperature (ADR-006, Non-goals).
 - **MoVA cannot be fine-tuned on this machine** (PD-006); the 3.7B is the local fine-tuning candidate.
 - **The evidence is thin in places:** one scorer, one sample per prompt, and the Coding (MoVA at medium) and Administration (3.7B at medium) experts rest on seven probe prompts, not on a full scored round.
 
@@ -215,3 +216,4 @@ Rejected: code would always wait for MoVA at high effort, the slowest setting, a
 |---------|------|---------|
 | v1.4 | 2026-11-07 | Drafted and reviewed, accepted by the designer. Four acceptance checks were made first. |
 | v1.5 | 2026-11-07 | Editorial revision for publication. |
+| v1.6 | 2026-12-18 | §3 "No system prompt" now names the start block of ADR-007 §3 as the one system message LLTH may send; the 92 °C stop is removed from §4 and its consequences (designer). |

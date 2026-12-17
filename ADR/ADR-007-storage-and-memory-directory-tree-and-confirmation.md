@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.15
+version: v1.16
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-12-17"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -29,13 +29,14 @@ relationships:
 provenance:
   - human
   - Claude Opus 5.5 (assist)
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation
 
 ## Status
 
-Amended (v1.15)
+Amended (v1.16)
 
 ---
 
@@ -82,6 +83,7 @@ The two parts and the four user folders are the designer's; the folders below th
 │   ├── sessions/        one note per session that belongs to no project, dated
 │   ├── handoffs/        the note a new session reads first, for work outside any project
 │   ├── settings/        saved settings, as readable JSON
+│   ├── run/             the record of the llama-server that LLTH started (server.json)
 │   ├── trash/           what LLTH replaced or deleted, so that it can be put back
 │   └── logs/            what LLTH wrote or deleted, and when
 └── user/
@@ -95,14 +97,36 @@ The two parts and the four user folders are the designer's; the folders below th
 
 - **A project** is a folder that holds everything for one piece of work. Inside it, `documents/` has the same three parts as the root `user/documents/` (`originals/`, `converted/`, `outputs/`). Any expert can open any project.
 - **The user may add their own folders** under `user/`, and LLTH can see them.
+- **`LLTH/run/server.json`** holds the process id and the exact command of the server that LLTH started (ADR-006 §6). LLTH writes it when it starts the server and removes it when it stops the server, in every Confirm setting; it is operational and not a change in the sense of §6. It carries `"version": 1` and is read strictly (§5).
 - **Where replaced or deleted files go:** `LLTH/trash/`, so that a replacement or a delete can be undone. The user can open and empty it like any folder.
 
-### §3 Memory and session notes
+### §3 Memory, session notes and handoffs
 
-- A **session note** records what happened in one session. A **memory** is a lasting fact that LLTH keeps across sessions.
+- A **session note** records what happened in one session. A **memory** is a lasting fact that LLTH keeps across sessions. A **handoff** is the note a new session reads first.
 - `user/preferences/` is what the user wrote about themselves (three plain files that every expert reads at the start of a session and the user can edit). `LLTH/memory/` is what LLTH noted on its own.
-- Session notes and handoffs exist at two levels: inside a project (`notes/` and `HANDOFF.md`) and, for work outside any project, in `LLTH/sessions/` and `LLTH/handoffs/`.
-- **Whether and when they are saved** follows the user's choice (§5 and §6).
+- Notes and handoffs exist at two levels: inside a project (`notes/` and `HANDOFF.md`) and, for work outside any project, in `LLTH/sessions/` and `LLTH/handoffs/`.
+
+**Projects.** `/project` opens a menu of the projects under `user/projects/`, `No project` and `New project`. The choice holds for the session, and every session starts with no project. `New project` asks for a name and creates the project folder with its subfolders and a `PROJECT.md` (frontmatter `name` and `created`; the user writes the body); it is a change of kind 1 (§6). With a project set, notes, filed documents and exports go to that project; with none, they go to `LLTH/sessions/`, `LLTH/handoffs/` and `user/documents/`.
+
+**When they are written.** Only on the user's command, plus one offer at `/clear`:
+
+| Command | Writes | Kind |
+|---|---|---|
+| `/remember <fact>` | a memory file and its line in `index.md`, both built by LLTH from the text, with no model call | 1 |
+| `/note` | a session note, drafted by the current expert from the conversation and shown before it is saved | 1 |
+| `/handoff` | the handoff, drafted by the current expert from the conversation and the current handoff and shown before it is saved; it replaces the old file, which goes to the trash | 2 |
+
+- `/clear` on a conversation that has no session note offers one first; the prompt shows `(Enter to save a note first, Esc to skip)`. Nothing is written when LLTH quits or when the browser tab closes.
+- The confirmation rules of §6 apply to each command. In `confirm_reach` (§5) the key `memory` covers memories, session notes and handoffs: with `new`, `/remember`, `/note` and the offer at `/clear` are written without asking and `/handoff` asks; with `change` or `all`, `/handoff` is written without asking as well.
+- `/delete` and `/move` (§6, way A) open a keyboard menu that browses the root and picks the file; `/move` then asks for the destination folder. A memory is removed with `/delete` on its file, and its line in `index.md` is removed in the same action.
+
+**Formats.** These are the user's files, not documents of the repository, so they do not follow the documentation standard.
+
+- **A memory** is `LLTH/memory/<name>.md`, where `<name>` is a short slug of the text. Its frontmatter is `name`, `description` (the text as one line) and `created`, and its body is the fact. `index.md` has one line per memory: a list item with the `name` as a Markdown link to the file, then a colon and the `description`.
+- **A session note** is `<YYYY-MM-DD>-<HHMM>-<slug>.md`, with the slug taken from a title that the model proposes. Its frontmatter is `title`, `date`, `expert` and `project` (empty with no project), and its body has the sections Asked, Done, Decided and Open.
+- **A handoff** is `HANDOFF.md` with the same frontmatter and the sections State, Next and Open.
+
+**What the model receives.** At the start of a conversation, and again when `/project` changes, LLTH builds one system message from the three preference files, the memory index, and the current project's `PROJECT.md` and `HANDOFF.md` (with no project, `LLTH/handoffs/HANDOFF.md`). Its size counts in the Context figure. The limit is 1,000 tokens (an estimate, about 3% of the 34,816-token window, to be confirmed by measurement). Above it, LLTH warns and names the file that is too large; it never cuts text. Full memory files and notes join a conversation only when the user attaches them with `/open` (ADR-008 §6a). When there is nothing to send, LLTH sends no system message, so the requests are those of ADR-005.
 
 ### §4 Documents
 
@@ -120,12 +144,12 @@ The two parts and the four user folders are the designer's; the folders below th
 
 | File | Written by | Keys |
 |---|---|---|
-| `servers.json` | the installer; the user may tune it | `port` of `llama-server`, `binary`, `temperature_stop_c`, and the servers of ADR-005 §4 (`label`, `short`, `load_seconds`, `args`) |
+| `servers.json` | the installer; the user may tune it | `port` of `llama-server`, `binary`, and the servers of ADR-005 §4 (`label`, `short`, `load_seconds`, `args`) |
 | `app.json` | the installer, from the answers of ADR-013 §7; the user may edit it | `port` of the page, `ocr_model` (`best` or `fast`), `confirm_reach` with `memory` and `documents`, each `new`, `change` or `all` |
-| `state.json` | LLTH, while it runs | `last_expert` (the file stem of an expert), `accessibility` (`always_highlight`, `true` or `false`) |
+| `state.json` | LLTH, while it runs | `last_expert` (the file stem of an expert), `accessibility` (`always_highlight` and `high_contrast`, each `true` or `false`) |
 
 - **`confirm_reach`** names how far automatic reaches (§6): `new` is kind 1, `change` is kinds 1 and 2, `all` is kinds 1 to 3. The default is `new`.
-- **A missing `state.json`** means the defaults: the first expert (Writing) and no permanent highlight.
+- **A missing `state.json`** means the defaults: the first expert (Writing), no permanent highlight and the default colours.
 - **Every JSON file LLTH reads from the root,** the three settings files and the expert files of ADR-006 §4, **carries `"version": 1`** and is read strictly: broken JSON, an unknown key, a missing key or a wrong value stops LLTH with a message that names the file and the key. A later format gets a new version number, and the installer upgrades older files when it runs again (ADR-013 §11).
 - The location of the root is not a setting: it is in the pointer file (§1).
 
@@ -231,3 +255,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.13 | 2026-11-07 | Editorial revision for publication. |
 | v1.14 | 2026-11-08 | §8 (left for the build) removed: it listed details not yet decided, which is not a decision. |
 | v1.15 | 2026-12-17 | §5 gains the settings schema: three files split by who writes them (`servers.json`, `app.json`, `state.json`) with their keys, `confirm_reach` values, defaults for a missing `state.json`, and a version key with strict reading for every JSON file LLTH reads from the root, the expert files included; §1 names the default root folder `data/` (ADR-013) (designer). |
+| v1.16 | 2026-12-18 | §3 gains projects (`/project`), the commands `/remember`, `/note`, `/handoff`, `/delete` and `/move` with their kinds and the offer at `/clear`, how `confirm_reach.memory` applies, the file formats, and the start block sent to the model with its 1,000-token limit; `temperature_stop_c` is removed from `servers.json`; the tree gains `LLTH/run/` for the record of the server that LLTH started; `accessibility` gains `high_contrast` (designer). |
