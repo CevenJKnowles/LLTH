@@ -22,7 +22,6 @@ class Server:
 class ServerSettings:
     port: int
     binary: str
-    temperature_stop_c: int
     servers: dict[str, Server]
 
 
@@ -35,7 +34,6 @@ def load_server_settings() -> ServerSettings:
         return ServerSettings(
             port=data["port"],
             binary=data["binary"],
-            temperature_stop_c=data["temperature_stop_c"],
             servers={
                 key: Server(**{**server, "args": tuple(server["args"])})
                 for key, server in data["servers"].items()
