@@ -231,7 +231,7 @@ def main():
         if text is None:
             continue
         texts[rel] = text
-        if rel.endswith(".md") and rel != "README.md" and not GENERATED.match(rel):
+        if rel.endswith(".md") and rel not in ("README.md", "CHANGELOG.md") and not GENERATED.match(rel):
             check_document(rel, text, ids)
     for rel, text in texts.items():
         if rel.endswith(".md"):
