@@ -4,6 +4,9 @@
 # llama.cpp is its own repository; the installer fetches the pinned commit
 llama.cpp/
 
+# Release binaries and tools fetched by the installer
+/tools/
+
 # Private reference with system details (never published)
 docs/local/
 

@@ -1,0 +1,138 @@
+### binary release-b13435: ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):   Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB 
+### K2-Horizon-3.7B Q5_K_M  KV=q4_0  ngl=99  depth=0  binary=release-b13435
+start: 2026-12-18T20:34:19+01:00  gpu_temp_before=43.50  mem_available_MiB=25153  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=3872
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -d 0 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | -----: | -----: | --: | --------------: | -------------------: |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |           pp512 |       1836.43 ± 3.31 |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |           tg128 |         60.83 ± 0.40 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=3762 gpu_temp_C=55 sm_clock_min_MHz=300 sm_clock_max_MHz=1935 power_max_W=80 mem_available_min_MiB=24669 samples=9 exit=0
+end: 2026-12-18T20:34:29+01:00
+
+### K2-Horizon-3.7B Q5_K_M  KV=q4_0  ngl=99  depth=8192  binary=release-b13435
+start: 2026-12-18T20:34:49+01:00  gpu_temp_before=46.50  mem_available_MiB=25278  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=4190
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -d 8192 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | -----: | -----: | --: | --------------: | -------------------: |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |   pp512 @ d8192 |       1076.27 ± 0.96 |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |   tg128 @ d8192 |         37.71 ± 0.13 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=4089 gpu_temp_C=62 sm_clock_min_MHz=300 sm_clock_max_MHz=1800 power_max_W=79 mem_available_min_MiB=24477 samples=20 exit=0
+end: 2026-12-18T20:35:09+01:00
+
+### K2-Horizon-3.7B Q5_K_M  KV=q4_0  ngl=99  depth=16384  binary=release-b13435
+start: 2026-12-18T20:35:29+01:00  gpu_temp_before=51.81  mem_available_MiB=25319  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=3681
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -d 16384 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | -----: | -----: | --: | --------------: | -------------------: |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |  pp512 @ d16384 |        740.19 ± 2.22 |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |  tg128 @ d16384 |         26.02 ± 0.09 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=4409 gpu_temp_C=70 sm_clock_min_MHz=300 sm_clock_max_MHz=1860 power_max_W=120 mem_available_min_MiB=24193 samples=34 exit=0
+end: 2026-12-18T20:36:05+01:00
+
+### K2-Horizon-3.7B Q5_K_M  KV=q4_0  ngl=99  depth=32768  binary=release-b13435
+start: 2026-12-18T20:36:25+01:00  gpu_temp_before=57.69  mem_available_MiB=25327  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=3891
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -d 32768 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | -----: | -----: | --: | --------------: | -------------------: |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |  pp512 @ d32768 |        435.09 ± 0.61 |
+| k2-horizon 4B Q5_K - Medium    |   3.38 GiB |     5.06 B | CUDA       |  99 |   q4_0 |   q4_0 |   1 |  tg128 @ d32768 |         15.26 ± 0.10 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=5057 gpu_temp_C=80 sm_clock_min_MHz=300 sm_clock_max_MHz=1905 power_max_W=79 mem_available_min_MiB=23292 samples=76 exit=0
+end: 2026-12-18T20:37:43+01:00
+
+### K2-Horizon-MoVA-36B-A4B Q4_K_M  KV=q4_0  ncmoe=46  override-tensor=attn_v_exps=CPU  depth=0  binary=release-b13435
+start: 2026-12-18T20:38:03+01:00  gpu_temp_before=66.47  mem_available_MiB=25325  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=3359
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -ncmoe 46 -ot attn_v_exps=CPU -d 0 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa | ot                    |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------------- | --------------: | -------------------: |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |           pp512 |       195.88 ± 69.08 |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |           tg128 |          9.89 ± 0.33 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=3180 gpu_temp_C=71 sm_clock_min_MHz=300 sm_clock_max_MHz=1890 power_max_W=74 mem_available_min_MiB=24174 samples=122 exit=0
+end: 2026-12-18T20:40:12+01:00
+
+### K2-Horizon-MoVA-36B-A4B Q4_K_M  KV=q4_0  ncmoe=46  override-tensor=attn_v_exps=CPU  depth=8192  binary=release-b13435
+start: 2026-12-18T20:40:32+01:00  gpu_temp_before=60.56  mem_available_MiB=25829  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=3652
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -ncmoe 46 -ot attn_v_exps=CPU -d 8192 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa | ot                    |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------------- | --------------: | -------------------: |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |   pp512 @ d8192 |        250.01 ± 1.93 |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |   tg128 @ d8192 |          9.37 ± 0.66 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=3632 gpu_temp_C=81 sm_clock_min_MHz=300 sm_clock_max_MHz=1905 power_max_W=82 mem_available_min_MiB=24497 samples=91 exit=0
+end: 2026-12-18T20:42:07+01:00
+
+### K2-Horizon-MoVA-36B-A4B Q4_K_M  KV=q4_0  ncmoe=46  override-tensor=attn_v_exps=CPU  depth=16384  binary=release-b13435
+start: 2026-12-18T20:42:27+01:00  gpu_temp_before=65.41  mem_available_MiB=25816  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=3859
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -ncmoe 46 -ot attn_v_exps=CPU -d 16384 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa | ot                    |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------------- | --------------: | -------------------: |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |  pp512 @ d16384 |        210.57 ± 2.90 |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |  tg128 @ d16384 |          8.12 ± 0.19 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=4065 gpu_temp_C=87 sm_clock_min_MHz=300 sm_clock_max_MHz=1860 power_max_W=91 mem_available_min_MiB=24055 samples=125 exit=0
+end: 2026-12-18T20:44:37+01:00
+
+### K2-Horizon-MoVA-36B-A4B Q4_K_M  KV=q4_0  ncmoe=46  override-tensor=attn_v_exps=CPU  depth=32768  binary=release-b13435
+start: 2026-12-18T20:44:57+01:00  gpu_temp_before=71.97  mem_available_MiB=25834  governor=powersave epp=performance turbo_disabled=0 cpu_mhz_now=3306
+cmd: $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/llama-bench -m $LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf -p 512 -n 128 -r 3 -fa on -ctk q4_0 -ctv q4_0 -ngl 99 -ncmoe 46 -ot attn_v_exps=CPU -d 32768 -o md
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 5752 MiB):
+  Device 0: NVIDIA GeForce RTX 2060, compute capability 7.5, VMM: yes, VRAM: 5752 MiB
+load_backend: loaded CUDA backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cuda.so
+load_backend: loaded RPC backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-rpc.so
+load_backend: loaded CPU backend from $LLTH_HOME/tools/llama.cpp-b13435/llama-b13435/libggml-cpu-haswell.so
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa | ot                    |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------------- | --------------: | -------------------: |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |  pp512 @ d32768 |        148.66 ± 5.79 |
+| k2-horizon 36B Q4_K - Medium   |  20.82 GiB |    37.44 B | CUDA       |  99 |         46 |   q4_0 |   q4_0 |   1 | attn_v_exps=CPU       |  tg128 @ d32768 |          6.34 ± 0.13 |
+
+build: 0c93da0d7 (13435)
+peaks: vram_MiB=4921 gpu_temp_C=88 sm_clock_min_MHz=300 sm_clock_max_MHz=1845 power_max_W=86 mem_available_min_MiB=23106 samples=233 exit=0
+end: 2026-12-18T20:48:59+01:00
+
+ALL DONE
