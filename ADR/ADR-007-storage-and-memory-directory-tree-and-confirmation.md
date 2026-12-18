@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.17
+version: v1.18
 canonical: true
 scope: llth
 audience:
@@ -36,7 +36,7 @@ provenance:
 
 ## Status
 
-Amended (v1.17)
+Amended (v1.18)
 
 ---
 
@@ -76,7 +76,7 @@ The two parts and the four user folders are the designer's; the folders below th
 <root>/
 ├── LLTH/
 │   ├── instructions/    what the experts are told; empty by default (ADR-005's optional field)
-│   ├── experts/         one small file per expert (name, server, effort, description)
+│   ├── experts/         one small file per expert (name, server, effort, reply limit, description)
 │   ├── memory/
 │   │   ├── index.md     one line per memory, like a table of contents
 │   │   └── ...          one file per memory, each with frontmatter
@@ -257,3 +257,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.15 | 2026-12-17 | §5 gains the settings schema: three files split by who writes them (`servers.json`, `app.json`, `state.json`) with their keys, `confirm_reach` values, defaults for a missing `state.json`, and a version key with strict reading for every JSON file LLTH reads from the root, the expert files included; §1 names the default root folder `data/` (ADR-013) (designer). |
 | v1.16 | 2026-12-18 | §3 gains projects (`/project`), the commands `/remember`, `/note`, `/handoff`, `/delete` and `/move` with their kinds and the offer at `/clear`, how `confirm_reach.memory` applies, the file formats, and the start block sent to the model with its 1,000-token limit; `temperature_stop_c` is removed from `servers.json`; the tree gains `LLTH/run/` for the record of the server that LLTH started; `accessibility` gains `high_contrast` (designer). |
 | v1.17 | 2026-12-18 | §6: way B failed its probe on the K2 3.7B experts (`DOC-IMPL-018`) and is not part of the first version; planning is deferred with it. The first version has the Confirm settings `ask` and `auto`; the design of planning is kept for a future version. Consequences and implementation notes updated. |
+| v1.18 | 2026-12-18 | §2: the expert file lists the reply limit (`max_tokens`, ADR-005 §3). |

@@ -3,7 +3,7 @@ id: ADR-005
 title: Fleet Selection, Roles and Category Profiles
 type: adr
 status: amended
-version: v1.6
+version: v1.7
 canonical: true
 scope: llth
 audience:
@@ -38,7 +38,7 @@ provenance:
 
 ## Status
 
-Amended (v1.6)
+Amended (v1.7)
 
 ---
 
@@ -106,11 +106,11 @@ The user chooses an expert for each request, from a menu that the `/mode` comman
 | Coding | S2 (MoVA) | `medium` | Python, data, anything with numbers | Correct on all seven probe prompts and the most complete W4 (`DOC-IMPL-015`). Only P1 and D4 are code, one sample each; the round 1 Python score (4.60) was at high effort, and medium has no scored round. Thin evidence |
 | Think | S2 (MoVA) | `high` | Hard reasoning, planning, prompts that look easier than they are | Round 1 configuration: Python 4.60, deceptive 3.80 (`DOC-IMPL-010`) |
 
-- **Extensible.** Adding an expert means adding one small text file (name, server, effort, a one-line description, optional instructions); no code changes. Whether a user-added expert may use any model on disk, or only the fleet, is open. The menu order and wording are decided later.
+- **Extensible.** Adding an expert means adding one small text file (name, server, effort, a reply limit, a one-line description, optional instructions); no code changes. Whether a user-added expert may use any model on disk, or only the fleet, is open. The menu order and wording are decided later.
 - **Instructions are a provision only.** The optional field exists in case one is needed; it is empty by default, and no expert has instructions for now. If one is added, its effect on quality is unmeasured, because every score so far was produced without a system prompt.
 
 - **Sampling for all four:** temperature 1.0, top_p 0.95, top_k and min_p at the server defaults (the round 1 values, `DOC-IMPL-017` section 3). No fixed seed in use; a seed may be set for reproducing an answer.
-- **Output budget:** up to 32,768 tokens (the K2 card's recommendation, as in round 1).
+- **Reply limit:** each expert has a limit on the length of one reply, reasoning and answer together, set as `max_tokens` in its file: Writing 4,000, Administration 6,000, Coding 8,000 and Think 16,000 tokens. The values are rough, taken from the lengths of the recorded replies (`DOC-IMPL-021`), and are to be replaced after a proper test (`DOC-IMPL-001` KI-029). Round 1 and the probes used up to 32,768 tokens, the K2 card's recommendation.
 - **No system prompt** in any expert for now. The round 1 answers and the probes were produced without one; the steward routing prompt of `DOC-IMPL-017` section 5 is not used. LLTH's own start block (ADR-007 §3) is not part of an expert: it is sent only when the user has preferences, memories or a project, and with none no system message is sent.
 - **Guidance, not enforcement.** Each menu entry carries a one-line description of what it is for (wording decided later). Nothing stops a user from asking the Writing expert for code.
 - **Answer extraction.** The reply text is the content after the end-of-thinking marker `</ifm|think>` wherever it appears, in `content` or in `reasoning_content` (KI-026, handled as KI-R14 in `quality_blind.py`). At low effort on MoVA and medium on the 3.7B the answer arrives in the reasoning field.
@@ -217,3 +217,4 @@ Rejected: code would always wait for MoVA at high effort, the slowest setting, a
 | v1.4 | 2026-11-07 | Drafted and reviewed, accepted by the designer. Four acceptance checks were made first. |
 | v1.5 | 2026-11-07 | Editorial revision for publication. |
 | v1.6 | 2026-12-18 | §3 "No system prompt" now names the start block of ADR-007 §3 as the one system message LLTH may send; the 92 °C stop is removed from §4 and its consequences (designer). |
+| v1.7 | 2026-12-18 | §3: each expert gets a limit on the length of one reply (Writing 4,000, Administration 6,000, Coding 8,000, Think 16,000 tokens), a rough first value to be replaced after a proper test (`DOC-IMPL-021`); the expert file gains the key `max_tokens`; the output budget of 32,768 tokens is no longer the limit in use. |
