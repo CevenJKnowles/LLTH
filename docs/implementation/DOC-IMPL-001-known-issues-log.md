@@ -3,7 +3,7 @@ id: DOC-IMPL-001
 title: Known Issues Log
 type: implementation
 status: active
-version: v1.25
+version: v1.26
 canonical: true
 scope: llth
 audience:
@@ -82,7 +82,7 @@ A running list of known, non-urgent issues found while building and setting up L
 | PD-014 | **Partly done 2026-11-05.** Test K2's thinking controls (`--reasoning-effort`, `--reasoning off`, `--reasoning-budget`) and the steward configuration in `llama-server` | `reasoning_effort` low, medium and high probed on the K2 3.7B and K2 MoVA with seven frozen prompts (`DOC-IMPL-015`): effort changes the waiting time, not the tokens per second; the 3.7B at low effort suits plain-language tasks and fails on numbers and code. ADR-005 fixes the effort per expert from these probes (Writing low and Administration medium on the 3.7B; Coding medium and Think high on MoVA) and uses no system prompt. Open: `--reasoning-budget`, the 0.9B, and Qwen and Gemma with thinking off. The answer split is handled (KI-R14). |
 | PD-015 | Research tracks R1 (quality–speed study) and R2 (small-architecture ablations): whether, when, and where | R2 would have its own project folder and ADR. See DOC-IMPL-006 section 5, ideas 11 and 12 |
 | PD-016 | **Done 2026-10-24.** One combined power-profile A/B (ABBA) over models 3 to 6 | Result: balanced about 2% slower on average; only the fast, GPU-only 0.9B shows a difference clearly beyond the noise (3.5% to 4.6% slower); large models inside the noise. `performance` stays the benchmark condition. See DOC-IMPL-014 section 2 |
-| PD-017 | Probe way B of ADR-007 §6 (the model proposes a change in a fixed-format block, LLTH shows it, the user approves) on the K2 models | Untested; must be probed, in the manner of the effort probes (`DOC-IMPL-015`), before it is relied on. Way A (the user's commands) works without it. |
+| PD-017 | **Done 2026-12-18; not passed.** Probe way B of ADR-007 §6 (the model proposes a change in a fixed-format block, LLTH shows it, the user approves) on the K2 models | Run on the K2 3.7B experts (`DOC-IMPL-018`): Writing 3 and Administration 0 of 24 correct against a bar of 22; Coding and Think were not run. Way B is not relied on. Way A (the user's commands) works without it. |
 | PD-018 | **Done 2026-12-17.** Trial install of the `tesserocr` wheel in a scratch virtual environment | Settled by inspecting the wheel without installing it: it bundles Tesseract 5.5.4 and Leptonica and carries no language data (ADR-013 §12, ADR-008 §4a). OCR has not been run on the reference machine. |
 | PD-019 | **Partly done 2026-12-17.** Trial download of Typst and a trial export of real documents to DOCX, ODT, HTML and PDF | The release files, offline behaviour and PDF options were read from Typst's release page and source (v0.15.1) and from Pandoc's default Typst template (ADR-013 §13, ADR-009 §4). No Typst binary was downloaded and no export was run: a real export through Pandoc, checked with a PDF/UA validator, comes with the export build. |
 | PD-021 | Start the build: create the folders of ADR-007 (the root's default location inside `$LLTH_HOME`, its name and the pointer file), then the interface of ADR-006 | Needs the designer's confirmation of the full absolute paths first; the installer needs its own ADR. |

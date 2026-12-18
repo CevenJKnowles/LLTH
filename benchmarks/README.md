@@ -3,7 +3,7 @@ id: DOC-IMPL-007
 title: Benchmark Logs and Scripts
 type: implementation
 status: active
-version: v2.0
+version: v2.2
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-27"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - benchmarks
@@ -23,6 +23,7 @@ relationships:
     - ADR-004
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # Benchmarks
@@ -52,7 +53,9 @@ benchmarks/
 | `quality/<model>_<config>/` | The quality test (ADR-004 §5, `DOC-IMPL-017`): one folder per run with one JSON file per prompt, a run header and the resumed-run headers |
 | `quality/scoring/` | Round 1 blind scoring: the sealed key, the designer's scores and the final score set, each with its revealed results (`DOC-IMPL-010`) |
 | `quality/effort-probes/` | Reasoning-effort probes: one folder per model with one raw server response per prompt and effort (`<prompt>_<effort>.json`), the probe's own log (`probe.log`) and the probe script as run (`DOC-IMPL-015`) |
+| `quality/wayb-probe/` | Way B probe (`DOC-IMPL-018`): one raw server response per expert, task and seed (`<expert>/T<n>_s<k>.json`) and the run header with the system message; the script is `scripts/quality/wayb_probe.py` |
 | `quality/labels.csv`, `quality/load-tests.log` | The designer's easy/hard labels and the load tests of the run configurations |
+| `speed/2026-12-18_*_fleet-depth-matrix_kv-q4_0.log` | Release binary speed check (`DOC-IMPL-019`): the llama.cpp release b13435 and the source build 11839 on the two fleet models, same day |
 | `swap-time/` | Model swap time between the K2 3.7B and K2 MoVA: the watcher's event log (one JSON object per line) and the watcher script as run (`DOC-IMPL-016`) |
 | `MANIFEST.sha256` | SHA-256 of every raw-evidence file in this folder |
 
@@ -79,6 +82,8 @@ Edits made after the runs:
 - The runs used `prompts.md` with SHA-256 `8d5e4fa32e0285a8dd7423f2f9d3314da5983dfaf7f908be17fb6a017f732e1f`, recorded in each run header. The header of the file was edited on 2026-11-07. The 20 prompts are unchanged.
 - On 2026-11-07 the logs moved to `speed/` and the scripts into `scripts/speed/`, `scripts/quality/` and `scripts/models/`. The paths inside the scripts were adjusted; the commands they run are unchanged. `quality_blind.py` is now v1.3: the sealed key `quality/scoring/key-quality-round1.json` stores the run folders as `$LLTH_HOME` paths, and the script resolves them.
 - The titles of the two result files in `quality/scoring/` and two sentences in `quality/load-tests.log` were edited on 2026-11-07.
+- In `quality/wayb-probe/` the project folder path in the responses was replaced by `$LLTH_HOME` on 2026-12-18. The sample `Administration/T1_s2.json` holds a note instead of a response (the request timed out). `wayb_probe.py` changed twice during the run (temperature reading; timeout handling); the manifest holds the final version.
+- In the two logs of 2026-12-18 in `speed/` the project folder path was replaced by `$LLTH_HOME`. No other field was changed.
 - The blind scoring sheet (the final answers under random labels) is not included. The answers are in the run folders and the label mapping is in the sealed key.
 
 ## Conditions and licences

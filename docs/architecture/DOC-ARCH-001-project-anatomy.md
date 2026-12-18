@@ -3,7 +3,7 @@ id: DOC-ARCH-001
 title: LLTH Project Anatomy
 type: architecture
 status: active
-version: v1.24
+version: v1.26
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - architecture
@@ -28,6 +28,7 @@ relationships:
     - DOC-IMPL-002
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # LLTH Project Anatomy
@@ -131,7 +132,9 @@ $LLTH_HOME/
 │       ├── DOC-IMPL-014-power-profile-tests.md
 │       ├── DOC-IMPL-015-reasoning-effort-probes.md
 │       ├── DOC-IMPL-016-model-swap-time.md
-│       └── DOC-IMPL-017-quality-test-protocol.md
+│       ├── DOC-IMPL-017-quality-test-protocol.md
+│       ├── DOC-IMPL-018-way-b-probe.md
+│       └── DOC-IMPL-019-release-binary-speed-check.md
 ├── llama.cpp/                                  upstream source, full git history, pinned at e1e3b2c40
 │   └── build/                                  compiled output (266 MB); delete to force a clean build
 │       └── bin/                                22 programs and 29 shared libraries
