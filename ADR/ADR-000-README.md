@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.76
+version: v1.78
 canonical: true
 scope: llth
 audience:
@@ -90,3 +90,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 - **ADR-013 — Installer, Downloads, Locations and First-Run Choices**
   Path: `$LLTH_HOME/ADR/ADR-013-installer-downloads-locations-and-first-run-choices.md`
   Status: accepted (v1.12 — one folder, no `sudo`, every download pinned in one manifest and checked by SHA-256, four questions at installation)
+
+- **ADR-014 — Release Versioning, Tags and Changelog**
+  Path: `$LLTH_HOME/ADR/ADR-014-release-versioning-tags-and-changelog.md`
+  Status: accepted (v1.6 — version counting starts now; Semantic Versioning with the PEP 440 spelling in the package, a Keep a Changelog `CHANGELOG.md`, tags and GitHub Releases at releases and major updates)

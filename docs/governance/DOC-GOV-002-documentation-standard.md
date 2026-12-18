@@ -3,7 +3,7 @@ id: DOC-GOV-002
 title: Documentation Standard
 type: governance
 status: active
-version: v1.9
+version: v1.10
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - governance
   - frontmatter
@@ -19,13 +19,14 @@ tags:
   - templates
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # Documentation Standard
 
 ## Purpose
 
-This is the documentation standard for this project. Every document gets YAML frontmatter, follows the naming rules below, and starts from a template in this file. The only exceptions are code and files that would break or be incompatible with frontmatter (source code, JSON, YAML config, CSV, lock files, and similar) and the project's root `README.md`.
+This is the documentation standard for this project. Every document gets YAML frontmatter, follows the naming rules below, and starts from a template in this file. The only exceptions are code and files that would break or be incompatible with frontmatter (source code, JSON, YAML config, CSV, lock files, and similar) and the project's root `README.md` and `CHANGELOG.md`.
 
 ---
 
@@ -71,6 +72,7 @@ Formatting rules:
 |---------------|----|----------|----------|
 | ADR | `ADR-NNN` | `ADR-NNN-kebab-case-title.md` | `$LLTH_HOME/ADR/` |
 | Project root README | none | `README.md` | the project root, for example `$LLTH_HOME/` |
+| Project root changelog | none | `CHANGELOG.md` | the project root, for example `$LLTH_HOME/` |
 | ADR index | `ADR-000` | `ADR-000-README.md` | `$LLTH_HOME/ADR/` |
 | Architecture | `DOC-ARCH-NNN` | `DOC-ARCH-NNN-kebab-title.md` | `$LLTH_HOME/docs/architecture/` |
 | Governance | `DOC-GOV-NNN` | `DOC-GOV-NNN-kebab-title.md` | `$LLTH_HOME/docs/governance/` |
@@ -86,6 +88,7 @@ Rules:
 - Folders are created when the first document of that area exists.
 - A new `type` or area code requires an amendment to this document.
 - The root `README.md` of a project is exempt from the naming, location and frontmatter rules: it keeps the name `README.md`, stays at the project root and carries no frontmatter, so that the repository page opens with its title.
+- The root `CHANGELOG.md` is exempt in the same way: it keeps its name, stays at the project root and carries no frontmatter (ADR-014).
 - `reserved` documents are allocated an id and appear in the relevant index, so numbers are never reused.
 
 ---
