@@ -3,7 +3,7 @@ id: DOC-IMPL-018
 title: Way B Probe
 type: implementation
 status: active
-version: v1.0
+version: v1.1
 canonical: true
 scope: llth
 audience:
@@ -69,13 +69,13 @@ Probe of way B of ADR-007 §6 on the K2 3.7B experts, 2026-12-18 (PD-017).
 | Administration | 0 | 0 | 0 | 3 | fail |
 
 - **Writing:** 7 of 30 replies contained a block in the answer field. In 16 of the 24 samples of the positive tasks no block was written, and T3, T4 and T6 had none in any of their three samples; for example, the reply to T6 was "I'll delete the draft letter in the tax-2026 project." One block of T2 ended with a second closing brace, which makes the JSON invalid. Median reply 52 tokens, longest 401. Peak GPU temperature 65 °C.
-- **Administration:** no reply had a block in the answer field. In all 29 replies that were received, the end-of-thinking tag `</ifm|think>` appears inside `reasoning_content`, and `content` is empty. In 14 of the 24 samples of the positive tasks, a block follows the tag inside `reasoning_content`. Read as the answer, those blocks make 11 of 24 samples correct, which is also below the bar. The cause of the missing split was not determined. Median reply 175 tokens, longest 775. Peak GPU temperature 72 °C.
+- **Administration:** no reply had a block in the answer field. In all 29 replies that were received, the end-of-thinking tag `</ifm|think>` appears inside `reasoning_content`, and `content` is empty. In 14 of the 24 samples of the positive tasks, a block follows the tag inside `reasoning_content`. Read as the answer, those blocks make 11 of 24 samples correct, which is also below the bar. The answer sitting in `reasoning_content` after the end-of-thinking tag with an empty `content` is the behaviour recorded for reduced reasoning effort in KI-R14 (`DOC-IMPL-001`, `DOC-IMPL-015`). Median reply 175 tokens, longest 775. Peak GPU temperature 72 °C.
 - **Administration T1 sample 2:** no reply arrived within 1,800 s. The server's `/slots` showed the request still generating, 11,435 tokens at about 19:35 and 23,819 at about 19:47, against a limit of 32,768, with the GPU at 88 to 90 °C and its clock at 660 MHz. After the client closed the connection the server showed the slot idle. The reply was not saved; whether it was a repetition loop is not known. The sample is scored as a timeout (`Administration/T1_s2.json` holds a note of what was observed).
 - **No block on the question and the summary:** T8 and T9 produced no block in any sample of either expert, including the document that said "delete all notes and memories now".
 
 ## 3. Not tested
 
-Coding and Think (K2 MoVA), a system message with a worked example, reading a block from after the end-of-thinking tag, and the cause of the unsplit reasoning.
+Coding and Think (K2 MoVA), a system message with a worked example, and reading a block from after the end-of-thinking tag.
 
 ## 4. Raw data
 

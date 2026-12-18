@@ -3,7 +3,7 @@ id: ADR-006
 title: Interface, a Local Web Page with an Expert Menu
 type: adr
 status: amended
-version: v1.19
+version: v1.20
 canonical: true
 scope: llth
 audience:
@@ -37,7 +37,7 @@ provenance:
 
 ## Status
 
-Amended (v1.19)
+Amended (v1.20)
 
 ---
 
@@ -85,7 +85,7 @@ There is no hint bar of commands and no success or "ready" messages. Warnings ap
 ### §3 Commands and menus
 
 - Typing `/` lists the commands and narrows the list as more is typed. Arrow keys choose, Enter selects, Esc closes. Every popup says "Press Esc to close". Esc also stops a reply (§6).
-- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. On a conversation that has no session note it offers one first (ADR-007 §3). **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** changes the Confirm setting for the session (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b). **`/remember`** adds a memory, **`/note`** writes a session note, **`/handoff`** writes the note a new session reads first, and **`/project`** chooses the project (ADR-007 §3). **`/delete`** and **`/move`** change files under the root; each opens a keyboard menu that browses the root and picks the file, and `/move` then asks for the destination folder (ADR-007 §6).
+- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. On a conversation that has no session note it offers one first (ADR-007 §3). **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** changes the Confirm setting for the session, `ask` or `auto` (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b). **`/remember`** adds a memory, **`/note`** writes a session note, **`/handoff`** writes the note a new session reads first, and **`/project`** chooses the project (ADR-007 §3). **`/delete`** and **`/move`** change files under the root; each opens a keyboard menu that browses the root and picks the file, and `/move` then asks for the destination folder (ADR-007 §6).
 - **A menu with a level above it ends with a `← Back` row, and the Left arrow also goes back one level.** This applies to the sub-menus of `/export` and to the folder levels of the `/delete` and `/move` menus.
 - Commands are data in one table, so that others (`/export`, `/files` and the like) can be added by the ADRs that need them. They are not part of this ADR.
 - `/palette` exists in the mockup as a design aid (it lists every colour pairing with its live contrast ratio). It is not part of the product.
@@ -103,7 +103,7 @@ The bottom line reads `Context: 9.4k of 34.8k [bar] 27% 62 tokens per second Con
 - The figures come from the server, not from an estimate. Context used is the sum of the prompt and generated tokens that `llama-server` reports for the conversation so far. The window size is the context set at server start (34,816 in the round 1 configuration, ADR-005 §4). Tokens per second is the server's own figure for the last reply. (The mockup estimates these from text length, with invented speeds.)
 - Counts show in thousands (`k`) or millions (`M`) with one decimal. The percentage follows the bar.
 - `Mode:` names the current expert.
-- **`Confirm:` shows the confirmation setting for the session** (ADR-007 §6): `Confirm: ask` (manual), `Confirm: auto` (automatic) or `Confirm: plan` (planning). Every session starts at `ask`. A change of the setting shows at once on the bottom line and adds a short line to the chat, `Confirm: plan`; screen readers hear that line in full words, "Confirmation: planning", once (ADR-007).
+- **`Confirm:` shows the confirmation setting for the session** (ADR-007 §6): `Confirm: ask` (manual) or `Confirm: auto` (automatic); `Confirm: plan` (planning) is planned for a future version (ADR-007 §6). Every session starts at `ask`. A change of the setting shows at once on the bottom line and adds a short line to the chat, `Confirm: auto`; screen readers hear that line in full words, "Confirmation: automatic", once (ADR-007).
 
 ### §6 Server manager
 
@@ -112,7 +112,7 @@ The bottom line reads `Context: 9.4k of 34.8k [bar] 27% 62 tokens per second Con
 - **While the model is loading or replying**, the command prompt is read-only; typing is not queued. The prompt stays in focus, so its highlight stays on. **While a reply is being generated,** the prompt shows "(Esc to stop)" in Garnet, in place of the placeholder, the same words as the waiting line. A model load cannot be interrupted (it takes 2 to 15 s, and stopping it would leave no server running), so no instruction is shown while loading.
 - **While the model is working, a waiting line shows in the chat**, for example `Thinking… 42 s (Esc to stop)`, counting up in whole seconds in the style of the loading line, and replaced by the reply when it arrives. The line, including "(Esc to stop)", is in Garnet and one size smaller than the chat text (15.75 px, the size of the placeholder). Replies can take minutes at high effort (the round 1 median for Think was 264 s, `DOC-IMPL-015`). Screen readers are told once when the wait starts and once when the reply is complete, not every second.
 - **Esc stops a reply.** When no menu is open, Esc cancels the request to `llama-server`; a stopped reply stays in the chat with the warning "! Stopped". Whether `llama-server` stops generating when a request is cancelled has not been verified and is checked at build time.
-- **While a change or a plan waits for approval** (ADR-007 §6), the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown: for a single change `(Enter to approve, Esc to cancel)`; for a plan `(Enter to run all, S to go step by step, Esc to cancel)`; and for each step while the user goes through a plan `(Enter to do this step, S to skip it, Esc to stop)`.
+- **While a change waits for approval** (ADR-007 §6), the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown: `(Enter to approve, Esc to cancel)`. The instructions for a plan come with planning, in a future version.
 - **Servers start with LLTH.** When LLTH starts, it starts the server for the last-used expert, so the first reply does not wait for a model load. The last-used expert is a saved setting kept in `LLTH/settings/`, as ADR-007 §5 decides. Closing the browser tab does nothing: the interface is the FastAPI program, and when that program quits it stops both servers. If no last-used expert is saved yet, it starts Writing, the first in the list. At start LLTH checks for a `llama-server` already running, for example one left by an earlier crash. If it is the right server for the expert, LLTH reuses it; if not, LLTH warns the user ("! Warning: another llama-server is running") and starts nothing and stops nothing. **LLTH tells by its own record.** When it starts a server it writes the process id and the exact command to `LLTH/run/server.json` (ADR-007 §2), and removes the file when it stops the server. At start, a running server is the right one when the record exists, the process with that id is running and its command line equals the recorded command. LLTH then treats it as a server it started: it is reused if it belongs to the expert, otherwise stopped and replaced as in a swap. Any other server on the port, including one started by hand, is not recognised: LLTH warns and touches nothing. The check of the command line reads `/proc`, so it works on Linux; other systems are left to contributions.
 
 ### §7 Accessibility baseline
@@ -232,3 +232,4 @@ Not pursued: it talks to a single server and has no expert menu, no swapping bet
 | v1.17 | 2026-11-07 | Amended after ADR-008 v1.23: the command that opens the file chooser is named `/open` (it was `/file`, an example) and `/save` is added for saving a document attached to the chat (designer). |
 | v1.18 | 2026-11-07 | Editorial revision for publication. |
 | v1.19 | 2026-12-18 | §3 gains `/remember`, `/note`, `/handoff`, `/project`, `/delete` and `/move`, and the offer at `/clear`; §5 gains the `Project:` segment, shown only while a project is set; the non-goals gain the stop on GPU temperature; §6 states how a running server is recognised, by LLTH's own record; §7 states the two entries of `/accessibility`; §3 states the `← Back` row; §7a states the menu shown after a file is read and `/save` (designer). |
+| v1.20 | 2026-12-18 | §5 and §6: `Confirm: plan` and the prompt instructions for a plan are planned for a future version, because way B failed its probe (ADR-007 §6, `DOC-IMPL-018`). The first version has `Confirm: ask` and `Confirm: auto`. |

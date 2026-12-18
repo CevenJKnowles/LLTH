@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.16
+version: v1.17
 canonical: true
 scope: llth
 audience:
@@ -36,7 +36,7 @@ provenance:
 
 ## Status
 
-Amended (v1.16)
+Amended (v1.17)
 
 ---
 
@@ -159,7 +159,7 @@ The two parts and the four user folders are the designer's; the folders below th
 
 **Two ways, A and B**:
 - **A. The user gives the commands** (for example `/save`, `/delete`, `/move`) and LLTH carries them out. It needs nothing special from a model and works with every expert.
-- **B. The model proposes and the user approves.** The model writes a small, fixed-format block; LLTH reads it, shows exactly what would change, and acts after the user approves. Its reliability on the K2 models is **untested** and must be probed before it is relied on.
+- **B. The model proposes and the user approves.** The model writes a small, fixed-format block; LLTH reads it, shows exactly what would change, and acts after the user approves. It was probed on the K2 3.7B experts on 2026-12-18 and did not meet the pass bar (`DOC-IMPL-018`). **It is not part of the first version** and is planned for a future version (`DOC-IMPL-001` KI-027).
 - **C. The model's built-in tool calling is left for a future version** (see Non-goals).
 
 **Three kinds of change, and what "automatic" covers**:
@@ -167,15 +167,15 @@ The two parts and the four user folders are the designer's; the folders below th
 - **Kind 2:** changing or overwriting an existing file. The old version goes to the trash first.
 - **Kind 3:** deleting a file. It goes to the trash folder and leaves a line in the log.
 - **Anything LLTH replaces or deletes goes to the trash first**, so that one undo covers both.
-- **In manual,** LLTH asks before every change of every kind. **In planning,** LLTH shows a plan and acts after the user approves it. **In automatic,** LLTH acts without asking for the kinds of change the user allowed; the other kinds still ask.
+- **In manual,** LLTH asks before every change of every kind. **In automatic,** LLTH acts without asking for the kinds of change the user allowed; the other kinds still ask. **Planning is planned for a future version** (below).
 - **The installation question sets how far "automatic" reaches.** The default is kind 1 only, so overwrites and deletes still ask. The user may widen it, up to all three kinds, at installation and later in `LLTH/settings/`, for memory and for documents separately.
 - This also answers the risk of hidden instructions in documents: every session starts in manual, and automatic reaches only the kinds the user allowed (by default, new files and notes), so a document that tries to push an expert into overwriting or deleting a file meets a confirmation by default.
 
-**The user decides, during a session, whether confirmations are automatic or manual, or planning.** The root rule, the log and the trash stay on in every setting: even when confirmations are automatic, a delete goes to the trash and leaves a line in the log. **The setting is shown clearly in the interface:** on the bottom line, with the label **"Confirm"** and the words `ask`, `auto` and `plan`: `Confirm: ask`, `Confirm: auto`, `Confirm: plan`, beside `Mode:`. **A change of setting shows at once on the bottom line and adds a short line to the chat, `Confirm: plan`.** Screen readers are told the change in full words, "Confirmation: planning", by that same chat line (a live region), so it is announced once and not twice. **While a change or a plan waits for approval, the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown:** for a single change, `(Enter to approve, Esc to cancel)`; for a plan, `(Enter to run all, S to go step by step, Esc to cancel)`; and for each step while the user goes through a plan, `(Enter to do this step, S to skip it, Esc to stop)`.
+**The user decides, during a session, whether confirmations are manual or automatic.** The root rule, the log and the trash stay on in every setting: even when confirmations are automatic, a delete goes to the trash and leaves a line in the log. **The setting is shown clearly in the interface:** on the bottom line, with the label **"Confirm"** and the words `ask` and `auto`: `Confirm: ask`, `Confirm: auto`, beside `Mode:`. **A change of setting shows at once on the bottom line and adds a short line to the chat, `Confirm: auto`.** Screen readers are told the change in full words, "Confirmation: automatic", by that same chat line (a live region), so it is announced once and not twice. **While a change waits for approval, the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown:** `(Enter to approve, Esc to cancel)`.
 
-**Planning:** LLTH works out what it would do and shows a plan, listing the files it would create, change or delete. It changes nothing until the user approves. **The user chooses whether to carry out the whole plan or to go through it step by step.** If a step fails during a plan, LLTH stops at that step, leaves the rest undone and tells the user; anything already changed is in the trash and the log. After a plan has run, the setting stays "plan", ready for the next plan.
+**Planning (a future version).** Planning needs the model to propose changes (way B), which did not pass its probe on the K2 3.7B experts (`DOC-IMPL-018`; `DOC-IMPL-001` KI-027). It is not part of the first version, which has the settings `ask` and `auto`. The design is kept for the version that brings it. LLTH works out what it would do and shows a plan, listing the files it would create, change or delete. It changes nothing until the user approves. **The user chooses whether to carry out the whole plan or to go through it step by step.** If a step fails during a plan, LLTH stops at that step, leaves the rest undone and tells the user; anything already changed is in the trash and the log. After a plan has run, the setting stays "plan", ready for the next plan. In that version the bottom line gains `Confirm: plan`, screen readers hear "Confirmation: planning", and the prompt shows `(Enter to run all, S to go step by step, Esc to cancel)` for a plan and `(Enter to do this step, S to skip it, Esc to stop)` for each step.
 
-**Every session starts in manual, whatever was chosen at installation.** The user switches to automatic or to planning from the prompt during the session (for example with a `/confirm` command), and a switch lasts only for that session. The installation choice does not set the starting setting; it sets how far automatic reaches.
+**Every session starts in manual, whatever was chosen at installation.** The user switches to automatic, and back to manual, from the prompt during the session (for example with a `/confirm` command), and a switch lasts only for that session. The installation choice does not set the starting setting; it sets how far automatic reaches.
 
 ### §7 Backups and snapshots
 
@@ -198,7 +198,7 @@ The two parts and the four user folders are the designer's; the folders below th
 ### Negative
 
 - **The user's files are not snapshotted** on the reference machine. LLTH therefore keeps the undo itself: anything it replaces or deletes goes to the trash first. The trash undoes only what LLTH itself changed; the log records changes but holds no copies.
-- **Way B is untested on the K2 models.** Until it is probed, only way A (the user's commands) can be relied on.
+- **Way B did not pass its probe on the K2 3.7B experts** (`DOC-IMPL-018`) and is not part of the first version, so planning is deferred with it (`DOC-IMPL-001` KI-027). Only way A (the user's commands) is relied on.
 - **The pointer file is a single point of failure:** if it is lost or wrong, the code cannot find a moved root.
 - **Asking first slows work.** Automatic mode removes the check.
 - **The trash grows,** faster because replaced files go there too, until the user empties it; this ADR does not decide how or when.
@@ -206,7 +206,7 @@ The two parts and the four user folders are the designer's; the folders below th
 
 ### Implementation notes
 
-- A short probe of way B on the K2 models, in the manner of the effort probes (`DOC-IMPL-015`), should come before any use of it.
+- Way B was probed on 2026-12-18 on the K2 3.7B experts, in the manner of the effort probes (`DOC-IMPL-015`); Coding and Think (K2 MoVA) were not probed. A further probe comes before any use of it.
 - The place of the pointer file, the default folder name, and the file formats are chosen at build time.
 - Each item in the trash keeps its original location, in its name or in the log, so that it can be put back.
 
@@ -256,3 +256,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.14 | 2026-11-08 | §8 (left for the build) removed: it listed details not yet decided, which is not a decision. |
 | v1.15 | 2026-12-17 | §5 gains the settings schema: three files split by who writes them (`servers.json`, `app.json`, `state.json`) with their keys, `confirm_reach` values, defaults for a missing `state.json`, and a version key with strict reading for every JSON file LLTH reads from the root, the expert files included; §1 names the default root folder `data/` (ADR-013) (designer). |
 | v1.16 | 2026-12-18 | §3 gains projects (`/project`), the commands `/remember`, `/note`, `/handoff`, `/delete` and `/move` with their kinds and the offer at `/clear`, how `confirm_reach.memory` applies, the file formats, and the start block sent to the model with its 1,000-token limit; `temperature_stop_c` is removed from `servers.json`; the tree gains `LLTH/run/` for the record of the server that LLTH started; `accessibility` gains `high_contrast` (designer). |
+| v1.17 | 2026-12-18 | §6: way B failed its probe on the K2 3.7B experts (`DOC-IMPL-018`) and is not part of the first version; planning is deferred with it. The first version has the Confirm settings `ask` and `auto`; the design of planning is kept for a future version. Consequences and implementation notes updated. |

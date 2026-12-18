@@ -3,7 +3,7 @@ id: DOC-OVW-004
 title: Developer Guide
 type: overview
 status: active
-version: v1.22
+version: v1.23
 canonical: true
 scope: llth
 audience:
@@ -134,7 +134,7 @@ Acer ConceptD 7 (CN715-71): i7-9750H (6 cores / 12 threads), RTX 2060 Mobile 6 G
 | `ADR-004` | First-round model selection and benchmark protocol, incl. the `q4_0` cache variant, the exploration phase, the steward test and model 6 (K2 Horizon 0.9B) | amended (v1.8) |
 | `ADR-005` | Fleet selection: K2 3.7B and K2 MoVA, four experts chosen by the user from a menu, no automatic routing | amended (v1.5) |
 | `ADR-006` | Interface: a local web page (FastAPI and one HTML file), localhost only; the Confirm setting from ADR-007; document intake from ADR-008; the export menu from ADR-009 | amended (v1.18) |
-| `ADR-007` | Storage and memory: one root with `LLTH/` and `user/`, a movable default location, readable settings, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation | amended (v1.13) |
+| `ADR-007` | Storage and memory: one root with `LLTH/` and `user/`, a movable default location, readable settings, expert access by the user's commands (approved proposals and planning in a future version), manual and automatic confirmation | amended (v1.17) |
 | `ADR-008` | Document intake: dropping a file onto the window or `/open`; pypdfium2, Pandoc and charset-normalizer, provided inside LLTH's folder; a review before filing; originals kept; OCR with Tesseract for scans and photographs, English only | amended (v1.29) |
 | `ADR-009` | Export: PDF, DOCX, ODT and HTML with Pandoc and Typst, the browser's print as a fallback, templates in `user/preferences/templates/` | amended (v1.3) |
 | `ADR-010` | Documentation checks in continuous integration: one workflow and a standard-library script | accepted (v1.6) |
