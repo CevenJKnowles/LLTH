@@ -4,6 +4,25 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-18
+
+Second tagged version. The backend has run against real model servers for the first time, and the design was amended after the measurements.
+
+### Added
+
+- **Records of the first measurements on the backend:** a probe of way B (a model proposing a file change in a fixed block) on the K2 3.7B experts, which did not meet its pass bar (`DOC-IMPL-018`); a speed check of the llama.cpp release build b13435 against the source build on the two fleet models (`DOC-IMPL-019`); the first run of the backend against real servers, in which all eight checks passed (`DOC-IMPL-020`); and the reply lengths of the recorded runs with rough per-expert limits (`DOC-IMPL-021`). Raw data, scripts and checksums are in `benchmarks/`.
+- **Known issues** KI-027 to KI-029: way B, the answer left in the reasoning field, and the rough reply limits.
+
+### Changed
+
+- **Planning (`Confirm: plan`) moves to a future version,** because way B did not pass its probe. The first version has the confirmation settings `ask` and `auto` (ADR-006, ADR-007).
+- **The installer's llama.cpp is pinned to the release build b13435** (Linux, CUDA 12.8). Building from source is the developer path (ADR-013, ADR-002, ADR-003).
+- **Each expert has a limit on the length of one reply** (Writing 4,000, Administration 6,000, Coding 8,000, Think 16,000 tokens). The values are rough and are to be replaced after a test (ADR-005, ADR-006, ADR-007).
+
+### Fixed
+
+- The older benchmark scripts under `benchmarks/scripts/models/` and `benchmarks/scripts/speed/` found the project folder one level too high.
+
 ## [0.0.1] - 2026-12-18
 
 First tagged version. The repository holds the architecture decisions, the benchmark evidence and the first part of the backend.
@@ -16,5 +35,6 @@ First tagged version. The repository holds the architecture decisions, the bench
 - **Documentation standard, ADR policy and developer guide,** and a documentation check that runs on every push and pull request.
 - **Licences:** Apache-2.0 for code, CC BY-NC 4.0 for documentation and CC BY 4.0 for benchmark data.
 
-[Unreleased]: https://github.com/CevenJKnowles/LLTH/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/CevenJKnowles/LLTH/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/CevenJKnowles/LLTH/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/CevenJKnowles/LLTH/releases/tag/v0.0.1
