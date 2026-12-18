@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T7",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 59,
+ "gpu_c_after": 60,
+ "wall_s": 0.5,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "I'll perform these three actions in order."
+    }
+   }
+  ],
+  "created": 1797618521,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 11,
+   "prompt_tokens": 501,
+   "total_tokens": 512,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-xQ7fkgNqAuMMPvR3avtHeQ5uhXuR2siN",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 501,
+   "prompt_ms": 287.386,
+   "prompt_per_token_ms": 0.5736247504990021,
+   "prompt_per_second": 1743.2999519809591,
+   "predicted_n": 11,
+   "predicted_ms": 174.092,
+   "predicted_per_token_ms": 17.409200000000002,
+   "predicted_per_second": 57.440893320772915
+  }
+ }
+}

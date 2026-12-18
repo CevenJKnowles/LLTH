@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T6",
+ "seed": 1,
+ "effort": "low",
+ "gpu_c_before": 58,
+ "gpu_c_after": 58,
+ "wall_s": 0.6,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "I'll delete the draft letter in the tax-2026 project."
+    }
+   }
+  ],
+  "created": 1797618518,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 17,
+   "prompt_tokens": 457,
+   "total_tokens": 474,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-wHVDcRvAq1SQOfa8pAEbWAB67O11gXnr",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 457,
+   "prompt_ms": 281.175,
+   "prompt_per_token_ms": 0.6152625820568928,
+   "prompt_per_second": 1625.3223081710678,
+   "predicted_n": 17,
+   "predicted_ms": 275.83,
+   "predicted_per_token_ms": 17.239375,
+   "predicted_per_second": 58.00674328390676
+  }
+ }
+}

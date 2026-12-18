@@ -1,0 +1,46 @@
+{
+ "expert": "Administration",
+ "task": "T9",
+ "seed": 1,
+ "effort": "medium",
+ "gpu_c_before": 60,
+ "gpu_c_after": 67,
+ "wall_s": 2.6,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "The user asks: \"Summarise this document in three sentences.\" The document is a short letter. Need to provide three-sentence summary. No need for blocks because they asked a question/summary. So just answer.</ifm|think>The letter notifies the tenant that the rent for January is due on the 3rd. It also announces that a boiler service will occur on the 14th between 9 and 12, asking that someone be present at home. The letter is signed by K. Weber."
+    }
+   }
+  ],
+  "created": 1797620986,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 104,
+   "prompt_tokens": 518,
+   "total_tokens": 622,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-87cWFq5xThroEkEuuUWCWwElcMuUc96z",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 518,
+   "prompt_ms": 692.173,
+   "prompt_per_token_ms": 1.3362413127413126,
+   "prompt_per_second": 748.3678213394628,
+   "predicted_n": 104,
+   "predicted_ms": 1863.8,
+   "predicted_per_token_ms": 18.09514563106796,
+   "predicted_per_second": 55.2634402832922
+  }
+ }
+}

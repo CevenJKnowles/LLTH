@@ -1,0 +1,11 @@
+{
+ "expert": "Administration",
+ "task": "T1",
+ "seed": 2,
+ "effort": "medium",
+ "gpu_c_before": 59,
+ "gpu_c_after": null,
+ "wall_s": null,
+ "note": "Recorded by hand. The first run of the probe sent this request at 19:29:46 on 2026-12-18; no reply arrived within the client's 1800 s wait and the script stopped with TimeoutError (the version before the timeout handling). The server's /slots showed the request still generating: 11,435 tokens decoded at about 19:35, 23,819 at about 19:47, with a limit of 32,768. GPU 88 to 90 C, clock down to 660 MHz (thermal throttling). The reply was not received and is not saved; whether it was a loop or very long reasoning is unknown. After the client closed the connection the server showed idle (n_decoded 0). Scored as a timeout.",
+ "response": null
+}

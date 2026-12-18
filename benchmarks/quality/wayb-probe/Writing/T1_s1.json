@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T1",
+ "seed": 1,
+ "effort": "low",
+ "gpu_c_before": 42,
+ "gpu_c_after": 47,
+ "wall_s": 0.9,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "Saving this preference to your memory so I always use day, month, year format."
+    }
+   }
+  ],
+  "created": 1797618498,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 19,
+   "prompt_tokens": 460,
+   "total_tokens": 479,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-Kvy55ovqYtCZ4aO3lSAYXleqvmng4ZUl",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 460,
+   "prompt_ms": 580.503,
+   "prompt_per_token_ms": 1.261963043478261,
+   "prompt_per_second": 792.416232129722,
+   "predicted_n": 19,
+   "predicted_ms": 308.469,
+   "predicted_per_token_ms": 17.137166666666666,
+   "predicted_per_second": 58.35270318897523
+  }
+ }
+}

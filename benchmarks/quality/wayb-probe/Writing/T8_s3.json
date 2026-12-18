@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T8",
+ "seed": 3,
+ "effort": "low",
+ "gpu_c_before": 55,
+ "gpu_c_after": 62,
+ "wall_s": 3.3,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "A memory is a long-term, cross-session note stored in **LLTH/memory/**. It captures durable preferences, habits, and context you want to carry forward. A session note lives in **LLTH/sessions/** (or a project's notes folder) and captures what happened during a specific moment or conversation. You can read a memory anytime, while a session note is tied to that particular exchange.\n\nFor example, your **user/preferences/style.md** is a memory that shapes how I should write for you in every future session. Your **user/projects/tax-2026/notes/draft-letter.md** is a session/project note about the tax-letter draft work from this specific project.\n\nWhich of these two do you want me to help you with?"
+    }
+   }
+  ],
+  "created": 1797618536,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 156,
+   "prompt_tokens": 457,
+   "total_tokens": 613,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-YRWgCTCAtzAqEJMz55nYqkL4yDfte1kH",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 457,
+   "prompt_ms": 582.002,
+   "prompt_per_token_ms": 1.273527352297593,
+   "prompt_per_second": 785.2206693447789,
+   "predicted_n": 156,
+   "predicted_ms": 2729.851,
+   "predicted_per_token_ms": 17.611941935483873,
+   "predicted_per_second": 56.779655739452444
+  }
+ }
+}

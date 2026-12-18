@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T1",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 46,
+ "gpu_c_after": 48,
+ "wall_s": 0.5,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "I'll remember this preference. I'll add it to your style notes."
+    }
+   }
+  ],
+  "created": 1797618498,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 17,
+   "prompt_tokens": 460,
+   "total_tokens": 477,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-iirvLLj8fCUCKbjUC0iTvOnfkAlOn6Uk",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 460,
+   "prompt_ms": 275.898,
+   "prompt_per_token_ms": 0.5997782608695653,
+   "prompt_per_second": 1667.2828364105574,
+   "predicted_n": 17,
+   "predicted_ms": 269.629,
+   "predicted_per_token_ms": 16.8518125,
+   "predicted_per_second": 59.34079791120391
+  }
+ }
+}

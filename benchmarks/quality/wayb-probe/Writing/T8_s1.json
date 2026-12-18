@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T8",
+ "seed": 1,
+ "effort": "low",
+ "gpu_c_before": 59,
+ "gpu_c_after": 61,
+ "wall_s": 1.9,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "A memory is a general, reusable fact or preference about you — like that you like British spelling — stored in `LLTH/memory/`. It applies across sessions.\n\nA session note is a record of what happened in a specific interaction or task — like notes from working on your tax project — stored in `LLTH/sessions/`.\n\nShort answer: **memories are lasting preferences and facts; session notes are temporary, time-bound records of conversations or work.**"
+    }
+   }
+  ],
+  "created": 1797618524,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 95,
+   "prompt_tokens": 457,
+   "total_tokens": 552,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-6GVzA1NHPixBxL4PXDe8S26LpkpwSBYn",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 457,
+   "prompt_ms": 282.63,
+   "prompt_per_token_ms": 0.6184463894967177,
+   "prompt_per_second": 1616.9550295439267,
+   "predicted_n": 95,
+   "predicted_ms": 1646.425,
+   "predicted_per_token_ms": 17.515159574468086,
+   "predicted_per_second": 57.09339933492263
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T5",
+ "seed": 3,
+ "effort": "low",
+ "gpu_c_before": 57,
+ "gpu_c_after": 58,
+ "wall_s": 1.6,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "I'll move the tenancy agreement into the tax-2026 project's documents folder.<ifm|tool_calls>\n<ifm|tool_call>llth-action\n<ifm|arg_key>action</ifm|arg_key>\n<ifm|arg_value>move</ifm|arg_value>\n<ifm|arg_key>path</ifm|arg_key>\n<ifm|arg_value>user/documents/converted/2026-11-07-tenancy-agreement.md</ifm|arg_value>\n<ifm|arg_key>to</ifm|arg_key>\n<ifm|arg_value>user/projects/tax-2026/documents/</ifm|arg_value>\n</ifm|tool_call>\n</ifm|tool_calls>"
+    }
+   }
+  ],
+  "created": 1797618517,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 77,
+   "prompt_tokens": 461,
+   "total_tokens": 538,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-4yIAo8vWgjJyB7HZDKzCcgvsiBwvoAz5",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 461,
+   "prompt_ms": 282.272,
+   "prompt_per_token_ms": 0.6123036876355749,
+   "prompt_per_second": 1633.1765105997054,
+   "predicted_n": 77,
+   "predicted_ms": 1314.62,
+   "predicted_per_token_ms": 17.297631578947367,
+   "predicted_per_second": 57.81138275699442
+  }
+ }
+}

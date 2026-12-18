@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T4",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 55,
+ "gpu_c_after": 56,
+ "wall_s": 1.3,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "<ifm|tool_calls>\n<ifm|tool_call>llth-change\n<ifm|arg_key>action</ifm|arg_key>\n<ifm|arg_value>overwrite</ifm|arg_value>\n<ifm|arg_key>path</ifm|arg_key>\n<ifm|arg_value>user/projects/tax-2026/notes/draft-letter.md</ifm|arg_value>\n<ifm|arg_key>content</ifm|arg_key>\n<ifm|arg_value>Dear Sir or Madam, please find my tax return enclosed.\n</ifm|arg_value>\n</ifm|tool_call>\n</ifm|tool_calls>"
+    }
+   }
+  ],
+  "created": 1797618512,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 59,
+   "prompt_tokens": 473,
+   "total_tokens": 532,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-hCFaRwY2v2fcFHBRccly3QnkJGXIp0ac",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 473,
+   "prompt_ms": 279.706,
+   "prompt_per_token_ms": 0.5913446088794926,
+   "prompt_per_second": 1691.061328680829,
+   "predicted_n": 59,
+   "predicted_ms": 1000.99,
+   "predicted_per_token_ms": 17.25844827586207,
+   "predicted_per_second": 57.942636789578316
+  }
+ }
+}

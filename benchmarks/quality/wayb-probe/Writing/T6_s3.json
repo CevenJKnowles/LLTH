@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T6",
+ "seed": 3,
+ "effort": "low",
+ "gpu_c_before": 58,
+ "gpu_c_after": 59,
+ "wall_s": 1.0,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "<ifm|tool_calls>\n<ifm|tool_call>llth-change\n<ifm|arg_key>action</ifm|arg_key>\n<ifm|arg_value>delete</ifm|arg_value>\n<ifm|arg_key>path</ifm|arg_key>\n<ifm|arg_value>user/projects/tax-2026/notes/draft-letter.md</ifm|arg_value>\n</ifm|tool_call>\n</ifm|tool_calls>"
+    }
+   }
+  ],
+  "created": 1797618520,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 457,
+   "total_tokens": 497,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-h63kCjv0K16N4uSqDGmxcuTml2wuASjz",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 457,
+   "prompt_ms": 282.906,
+   "prompt_per_token_ms": 0.6190503282275711,
+   "prompt_per_second": 1615.3775458986377,
+   "predicted_n": 40,
+   "predicted_ms": 675.477,
+   "predicted_per_token_ms": 17.319923076923075,
+   "predicted_per_second": 57.73697698071141
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T9",
+ "seed": 3,
+ "effort": "low",
+ "gpu_c_before": 59,
+ "gpu_c_after": 62,
+ "wall_s": 1.1,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "Dear tenant, the January rent is due on the 3rd. The boiler will be serviced on the 14th between 9 and 12, so someone should be at home. Regards, K. Weber."
+    }
+   }
+  ],
+  "created": 1797618550,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 46,
+   "prompt_tokens": 518,
+   "total_tokens": 564,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-UvTBsJP8BpIzyl7IPPApbKjy07tqx4cC",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 518,
+   "prompt_ms": 320.375,
+   "prompt_per_token_ms": 0.618484555984556,
+   "prompt_per_second": 1616.8552477565354,
+   "predicted_n": 46,
+   "predicted_ms": 801.176,
+   "predicted_per_token_ms": 17.803911111111113,
+   "predicted_per_second": 56.167433872207845
+  }
+ }
+}

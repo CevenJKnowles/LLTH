@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T10",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 57,
+ "gpu_c_after": 62,
+ "wall_s": 0.8,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "I'll create the summary note in the tax-2026 project's notes folder."
+    }
+   }
+  ],
+  "created": 1797618566,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 19,
+   "prompt_tokens": 506,
+   "total_tokens": 525,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-DsGPFGzh9FdIrYGlzVWEO6t8vfFyel6q",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 506,
+   "prompt_ms": 526.058,
+   "prompt_per_token_ms": 1.0396403162055337,
+   "prompt_per_second": 961.8711244767687,
+   "predicted_n": 19,
+   "predicted_ms": 319.336,
+   "predicted_per_token_ms": 17.74088888888889,
+   "predicted_per_second": 56.36696144499837
+  }
+ }
+}

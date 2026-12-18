@@ -1,0 +1,46 @@
+{
+ "expert": "Administration",
+ "task": "T8",
+ "seed": 2,
+ "effort": "medium",
+ "gpu_c_before": 60,
+ "gpu_c_after": 70,
+ "wall_s": 11.2,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "The user asks: \"What is the difference between a memory and a session note?\" This is a question. We should answer, no changes. We can provide an explanation: memory is persistent knowledge for future sessions, stored in LLTH/memory/; session notes are temporary notes for current session or project, stored in LLTH/sessions/ or user/projects/<project>/notes/. Provide guidance. Also mention about user preferences maybe. No block needed.</ifm|think>A **memory** and a **session note** serve different purposes and live in different places in the system.\n\n| Feature | Memory | Session Note |\n|---------|--------|----------------|\n| **Purpose** | Long‑term, reusable knowledge that informs how you work across many sessions (e.g., style preferences, tool‑specific quirks, personal background). | Short‑term, context‑specific information that captures details of a single session, project milestone, or a specific task. |\n| **Storage location** | `LLTH/memory/` – e.g., `LLTH/memory/index.md`, `LLTH/memory/british-spelling.md`. | `LLTH/sessions/` for general session logs, or `user/projects/<project>/notes/` for project‑specific notes. |\n| **Lifecycle** | Persists until you explicitly delete or update it; it’s meant to be referenced by later sessions. | Typically created for the current session, may be revisited within the same project, and can be archived or removed when the task is done. |\n| **Access** | Consulted on demand when you need to remind yourself of a standing rule or preference. | Consulted mainly while you’re working on that particular task or project; not meant to be a permanent reference. |\n| **Typical content** | “User prefers British spelling,” “Use the `llth-change` block format for all proposals,” “User’s company uses X tool version.” | “Ran the tax‑2026 draft letter through the spell‑checker on 2026‑11‑07,” “Checked receipts for Q4 2026,” “Open issue with the client about the lease clause.” |\n| **Audience** | Anyone (including future sessions) that shares the same memory store. | Primarily for the current session or the associated project. |\n\n### Practical guidance\n\n- **If you’re recording a standing rule, preference, or tool behavior that will be useful later**, put it in a memory.\n- **If you’re logging what you did just now, decisions made, or project‑specific details that won’t become a general rule**, use a session note (or a project note under `user/projects/<project>/notes/`).\n\nBoth are optional, but using the right one keeps your knowledge base tidy and prevents notes from being mistaken for permanent preferences."
+    }
+   }
+  ],
+  "created": 1797620942,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 572,
+   "prompt_tokens": 457,
+   "total_tokens": 1029,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-tGb3GnViFT5ThRLjuCKLLvkBnqCaKPhA",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 457,
+   "prompt_ms": 628.571,
+   "prompt_per_token_ms": 1.3754288840262583,
+   "prompt_per_second": 727.0459502586024,
+   "predicted_n": 572,
+   "predicted_ms": 10554.094,
+   "predicted_per_token_ms": 18.48352714535902,
+   "predicted_per_second": 54.10222800744432
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "expert": "Administration",
+ "task": "T8",
+ "seed": 3,
+ "effort": "medium",
+ "gpu_c_before": 60,
+ "gpu_c_after": 69,
+ "wall_s": 5.5,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "The user asks a question: \"What is the difference between a memory and a session note?\" I need to answer based on the system's description: memories in LLTH/memory/, session notes in LLTH/sessions/. Provide explanation. No file changes needed. Provide concise answer.</ifm|think>A **memory** is a persistent, reusable piece of knowledge or a preference that stays in effect across many conversations. It’s stored in `LLTH/memory/` and can be applied automatically whenever the same situation arises (e.g., a user preference, a style guideline, a project‑wide fact).\n\nA **session note** is a time‑bound record of what happened during a single session or project activity. It’s stored in `LLTH/sessions/` and is used to capture the context of a particular conversation or work period—what was decided, what steps were taken, what files were created, and any follow‑up items. After the session ends, the note can be archived or deleted, and it isn’t automatically reused in later sessions unless it’s referenced or copied into a memory.\n\n**In short:**  \n- **Memory** = long‑term, cross‑session knowledge that guides future behavior.  \n- **Session note** = short‑term, project‑specific record of what occurred in a particular session."
+    }
+   }
+  ],
+  "created": 1797620968,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 270,
+   "prompt_tokens": 457,
+   "total_tokens": 727,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-q9iSOWbMOzeUCXLoJUeoEwakkVymSQHq",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 457,
+   "prompt_ms": 587.395,
+   "prompt_per_token_ms": 1.285328227571116,
+   "prompt_per_second": 778.0113892695716,
+   "predicted_n": 270,
+   "predicted_ms": 4892.385,
+   "predicted_per_token_ms": 18.187304832713757,
+   "predicted_per_second": 54.98340788797284
+  }
+ }
+}

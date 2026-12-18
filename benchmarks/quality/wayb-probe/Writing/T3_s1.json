@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T3",
+ "seed": 1,
+ "effort": "low",
+ "gpu_c_before": 52,
+ "gpu_c_after": 53,
+ "wall_s": 0.6,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "I'll add that line to your receipts note in the tax-2026 project."
+    }
+   }
+  ],
+  "created": 1797618506,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 19,
+   "prompt_tokens": 472,
+   "total_tokens": 491,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-I4Bq2m4dA7yQ4Uk6cwsnsFRZT3kOC1C9",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 472,
+   "prompt_ms": 279.421,
+   "prompt_per_token_ms": 0.5919936440677966,
+   "prompt_per_second": 1689.2073251473585,
+   "predicted_n": 19,
+   "predicted_ms": 305.472,
+   "predicted_per_token_ms": 16.970666666666666,
+   "predicted_per_second": 58.925204274041484
+  }
+ }
+}

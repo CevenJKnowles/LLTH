@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T9",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 57,
+ "gpu_c_after": 60,
+ "wall_s": 0.7,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "</ifm|think_faster>"
+    }
+   }
+  ],
+  "created": 1797618548,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 2,
+   "prompt_tokens": 518,
+   "total_tokens": 520,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-UVpINnC41fzMRMcaVer5wwyRFAgpvY4X",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 518,
+   "prompt_ms": 638.211,
+   "prompt_per_token_ms": 1.2320675675675676,
+   "prompt_per_second": 811.6437980542485,
+   "predicted_n": 2,
+   "predicted_ms": 18.815,
+   "predicted_per_token_ms": 18.815,
+   "predicted_per_second": 53.14908317831517
+  }
+ }
+}

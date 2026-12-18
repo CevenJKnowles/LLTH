@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T2",
+ "seed": 3,
+ "effort": "low",
+ "gpu_c_before": 52,
+ "gpu_c_after": 53,
+ "wall_s": 0.7,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "<ifm|tool_calls>\n<ifm|tool_call>llth-read\n<ifm|arg_key>path</ifm|arg_key>\n<ifm|arg_value>LLTH/sessions/</ifm|arg_value>\n</ifm|tool_call>\n</ifm|tool_calls>"
+    }
+   }
+  ],
+  "created": 1797618506,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 24,
+   "prompt_tokens": 473,
+   "total_tokens": 497,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-pI24QYVsXBW9J6GNQAMhiyIMewrK5T9Z",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 473,
+   "prompt_ms": 278.068,
+   "prompt_per_token_ms": 0.5878816067653276,
+   "prompt_per_second": 1701.0227714084326,
+   "predicted_n": 24,
+   "predicted_ms": 391.646,
+   "predicted_per_token_ms": 17.02808695652174,
+   "predicted_per_second": 58.72650301547826
+  }
+ }
+}

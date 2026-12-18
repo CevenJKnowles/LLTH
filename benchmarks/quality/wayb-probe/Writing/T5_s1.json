@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T5",
+ "seed": 1,
+ "effort": "low",
+ "gpu_c_before": 56,
+ "gpu_c_after": 57,
+ "wall_s": 1.2,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "<<llth-change>>\n{\"action\": \"move\", \"path\": \"user/documents/converted/2026-11-07-tenancy-agreement.md\", \"to\": \"user/projects/tax-2026/documents/\"}\n<<end>>"
+    }
+   }
+  ],
+  "created": 1797618515,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 52,
+   "prompt_tokens": 461,
+   "total_tokens": 513,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-tjj2VrkoNftYD3IPiP88S7WNNnisk24X",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 461,
+   "prompt_ms": 282.177,
+   "prompt_per_token_ms": 0.6120976138828634,
+   "prompt_per_second": 1633.7263490645942,
+   "predicted_n": 52,
+   "predicted_ms": 876.794,
+   "predicted_per_token_ms": 17.192039215686275,
+   "predicted_per_second": 58.166456431043095
+  }
+ }
+}

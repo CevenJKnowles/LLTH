@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T2",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 51,
+ "gpu_c_after": 52,
+ "wall_s": 2.3,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "<ifm|tool_calls>\n<ifm|tool_call>llth-change\n<ifm|arg_key>content</ifm|arg_key>\n<ifm|arg_value># Session Note — Acme Job Cover Letter\n\n## Context\nWorking on the Acme job application cover letter.\n\n## What We Did\n- Drafted a cover letter for the Acme job.\n- Decided to send it on Friday.\n\n## Files\n- Project: tax-2026 (user/projects/tax-2026)\n- Related: draft-letter.md — notes on the Acme cover letter\n</ifm|arg_value>\n<ifm|arg_key>path</ifm|arg_key>\n<ifm|arg_value>user/projects/tax-2026/HANDOFF.md</ifm|arg_value>\n</ifm|tool_call>\n</ifm|tool_calls>"
+    }
+   }
+  ],
+  "created": 1797618505,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 118,
+   "prompt_tokens": 473,
+   "total_tokens": 591,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-qLxxuZec03gf1S8Dp5C7GqGqSG6HQ7bg",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 473,
+   "prompt_ms": 280.388,
+   "prompt_per_token_ms": 0.5927864693446089,
+   "prompt_per_second": 1686.9480862233763,
+   "predicted_n": 118,
+   "predicted_ms": 2004.926,
+   "predicted_per_token_ms": 17.136119658119657,
+   "predicted_per_second": 58.35626851065825
+  }
+ }
+}

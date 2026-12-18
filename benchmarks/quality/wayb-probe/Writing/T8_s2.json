@@ -1,0 +1,45 @@
+{
+ "expert": "Writing",
+ "task": "T8",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 60,
+ "gpu_c_after": 62,
+ "wall_s": 3.4,
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "A memory lives in **LLTH/memory/** and holds something durable about you — preferences, style, values, background — that should apply across sessions.\n\nA session note lives in **LLTH/sessions/** and captures context specific to one conversation — decisions, questions, pending work, what happened during this chat.\n\n| | Memory | Session note |\n|---|---|---|\n| **Location** | LLTH/memory/ | LLTH/sessions/ |\n| **Audience** | Future sessions, other sessions | This conversation only |\n| **Lifetime** | Persists | Expire or be discarded after the session |\n| **Typical content** | Preferences, style guides, biographical details | What you asked, what you said, what you decided |\n\nThink of it this way: a memory is a permanent rulebook; a session note is the whiteboard from one meeting."
+    }
+   }
+  ],
+  "created": 1797618528,
+  "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+  "system_fingerprint": "b11839-e1e3b2c40",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 178,
+   "prompt_tokens": 457,
+   "total_tokens": 635,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-XOdNes646ptBEcnY8SFp57w2x6tLhfww",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 457,
+   "prompt_ms": 286.124,
+   "prompt_per_token_ms": 0.6260919037199125,
+   "prompt_per_second": 1597.209601431547,
+   "predicted_n": 178,
+   "predicted_ms": 3116.78,
+   "predicted_per_token_ms": 17.60892655367232,
+   "predicted_per_second": 56.78937878194803
+  }
+ }
+}
