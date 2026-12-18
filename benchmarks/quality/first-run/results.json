@@ -1,0 +1,142 @@
+[
+ {
+  "step": "1 start",
+  "status": "PASS",
+  "detail": "running after 3.2 s (load_seconds 6, limit 9.0 s)",
+  "gpu_c": 46.3,
+  "load_s": 3.2,
+  "expert": "writing"
+ },
+ {
+  "step": "2a chat, first request",
+  "status": "PASS",
+  "detail": "7 text pieces, usage {'prompt_tokens': 23, 'completion_tokens': 56}",
+  "gpu_c": 49.1,
+  "first_line_s": 0.87,
+  "total_s": 0.98,
+  "text_pieces": 7,
+  "usage": {
+   "prompt_tokens": 23,
+   "completion_tokens": 56
+  },
+  "reply_chars": 31,
+  "text_tokens": 7,
+  "prompt_tokens_by_server": 22
+ },
+ {
+  "step": "2b chat, second request",
+  "status": "PASS",
+  "detail": "7 text pieces, usage {'prompt_tokens': 23, 'completion_tokens': 26}",
+  "gpu_c": 49.5,
+  "first_line_s": 0.33,
+  "total_s": 0.44,
+  "text_pieces": 7,
+  "usage": {
+   "prompt_tokens": 23,
+   "completion_tokens": 26
+  },
+  "reply_chars": 31,
+  "text_tokens": 7,
+  "prompt_tokens_by_server": 22
+ },
+ {
+  "step": "3 chunk format, Writing, low effort",
+  "status": "RECORD",
+  "detail": "see the facts",
+  "gpu_c": 49.8,
+  "lines": 6,
+  "chunk_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "system_fingerprint",
+   "timings",
+   "usage"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "usage_chunk": true,
+  "timings_chunk": true,
+  "done_marker": true,
+  "first_line": "data: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1797626471,\"id\":\"chatcmpl-XW7umTsOpzTpgyZI0bVnKVe7tmgyX2Sx\",\"model\":\"$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf\",\"system_fingerprint\":\"b11839-e1e3b2c40\",\"object",
+  "last_lines": [
+   "data: {\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"delta\":{}}],\"created\":1797626471,\"id\":\"chatcmpl-XW7umTsOpzTpgyZI0bVnKVe7tmgyX2Sx\",\"model\":\"$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf\",\"system_fingerprint\":\"b11839-e1e3b2c40\",\"object\":\"chat.completion.chunk\"}",
+   "data: {\"choices\":[],\"created\":1797626471,\"id\":\"chatcmpl-XW7umTsOpzTpgyZI0bVnKVe7tmgyX2Sx\",\"model\":\"$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf\",\"system_fingerprint\":\"b11839-e1e3b2c40\",\"object\":\"chat.completion.chunk\",\"usage\":{\"completion_tokens\":4,\"prompt_tokens\":23,",
+   "data: [DONE]"
+  ]
+ },
+ {
+  "step": "4 stop on disconnect",
+  "status": "PASS",
+  "detail": "the model server was idle 0.25 s after the client left (limit 5 s)",
+  "gpu_c": 53.2,
+  "idle_after_s": 0.25
+ },
+ {
+  "step": "7 refusals while loading",
+  "status": "PASS",
+  "detail": "second swap: HTTP 409 {'detail': 'A server swap is already running.'}; chat: HTTP 503 {'detail': 'The model is loading.'}",
+  "gpu_c": 53.2
+ },
+ {
+  "step": "5 swap",
+  "status": "PASS",
+  "detail": "Think running after 10.4 s (load_seconds 14); llama-server processes: 1",
+  "gpu_c": 49.8,
+  "load_s": 10.4,
+  "pids": [
+   156420
+  ]
+ },
+ {
+  "step": "6 chat with Think",
+  "status": "PASS",
+  "detail": "1 text pieces, usage {'prompt_tokens': 24, 'completion_tokens': 355}",
+  "gpu_c": 55.9,
+  "first_line_s": 34.42,
+  "total_s": 34.52,
+  "text_pieces": 1,
+  "usage": {
+   "prompt_tokens": 24,
+   "completion_tokens": 355
+  },
+  "reply_chars": 3,
+  "text_tokens": 1,
+  "prompt_tokens_by_server": 23
+ },
+ {
+  "step": "3 chunk format, Think, high effort",
+  "status": "RECORD",
+  "detail": "see the facts",
+  "gpu_c": 56.3,
+  "lines": 25,
+  "chunk_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "system_fingerprint",
+   "timings",
+   "usage"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "usage_chunk": true,
+  "timings_chunk": true,
+  "done_marker": true,
+  "first_line": "data: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1797626524,\"id\":\"chatcmpl-34GnxnGUMfIOCFdcUqfJNrAoQ5xo4qtS\",\"model\":\"$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf\",\"system_fingerprint\":\"b11839-",
+  "last_lines": [
+   "data: {\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"delta\":{}}],\"created\":1797626527,\"id\":\"chatcmpl-34GnxnGUMfIOCFdcUqfJNrAoQ5xo4qtS\",\"model\":\"$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf\",\"system_fingerprint\":\"b11839-e1e3b2c40\",\"object\":\"chat.compl",
+   "data: {\"choices\":[],\"created\":1797626527,\"id\":\"chatcmpl-34GnxnGUMfIOCFdcUqfJNrAoQ5xo4qtS\",\"model\":\"$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf\",\"system_fingerprint\":\"b11839-e1e3b2c40\",\"object\":\"chat.completion.chunk\",\"usage\":{\"completion_tokens\":24,",
+   "data: [DONE]"
+  ]
+ }
+]

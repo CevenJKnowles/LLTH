@@ -1,0 +1,15 @@
+[
+ {
+  "step": "state after the model server was killed",
+  "status": "RECORD",
+  "detail": "HTTP 200",
+  "gpu_c": 48.0,
+  "running": false
+ },
+ {
+  "step": "7 chat with no model server",
+  "status": "PASS",
+  "detail": "HTTP 503: {'detail': 'No model server is running.'}",
+  "gpu_c": 48.1
+ }
+]

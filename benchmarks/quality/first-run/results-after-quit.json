@@ -1,0 +1,8 @@
+[
+ {
+  "step": "6 quit",
+  "status": "PASS",
+  "detail": "llama-server processes: 0; model port free: True; app port free: True",
+  "gpu_c": 46.8
+ }
+]

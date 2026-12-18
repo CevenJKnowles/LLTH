@@ -3,7 +3,7 @@ id: DOC-ARCH-001
 title: LLTH Project Anatomy
 type: architecture
 status: active
-version: v1.26
+version: v1.27
 canonical: true
 scope: llth
 audience:
@@ -134,7 +134,8 @@ $LLTH_HOME/
 │       ├── DOC-IMPL-016-model-swap-time.md
 │       ├── DOC-IMPL-017-quality-test-protocol.md
 │       ├── DOC-IMPL-018-way-b-probe.md
-│       └── DOC-IMPL-019-release-binary-speed-check.md
+│       ├── DOC-IMPL-019-release-binary-speed-check.md
+│       └── DOC-IMPL-020-first-real-run.md
 ├── llama.cpp/                                  upstream source, full git history, pinned at e1e3b2c40
 │   └── build/                                  compiled output (266 MB); delete to force a clean build
 │       └── bin/                                22 programs and 29 shared libraries

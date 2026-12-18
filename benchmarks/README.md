@@ -3,7 +3,7 @@ id: DOC-IMPL-007
 title: Benchmark Logs and Scripts
 type: implementation
 status: active
-version: v2.3
+version: v2.4
 canonical: true
 scope: llth
 audience:
@@ -56,6 +56,7 @@ benchmarks/
 | `quality/wayb-probe/` | Way B probe (`DOC-IMPL-018`): one raw server response per expert, task and seed (`<expert>/T<n>_s<k>.json`) and the run header with the system message; the script is `scripts/quality/wayb_probe.py` |
 | `quality/labels.csv`, `quality/load-tests.log` | The designer's easy/hard labels and the load tests of the run configurations |
 | `speed/2026-12-18_*_fleet-depth-matrix_kv-q4_0.log` | Release binary speed check (`DOC-IMPL-019`): the llama.cpp release b13435 and the source build 11839 on the two fleet models, same day |
+| `quality/first-run/` | First real run of the backend (`DOC-IMPL-020`): the raw lines of each chat and direct stream and the results of each check; `first-run-attempt-1/` holds the three files of the first attempt, which stopped at a client script error |
 | `swap-time/` | Model swap time between the K2 3.7B and K2 MoVA: the watcher's event log (one JSON object per line) and the watcher script as run (`DOC-IMPL-016`) |
 | `MANIFEST.sha256` | SHA-256 of every raw-evidence file in this folder |
 
@@ -84,6 +85,7 @@ Edits made after the runs:
 - The titles of the two result files in `quality/scoring/` and two sentences in `quality/load-tests.log` were edited on 2026-11-07.
 - In `quality/wayb-probe/` the project folder path in the responses was replaced by `$LLTH_HOME` on 2026-12-18. The sample `Administration/T1_s2.json` holds a note instead of a response (the request timed out). `wayb_probe.py` changed twice during the run (temperature reading; timeout handling); the manifest holds the final version.
 - On 2026-12-18 the line that finds the project root (`LLTH_HOME`) in 11 scripts under `scripts/speed/` and `scripts/models/` was corrected from two folders up to three, because the 2026-11-07 move had left it pointing at `benchmarks/`. The commands the scripts run are unchanged; the manifest holds the new checksums.
+- In `quality/first-run/` and `quality/first-run-attempt-1/` the project folder path was replaced by `$LLTH_HOME` on 2026-12-18. No other field was changed. The script `first_run_probe.py` was corrected after attempt 1 (the reading of a stream that stays silent); the manifest holds the final version.
 - In the two logs of 2026-12-18 in `speed/` the project folder path was replaced by `$LLTH_HOME`. No other field was changed.
 - The blind scoring sheet (the final answers under random labels) is not included. The answers are in the run folders and the label mapping is in the sealed key.
 
