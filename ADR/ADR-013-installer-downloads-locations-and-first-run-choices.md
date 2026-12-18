@@ -2,8 +2,8 @@
 id: ADR-013
 title: Installer, Downloads, Locations and First-Run Choices
 type: adr
-status: accepted
-version: v1.12
+status: amended
+version: v1.13
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-12-17"
-updated: "2026-12-17"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -29,16 +29,18 @@ relationships:
     - ADR-008
     - ADR-009
     - ADR-011
+    - DOC-IMPL-019
 provenance:
   - human
   - Claude Opus 5.5 (assist)
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-013 — Installer, Downloads, Locations and First-Run Choices
 
 ## Status
 
-Accepted (v1.12)
+Amended (v1.13)
 
 ---
 
@@ -86,7 +88,9 @@ A thin start script, `install.sh`, does the minimum a shell can do without Pytho
 
 ### §4 llama.cpp
 
-The installer downloads the **official llama.cpp release binary** for the machine (CUDA for NVIDIA on Linux and Windows, Metal on macOS, Vulkan otherwise), pinned to one release build and checked against GitHub's SHA-256 digest. Building from source with ADR-003 remains the developer path. Choosing this amends ADR-002 §1 (location of the binary) and ADR-003 (its status as the only build), and requires a speed check of the pinned release against the round 1 figures on the reference machine before the alpha.
+The installer downloads the **official llama.cpp release binary** for the machine (CUDA for NVIDIA on Linux and Windows, Metal on macOS, Vulkan otherwise), pinned to one release build and checked against GitHub's SHA-256 digest. **The pin tested on the reference machine is build b13435 for Linux with an NVIDIA GPU: `llama-b13435-bin-ubuntu-cuda-12.8-x64.tar.gz` with its `cudart-llama-b13435-bin-ubuntu-cuda-12.8-x64.tar.gz` archive, unpacked into `tools/llama.cpp/` (§8).** Building from source with ADR-003 remains the developer path. Choosing this amends ADR-002 §1 (location of the binary) and ADR-003 (its status as the only build).
+
+**Speed check, passed (`DOC-IMPL-019`).** On the reference machine the pinned build was compared with the source build on the same day, on the K2 3.7B and the K2 MoVA with the `q4_0` cache at depth 0 to 32,768. Generation speed was between 1.2% and 2.0% above the source build for the 3.7B and between 3.5% below and 2.5% above it for MoVA. Any other build or variant is pinned only after the same check. **The CUDA 13.5 variant of the release exists (`llama-b13435-bin-ubuntu-cuda-13.5-x64.tar.gz`) and has not been tested.**
 
 ### §5 One manifest for every download
 
@@ -160,12 +164,12 @@ The installer copies the licence text of each downloaded component into `licence
 ### Negative
 
 - About 25 GB of models plus several hundred MB of tools (the CUDA release archives alone are about 240 MB, plus about 590 MB of CUDA runtime if the machine needs it).
-- A release binary is built for many GPUs and CPUs, not tuned to one (ADR-003 §3 and §4); its speed on the reference machine is not yet measured.
+- A release binary is built for many GPUs and CPUs, not tuned to one (ADR-003 §3 and §4). Its speed on the reference machine matched the source build (`DOC-IMPL-019`). On that machine the first request after a start took about 15 s; the cause was not determined.
 - Platforms other than Linux with an NVIDIA GPU are untested.
 
 ### Implementation notes
 
-- Release assets checked on 2026-12-17 (build `b13435`): `llama-<build>-bin-ubuntu-cuda-12.8-x64.tar.gz` (243 MB), a matching `cudart-…` archive (594 MB), `ubuntu-vulkan-x64` (29 MB), `macos-arm64` (18 MB), `win-cuda-12.4-x64` (391 MB); each with a SHA-256 digest in the GitHub API. Not checked: which CUDA architectures the release includes (the reference GPU is 7.5), whether its flash-attention kernels cover the `q4_0` cache, and which NVIDIA driver version CUDA 12.8 needs.
+- Release assets checked on 2026-12-17 (build `b13435`): `llama-<build>-bin-ubuntu-cuda-12.8-x64.tar.gz` (243 MB), a matching `cudart-…` archive (594 MB), `ubuntu-vulkan-x64` (29 MB), `macos-arm64` (18 MB), `win-cuda-12.4-x64` (391 MB); each with a SHA-256 digest in the GitHub API. On the reference GPU (compute capability 7.5, driver 620.85.02) the pinned CUDA 12.8 build loaded its CUDA backend and ran the `q4_0` cache with flash attention at every depth tested (`DOC-IMPL-019`). Not checked: the lowest NVIDIA driver version that CUDA 12.8 needs, and the CUDA 13.5 variant (228 MB, with a 444 MB `cudart` archive).
 - `tesserocr` 2.13.0 checked on 2026-12-17 by listing the Linux wheel without installing it: wheels for Linux, macOS and Windows, Python 3.10 to 3.15; Linux x86_64 wheel 5.6 MB; bundles `libtesseract` 5.5.4 and Leptonica; no language data. `eng.traineddata` sizes: `tessdata_fast` 4,113,088 bytes (tag 4.1.0, SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`), `tessdata_best` 15,400,601 bytes. Not checked: OCR running on the reference machine, the speed and accuracy difference between the two models on real scans, the licence texts of the bundled libraries.
 - Typst checked on 2026-12-17 from its release page and source (v0.15.1, Apache-2.0): archives with SHA-256 digests for Linux x86_64 (`x86_64-unknown-linux-musl`, 17.5 MB, statically linked), Linux ARM, macOS (x86_64, arm64) and Windows (x64, arm64). The CLI writes tagged PDF by default and enforces PDF/A (1b to 4e) and PDF/UA-1 with `--pdf-standard`. Pandoc 3.11's default Typst template imports only its own local template. Not checked: a real export with the binary.
 - The installed tree and the reference machine's development tree differ (`llama.cpp/build/bin/` against `tools/llama.cpp/`); `servers.json` carries the binary path, so code does not change.
@@ -261,3 +265,4 @@ The installer copies the licence text of each downloaded component into `licence
 | Version | Date | Summary |
 |---------|------|---------|
 | v1.12 | 2026-12-17 | Drafted and reviewed, accepted by the designer. |
+| v1.13 | 2026-12-18 | §4: the pin tested on the reference machine (build b13435, CUDA 12.8) and the speed check result (`DOC-IMPL-019`); the CUDA 13.5 variant noted as untested; the speed-check requirement removed. Consequences and implementation notes updated. |

@@ -3,7 +3,7 @@ id: ADR-002
 title: Native User-Space Install, No Docker, Localhost Only
 type: adr
 status: amended
-version: v1.2
+version: v1.3
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-11-07"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -21,13 +21,14 @@ tags:
 subordinate_to: ADR-001
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-002 — Native User-Space Install, No Docker, Localhost Only
 
 ## Status
 
-Amended (v1.2)
+Amended (v1.3)
 
 ---
 
@@ -50,7 +51,7 @@ llama.cpp runs as the normal user. GGUF model files are data, not executable cod
 
 ### §1 Location
 
-Everything lives under `$LLTH_HOME/`. The build is in `$LLTH_HOME/llama.cpp/build/`. Models are in `$LLTH_HOME/models/`, selected by setting `LLAMA_CACHE` in the launcher scripts (not in dotfiles).
+Everything lives under `$LLTH_HOME/`. The build from source (the developer path, ADR-003) is in `$LLTH_HOME/llama.cpp/build/`; the llama.cpp release binary that the installer provides is in `$LLTH_HOME/tools/llama.cpp/` (ADR-013 §4). Models are in `$LLTH_HOME/models/`, selected by setting `LLAMA_CACHE` in the launcher scripts (not in dotfiles).
 
 ### §2 Network
 
@@ -115,3 +116,4 @@ Needs sudo and lags upstream. Rejected.
 | v1.0 | 2026-10-23 | Initial |
 | v1.1 | 2026-10-23 | Correction: §2 said 8080 was the default port. In build 11839 the default is 9931 (`llama-server --help`). The decision is unchanged: the server listens on 127.0.0.1 only, on port 8080, set explicitly with `--port 8080`. Verified read-only. |
 | v1.2 | 2026-11-07 | Editorial revision for publication. |
+| v1.3 | 2026-12-18 | §1: the location of the release binary added (ADR-013 §4). |

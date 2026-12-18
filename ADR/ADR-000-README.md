@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.78
+version: v1.79
 canonical: true
 scope: llth
 audience:
@@ -45,11 +45,11 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-002 — Native User-Space Install, No Docker, Localhost Only**
   Path: `$LLTH_HOME/ADR/ADR-002-native-user-space-install-no-docker-localhost-only.md`
-  Status: amended (v1.2 — port wording corrected)
+  Status: amended (v1.3 — location of the release binary added)
 
 - **ADR-003 — llama.cpp Build Configuration**
   Path: `$LLTH_HOME/ADR/ADR-003-llama-cpp-build-configuration.md`
-  Status: amended (v1.4 — build completed; UI fell back to `latest`)
+  Status: amended (v1.5 — the source build is the developer path; the installer provides the release binary)
 
 - **ADR-004 — First-Round Model Selection and Benchmark Protocol**
   Path: `$LLTH_HOME/ADR/ADR-004-first-round-model-selection-and-benchmark-protocol.md`
@@ -89,7 +89,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-013 — Installer, Downloads, Locations and First-Run Choices**
   Path: `$LLTH_HOME/ADR/ADR-013-installer-downloads-locations-and-first-run-choices.md`
-  Status: accepted (v1.12 — one folder, no `sudo`, every download pinned in one manifest and checked by SHA-256, four questions at installation)
+  Status: amended (v1.13 — one folder, no `sudo`, every download pinned in one manifest and checked by SHA-256, four questions at installation; the tested llama.cpp release pin and its speed check)
 
 - **ADR-014 — Release Versioning, Tags and Changelog**
   Path: `$LLTH_HOME/ADR/ADR-014-release-versioning-tags-and-changelog.md`

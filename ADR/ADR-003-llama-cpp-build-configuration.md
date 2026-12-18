@@ -3,7 +3,7 @@ id: ADR-003
 title: llama.cpp Build Configuration
 type: adr
 status: amended
-version: v1.4
+version: v1.5
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - adr
@@ -21,13 +21,14 @@ tags:
 subordinate_to: ADR-001
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-003 — llama.cpp Build Configuration
 
 ## Status
 
-Amended (v1.4)
+Amended (v1.5)
 
 ---
 
@@ -66,6 +67,8 @@ Options left at their defaults are listed in §6.
 ---
 
 ## 2. Decision
+
+**Scope (v1.5).** This build is the developer path. The installer provides the official llama.cpp release binary instead (ADR-013 §4); that binary was compared with this build in `DOC-IMPL-019`.
 
 ### §1 Build command
 
@@ -194,3 +197,4 @@ Adds build time with no use for this project. Rejected.
 | v1.2 | 2026-10-23 | Added the web UI pin rule (§8): configure with `HF_UI_VERSION=b11838`. Reconfigure and incremental rebuild approved by the designer. |
 | v1.3 | 2026-11-07 | Editorial revision for publication. |
 | v1.4 | 2026-11-08 | §9 (verification after the build) removed: the build number, commit and GPU target are recorded in the build log (`DOC-IMPL-002`). |
+| v1.5 | 2026-12-18 | §2: scope note. This build is the developer path; the installer provides the release binary (ADR-013 §4). |
