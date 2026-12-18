@@ -3,7 +3,7 @@ id: DOC-IMPL-001
 title: Known Issues Log
 type: implementation
 status: active
-version: v1.24
+version: v1.25
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-18"
 tags:
   - llth
   - issues
@@ -24,6 +24,7 @@ relationships:
     - DOC-ARCH-001
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # Known Issues Log
@@ -82,10 +83,10 @@ A running list of known, non-urgent issues found while building and setting up L
 | PD-015 | Research tracks R1 (quality–speed study) and R2 (small-architecture ablations): whether, when, and where | R2 would have its own project folder and ADR. See DOC-IMPL-006 section 5, ideas 11 and 12 |
 | PD-016 | **Done 2026-10-24.** One combined power-profile A/B (ABBA) over models 3 to 6 | Result: balanced about 2% slower on average; only the fast, GPU-only 0.9B shows a difference clearly beyond the noise (3.5% to 4.6% slower); large models inside the noise. `performance` stays the benchmark condition. See DOC-IMPL-014 section 2 |
 | PD-017 | Probe way B of ADR-007 §6 (the model proposes a change in a fixed-format block, LLTH shows it, the user approves) on the K2 models | Untested; must be probed, in the manner of the effort probes (`DOC-IMPL-015`), before it is relied on. Way A (the user's commands) works without it. |
-| PD-018 | Trial install of the `tesserocr` wheel in a scratch virtual environment | Settles which Tesseract version the wheel bundles and whether it includes language data (ADR-008 §4a, `DOC-IMPL-011` §9). Needed only for the OCR update. Installing anything, even into a virtual environment, is the designer's decision. |
-| PD-019 | Trial download of Typst and a trial export of real documents to DOCX, ODT, HTML and PDF | Settles Typst's release files by platform, offline package behaviour, PDF standards and how Pandoc drives it (ADR-009 §1 and Consequences). |
+| PD-018 | **Done 2026-12-17.** Trial install of the `tesserocr` wheel in a scratch virtual environment | Settled by inspecting the wheel without installing it: it bundles Tesseract 5.5.4 and Leptonica and carries no language data (ADR-013 §12, ADR-008 §4a). OCR has not been run on the reference machine. |
+| PD-019 | **Partly done 2026-12-17.** Trial download of Typst and a trial export of real documents to DOCX, ODT, HTML and PDF | The release files, offline behaviour and PDF options were read from Typst's release page and source (v0.15.1) and from Pandoc's default Typst template (ADR-013 §13, ADR-009 §4). No Typst binary was downloaded and no export was run: a real export through Pandoc, checked with a PDF/UA validator, comes with the export build. |
 | PD-021 | Start the build: create the folders of ADR-007 (the root's default location inside `$LLTH_HOME`, its name and the pointer file), then the interface of ADR-006 | Needs the designer's confirmation of the full absolute paths first; the installer needs its own ADR. |
-| PD-022 | Add the ask-first menu (File it, Use it in this chat, Cancel) and `/save` to ADR-006's interface text | ADR-008 (v1.28) is accepted with its amendments; ADR-006 v1.18 names the commands but has no wording for the menu. |
+| PD-022 | **Done 2026-12-18.** Add the ask-first menu (File it, Use it in this chat, Cancel) and `/save` to ADR-006's interface text | ADR-006 v1.19 states the menu shown after a file is read and `/save` (§7a), and the `← Back` row (§3). |
 
 ---
 
