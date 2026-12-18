@@ -5,7 +5,7 @@
 # Safe to stop with Ctrl+C at any time; running it again resumes where it stopped.
 # Needs: curl, sha256sum. Contacts only huggingface.co. No login, no sudo, no pip.
 set -u
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 M=$LLTH_HOME/models
 
 # repo | revision | file | sha256 | size in bytes   (values from ADR-004 section 1a)

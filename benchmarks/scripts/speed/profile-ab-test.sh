@@ -6,7 +6,7 @@
 # The script REFUSES to run if the active profile is not the one you named, so a missed switch cannot spoil the data.
 # Switch the profile yourself in the system settings between phases. No sudo needed. Each phase takes about 10 minutes.
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 B=$LLTH_HOME/llama.cpp/build/bin/llama-bench
 M7=$LLTH_HOME/models/IFM/K2-Horizon-7B-GGUF/K2-Horizon-7B-Q4_K_M.gguf
 M3=$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf

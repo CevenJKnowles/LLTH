@@ -2,7 +2,7 @@
 # Exploration round 2 (ADR-004 section 4a): confirm and combine the winners of round 1 on K2 Horizon 7B.
 # Run with bash, ideally with the CPU governor on "performance" and Chrome closed. 3 repetitions per run.
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 B=$LLTH_HOME/llama.cpp/build/bin/llama-bench
 M7=$LLTH_HOME/models/IFM/K2-Horizon-7B-GGUF/K2-Horizon-7B-Q4_K_M.gguf
 LOG=$LLTH_HOME/benchmarks/speed/2026-10-23_k2-horizon-7b_explore-round2.log

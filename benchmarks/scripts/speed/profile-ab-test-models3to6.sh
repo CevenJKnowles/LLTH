@@ -18,7 +18,7 @@
 # Log: $LLTH_HOME/benchmarks/speed/${DATE}_profile-ab-test_models3to6.log   (runs are appended)
 set -u
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 DATE="${DATE:-2026-10-24}"
 B="$LLTH_HOME/llama.cpp/build/bin/llama-bench"
 MD="$LLTH_HOME/models"

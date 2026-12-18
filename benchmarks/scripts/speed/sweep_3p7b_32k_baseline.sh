@@ -2,7 +2,7 @@
 # Baseline (q8_0 cache) 3.7B at 32K depth with fewer GPU layers, appended to the existing baseline log. Run with bash.
 # Waits for the PID given as $1 (the q4_0 variant sweep) to finish first.
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 B=$LLTH_HOME/llama.cpp/build/bin/llama-bench
 M3=$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf
 LOG3=$LLTH_HOME/benchmarks/speed/2026-10-23_k2-horizon-3.7b_depth-sweep.log

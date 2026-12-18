@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Depth sweeps for the two small K2 Horizon models. Run with bash (not zsh).
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 B=$LLTH_HOME/llama.cpp/build/bin/llama-bench
 M7=$LLTH_HOME/models/IFM/K2-Horizon-7B-GGUF/K2-Horizon-7B-Q4_K_M.gguf
 M3=$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf

@@ -30,7 +30,7 @@
 #                                                  and ..._depth-matrix[_LOGTAG].log
 set -u
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 B="$LLTH_HOME/llama.cpp/build/bin/llama-bench"
 MD="$LLTH_HOME/models"
 LOGDIR="$LLTH_HOME/benchmarks/speed"

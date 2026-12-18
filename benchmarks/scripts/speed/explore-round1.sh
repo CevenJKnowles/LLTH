@@ -2,7 +2,7 @@
 # Exploration round 1 (ADR-004 section 4a): screening of tuning flags on the two small K2 Horizon models.
 # Run with bash. Uses bench_wrap.sh (stops at 92 C GPU or 1500 MiB free RAM). Screening uses 2 repetitions.
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 B=$LLTH_HOME/llama.cpp/build/bin/llama-bench
 M7=$LLTH_HOME/models/IFM/K2-Horizon-7B-GGUF/K2-Horizon-7B-Q4_K_M.gguf
 M3=$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf

@@ -3,7 +3,7 @@
 # Dense small model: all layers on the GPU. Both KV-cache variants (q8_0 baseline, then q4_0), depths 0, 8K, 16K, 32K.
 # Usage:  bash depth_sweep_0p9b.sh
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LLTH_HOME="${LLTH_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 B=$LLTH_HOME/llama.cpp/build/bin/llama-bench
 M=$LLTH_HOME/models/IFM/K2-Horizon-0.9B-GGUF/K2-Horizon-1B-Q8_0.gguf
 LOG=$LLTH_HOME/benchmarks/speed/2026-10-24_k2-horizon-0.9b_depth-sweep.log
