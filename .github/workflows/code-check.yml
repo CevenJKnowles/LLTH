@@ -1,0 +1,37 @@
+name: Code check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  code-check:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/uv"
+          "$RUNNER_TEMP/uv/bin/pip" install uv
+      - name: Install the environment from uv.lock
+        run: |
+          "$RUNNER_TEMP/uv/bin/uv" sync --locked --python "${{ matrix.python-version }}"
+      - name: Check lint
+        run: .venv/bin/ruff check src tests
+      - name: Check formatting
+        run: .venv/bin/ruff format --check src tests
+      - name: Run the tests
+        run: .venv/bin/pytest
