@@ -1,0 +1,58 @@
+"""Tests for reading the expert files."""
+
+import json
+
+import pytest
+
+from llth import experts
+from llth.experts import Expert, load_experts
+
+VALID = {
+    "name": "Writing",
+    "order": 1,
+    "server": "S1",
+    "effort": "low",
+    "max_tokens": 4000,
+    "description": "Letters, drafts, rewording",
+    "instructions": "",
+}
+
+
+@pytest.fixture
+def folder(tmp_path, monkeypatch):
+    """An empty experts folder, in place of the real one."""
+    monkeypatch.setattr(experts, "EXPERTS_DIR", tmp_path)
+    return tmp_path
+
+
+def write(folder, name, data=VALID):
+    (folder / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_a_valid_file_loads_as_an_expert(folder):
+    write(folder, "writing")
+    assert load_experts() == {"writing": Expert(**VALID)}
+
+
+def test_experts_come_out_in_their_order_not_by_file_name(folder):
+    write(folder, "first_by_name", {**VALID, "order": 2})
+    write(folder, "second_by_name", {**VALID, "order": 1})
+    assert list(load_experts()) == ["second_by_name", "first_by_name"]
+
+
+def test_broken_json_names_the_file(folder):
+    (folder / "broken.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"broken\.json"):
+        load_experts()
+
+
+def test_an_unknown_key_names_the_file_and_the_key(folder):
+    write(folder, "extra", {**VALID, "colour": "red"})
+    with pytest.raises(ValueError, match=r"extra\.json.*colour"):
+        load_experts()
+
+
+def test_a_missing_key_names_the_file_and_the_key(folder):
+    write(folder, "short", {k: v for k, v in VALID.items() if k != "max_tokens"})
+    with pytest.raises(ValueError, match=r"short\.json.*max_tokens"):
+        load_experts()
