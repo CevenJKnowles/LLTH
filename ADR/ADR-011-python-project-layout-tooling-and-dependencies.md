@@ -2,8 +2,8 @@
 id: ADR-011
 title: Python Project Layout, Tooling and Dependencies
 type: adr
-status: accepted
-version: v1.3
+status: amended
+version: v1.4
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-12-19"
 tags:
   - llth
   - adr
@@ -27,13 +27,14 @@ relationships:
     - DOC-GOV-001
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-011 — Python Project Layout, Tooling and Dependencies
 
 ## Status
 
-Accepted (v1.3)
+Amended (v1.4)
 
 ---
 
@@ -65,9 +66,11 @@ A `src/` layout keeps the package out of the working directory's import path, so
 | Module | Job |
 |--------|-----|
 | `paths.py` | Builds every location. The only module that builds paths; other modules import names from it. |
+| `settings.py` | Reads `app.json` and `state.json` and writes `state.json`; holds the strict reader that every settings and expert file goes through (ADR-007 §5). |
 | `experts.py` | Reads the expert files (ADR-005 §3). |
 | `servers.py` | Reads the server settings; starts, stops and waits for `llama-server` (ADR-005 §4). |
 | `chat.py` | Streams a reply from `llama-server`. |
+| `thinking.py` | Separates the reasoning of a reply from its answer at the end-of-thinking marker (ADR-005 §3). |
 | `app.py` | The web app: routes and the state it keeps. |
 | `__main__.py` | Starts the app on the configured port. |
 
@@ -172,3 +175,4 @@ The package declares a console script, `llth`, in `[project.scripts]` of `pyproj
 | Version | Date | Summary |
 |---------|------|---------|
 | v1.3 | 2026-11-08 | Drafted and reviewed, accepted by the designer. |
+| v1.4 | 2026-12-19 | §1: the module table gains `settings.py` (settings files and their strict reading, ADR-007 §5) and `thinking.py` (the answer after the end-of-thinking marker, ADR-005 §3) (designer). |
