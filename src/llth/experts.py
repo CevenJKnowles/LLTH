@@ -12,6 +12,7 @@ class Expert:
     order: int
     server: str
     effort: str
+    max_tokens: int
     description: str
     instructions: str
 

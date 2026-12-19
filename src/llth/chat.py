@@ -5,13 +5,14 @@ from collections.abc import AsyncIterator
 
 import httpx
 
+from llth.experts import Expert
 from llth.servers import ServerSettings
 
 USAGE_KEYS = ("prompt_tokens", "completion_tokens")
 
 
 async def stream_reply(
-    settings: ServerSettings, messages: list[dict]
+    settings: ServerSettings, expert: Expert, messages: list[dict]
 ) -> AsyncIterator[dict]:
     """Yield {"text": ...} for each piece of the reply, then {"usage": ...}."""
     url = f"http://127.0.0.1:{settings.port}/v1/chat/completions"
@@ -19,6 +20,8 @@ async def stream_reply(
         "messages": messages,
         "stream": True,
         "stream_options": {"include_usage": True},
+        "max_tokens": expert.max_tokens,
+        "reasoning_effort": expert.effort,
     }
     async with (
         httpx.AsyncClient(timeout=None) as client,

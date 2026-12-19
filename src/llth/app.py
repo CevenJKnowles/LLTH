@@ -143,8 +143,8 @@ def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse
         raise HTTPException(status_code=503, detail="The model is loading.")
     if not server_running():
         raise HTTPException(status_code=503, detail="No model server is running.")
-    instructions = state.experts[state.current].instructions
-    if instructions:
-        messages = [{"role": "system", "content": instructions}, *messages]
-    events = stream_reply(state.settings, messages)
+    expert = state.experts[state.current]
+    if expert.instructions:
+        messages = [{"role": "system", "content": expert.instructions}, *messages]
+    events = stream_reply(state.settings, expert, messages)
     return StreamingResponse(to_lines(events), media_type="application/x-ndjson")
