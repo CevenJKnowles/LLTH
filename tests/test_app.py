@@ -8,9 +8,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from llth import app as app_module
+from llth import settings
 from llth.app import State
 from llth.experts import Expert
 from llth.servers import Server, ServerSettings
+from llth.settings import Accessibility, AppState, SettingsError, load_state
 
 QUESTION = [{"role": "user", "content": "Hello"}]
 
@@ -204,3 +206,58 @@ def test_the_lifespan_stops_a_running_server_at_exit(
     with TestClient(app_module.app):
         assert stopped == []
     assert len(stopped) == 1
+
+
+def test_switching_the_expert_saves_it(client, server_alive, swap):
+    client.post("/api/mode", params={"key": "admin"})
+    assert load_state().last_expert == "admin"
+    client.post("/api/mode", params={"key": "think"})
+    assert load_state().last_expert == "think"
+
+
+def test_saving_the_expert_keeps_the_accessibility_choices(client, state, server_alive):
+    state.saved = AppState("writing", Accessibility(always_highlight=True))
+    client.post("/api/mode", params={"key": "admin"})
+    assert load_state() == AppState("admin", Accessibility(always_highlight=True))
+
+
+def test_a_refused_switch_saves_nothing(client, state):
+    client.post("/api/mode", params={"key": "nobody"})
+    state.loading_since = time.monotonic()
+    client.post("/api/mode", params={"key": "think"})
+    assert not (settings.SETTINGS_DIR / "state.json").exists()
+
+
+def build_state(monkeypatch, experts, saved=None):
+    """Run current_state itself (not the cached one) on fake settings files."""
+    saved = saved or AppState()
+    servers = {"S1": Server("First", 6, (), "1B")}
+    monkeypatch.setattr(
+        app_module, "load_server_settings", lambda: ServerSettings(8080, "", servers)
+    )
+    monkeypatch.setattr(app_module, "load_experts", lambda: experts)
+    monkeypatch.setattr(app_module, "load_state", lambda: saved)
+    return app_module.current_state.__wrapped__()
+
+
+TWO = {"writing": expert("Writing", 1, "S1"), "admin": expert("Admin", 2, "S1")}
+
+
+def test_the_app_starts_with_the_last_used_expert(monkeypatch):
+    assert build_state(monkeypatch, TWO, AppState("admin")).current == "admin"
+
+
+@pytest.mark.parametrize("saved", [AppState(), AppState("deleted")])
+def test_without_a_usable_saved_expert_it_starts_with_the_first(monkeypatch, saved):
+    assert build_state(monkeypatch, TWO, saved).current == "writing"
+
+
+def test_an_expert_naming_an_unknown_server_is_refused(monkeypatch):
+    experts = {**TWO, "think": expert("Think", 3, "S9")}
+    with pytest.raises(SettingsError, match=r"think\.json: server: no server 'S9'"):
+        build_state(monkeypatch, experts)
+
+
+def test_no_expert_files_is_refused(monkeypatch):
+    with pytest.raises(SettingsError, match="no expert files"):
+        build_state(monkeypatch, {})

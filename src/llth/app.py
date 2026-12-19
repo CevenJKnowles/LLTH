@@ -6,7 +6,7 @@ import threading
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from functools import cache
 from typing import Annotated
 
@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 
 from llth.chat import stream_reply
 from llth.experts import Expert, load_experts
-from llth.paths import STATIC_DIR
+from llth.paths import EXPERTS_DIR, STATIC_DIR
 from llth.servers import (
     ServerSettings,
     load_server_settings,
@@ -23,6 +23,7 @@ from llth.servers import (
     stop_server,
     wait_until_ready,
 )
+from llth.settings import AppState, SettingsError, load_state, save_state
 
 
 @dataclass
@@ -34,13 +35,28 @@ class State:
     running_key: str | None = None
     loading_since: float | None = None
     load_error: str | None = None
+    saved: AppState = field(default_factory=AppState)
 
 
 @cache
 def current_state() -> State:
-    """The app's state, built on first use so that importing reads no files."""
+    """The app's state, built on first use so that importing reads no files.
+
+    It starts with the last-used expert, or the first one if that expert is gone.
+    Raises SettingsError when a file is wrong or an expert names an unknown server.
+    """
+    settings = load_server_settings()
     experts = load_experts()
-    return State(load_server_settings(), experts, next(iter(experts)))
+    if not experts:
+        raise SettingsError(f"no expert files in {EXPERTS_DIR}")
+    for key, expert in experts.items():
+        if expert.server not in settings.servers:
+            raise SettingsError(
+                f"{key}.json: server: no server {expert.server!r} in servers.json"
+            )
+    saved = load_state()
+    current = saved.last_expert if saved.last_expert in experts else next(iter(experts))
+    return State(settings, experts, current, saved=saved)
 
 
 @asynccontextmanager
@@ -147,6 +163,8 @@ def set_mode(key: str) -> dict:
     if state.loading_since is not None:
         raise HTTPException(status_code=409, detail="A server swap is already running.")
     state.current = key
+    state.saved = replace(state.saved, last_expert=key)
+    save_state(state.saved)
     server_key = state.experts[key].server
     if not server_running() or state.running_key != server_key:
         begin_switch(server_key)
