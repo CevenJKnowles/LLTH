@@ -44,8 +44,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Start the current expert's server at launch; stop the server at exit."""
     begin_switch(state.experts[state.current].server)
     yield
-    if server_running():
-        stop_server(state.process)
+    if process := running_process():
+        stop_server(process)
 
 
 app = FastAPI(lifespan=lifespan)
@@ -78,17 +78,23 @@ def get_state() -> dict:
     }
 
 
+def running_process() -> subprocess.Popen | None:
+    """The model server process if it is alive, else None."""
+    process = state.process
+    return process if process and process.poll() is None else None
+
+
 def server_running() -> bool:
     """True when a model server process is alive."""
-    return state.process is not None and state.process.poll() is None
+    return running_process() is not None
 
 
 def ensure_server(server_key: str) -> None:
     """Run the server for server_key; stop a different one first."""
-    if server_running():
+    if process := running_process():
         if state.running_key == server_key:
             return
-        stop_server(state.process)
+        stop_server(process)
     state.process = start_server(state.settings, server_key)
     state.running_key = server_key
     try:
@@ -139,6 +145,8 @@ def set_mode(key: str) -> dict:
 @app.post("/api/chat")
 def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse:
     """Stream the reply to the conversation, one JSON object per line."""
+    if not messages:
+        raise HTTPException(status_code=422, detail="There is no message to answer.")
     if state.loading_since is not None:
         raise HTTPException(status_code=503, detail="The model is loading.")
     if not server_running():
