@@ -7,7 +7,7 @@ import pytest
 from llth import experts
 from llth.experts import Expert, load_experts
 
-VALID = {
+FIELDS = {
     "name": "Writing",
     "order": 1,
     "server": "S1",
@@ -16,6 +16,7 @@ VALID = {
     "description": "Letters, drafts, rewording",
     "instructions": "",
 }
+VALID = {"version": 1, **FIELDS}
 
 
 @pytest.fixture
@@ -31,7 +32,7 @@ def write(folder, name, data=VALID):
 
 def test_a_valid_file_loads_as_an_expert(folder):
     write(folder, "writing")
-    assert load_experts() == {"writing": Expert(**VALID)}
+    assert load_experts() == {"writing": Expert(**FIELDS)}
 
 
 def test_experts_come_out_in_their_order_not_by_file_name(folder):
@@ -55,4 +56,25 @@ def test_an_unknown_key_names_the_file_and_the_key(folder):
 def test_a_missing_key_names_the_file_and_the_key(folder):
     write(folder, "short", {k: v for k, v in VALID.items() if k != "max_tokens"})
     with pytest.raises(ValueError, match=r"short\.json.*max_tokens"):
+        load_experts()
+
+
+@pytest.mark.parametrize(
+    ("changes", "pattern"),
+    [
+        ({"max_tokens": "4000"}, r"max_tokens: must be int"),
+        ({"effort": "loud"}, r"effort: must be one of"),
+        ({"order": True}, r"order: must be int"),
+        ({"version": 2}, r"version: must be 1"),
+    ],
+)
+def test_a_wrong_value_names_the_file_and_the_key(folder, changes, pattern):
+    write(folder, "wrong", {**VALID, **changes})
+    with pytest.raises(ValueError, match=rf"wrong\.json: {pattern}"):
+        load_experts()
+
+
+def test_a_file_without_a_version_is_refused(folder):
+    write(folder, "old", FIELDS)
+    with pytest.raises(ValueError, match=r"old\.json: version: missing key"):
         load_experts()

@@ -125,7 +125,10 @@ def check(value: Any, schema: Any, name: str, where: str = "") -> None:
 
 
 def read_strict(path: Path, schema: dict[str, Any]) -> dict[str, Any]:
-    """Read a JSON file and check it against schema; version 1 is required."""
+    """Read a JSON file and check it against schema; version 1 is required.
+
+    The returned data does not include the version.
+    """
     if not path.is_file():
         fail(path.name, "", f"file not found in {path.parent}")
     try:
@@ -133,7 +136,7 @@ def read_strict(path: Path, schema: dict[str, Any]) -> dict[str, Any]:
     except ValueError as error:
         raise SettingsError(f"{path.name}: {error}") from error
     check(data, {"version": (VERSION,), **schema}, path.name)
-    return data
+    return {key: value for key, value in data.items() if key != "version"}
 
 
 def load_app_settings() -> AppSettings:

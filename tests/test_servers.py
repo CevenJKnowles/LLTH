@@ -21,6 +21,7 @@ from llth.servers import (
 )
 
 VALID = {
+    "version": 1,
     "port": 8080,
     "binary": "$LLTH_HOME/bin/llama-server",
     "servers": {
@@ -133,6 +134,24 @@ def test_an_unknown_server_key_names_the_file_and_the_key(folder):
     server = {**VALID["servers"]["S1"], "colour": "red"}
     write(folder, {**VALID, "servers": {"S1": server}})
     with pytest.raises(ValueError, match=r"servers\.json.*colour"):
+        load_server_settings()
+
+
+def test_a_missing_file_names_the_file(folder):
+    with pytest.raises(ValueError, match=r"servers\.json: file not found"):
+        load_server_settings()
+
+
+def test_a_wrong_type_names_the_file_and_the_key(folder):
+    write(folder, {**VALID, "port": "8080"})
+    with pytest.raises(ValueError, match=r"servers\.json: port: must be int"):
+        load_server_settings()
+
+
+def test_a_wrong_argument_list_names_the_server_and_the_position(folder):
+    server = {**VALID["servers"]["S1"], "args": ["-m", 5]}
+    write(folder, {**VALID, "servers": {"S1": server}})
+    with pytest.raises(ValueError, match=r"servers\.json: servers\.S1\.args\[1\]"):
         load_server_settings()
 
 

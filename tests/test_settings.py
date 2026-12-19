@@ -56,7 +56,8 @@ def write(folder, name, data):
 
 def test_a_valid_file_is_returned(folder):
     write(folder, "data.json", VALID)
-    assert read_strict(folder / "data.json", SCHEMA) == VALID
+    data = read_strict(folder / "data.json", SCHEMA)
+    assert data == {k: v for k, v in VALID.items() if k != "version"}
 
 
 def test_a_missing_file_names_the_file_and_the_folder(folder):
