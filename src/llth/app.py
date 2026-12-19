@@ -7,6 +7,7 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from functools import cache
 from typing import Annotated
 
 from fastapi import Body, FastAPI, HTTPException
@@ -35,13 +36,17 @@ class State:
     load_error: str | None = None
 
 
-experts = load_experts()
-state = State(load_server_settings(), experts, next(iter(experts)))
+@cache
+def current_state() -> State:
+    """The app's state, built on first use so that importing reads no files."""
+    experts = load_experts()
+    return State(load_server_settings(), experts, next(iter(experts)))
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Start the current expert's server at launch; stop the server at exit."""
+    state = current_state()
     begin_switch(state.experts[state.current].server)
     yield
     if process := running_process():
@@ -60,6 +65,7 @@ def index() -> FileResponse:
 @app.get("/api/state")
 def get_state() -> dict:
     """What the page needs to draw itself: experts, current mode, server status."""
+    state = current_state()
     server = state.settings.servers[state.experts[state.current].server]
     loading = None
     if state.loading_since is not None:
@@ -80,6 +86,7 @@ def get_state() -> dict:
 
 def running_process() -> subprocess.Popen | None:
     """The model server process if it is alive, else None."""
+    state = current_state()
     process = state.process
     return process if process and process.poll() is None else None
 
@@ -91,6 +98,7 @@ def server_running() -> bool:
 
 def ensure_server(server_key: str) -> None:
     """Run the server for server_key; stop a different one first."""
+    state = current_state()
     if process := running_process():
         if state.running_key == server_key:
             return
@@ -107,6 +115,7 @@ def ensure_server(server_key: str) -> None:
 
 def begin_switch(server_key: str) -> None:
     """Mark the state as loading and run ensure_server in a background thread."""
+    state = current_state()
     state.loading_since = time.monotonic()
     state.load_error = None
     threading.Thread(target=run_switch, args=(server_key,), daemon=True).start()
@@ -114,6 +123,7 @@ def begin_switch(server_key: str) -> None:
 
 def run_switch(server_key: str) -> None:
     """Run ensure_server; keep a failure in the state; always end the loading."""
+    state = current_state()
     try:
         ensure_server(server_key)
     except (RuntimeError, TimeoutError) as error:
@@ -131,6 +141,7 @@ async def to_lines(events: AsyncIterator[dict]) -> AsyncIterator[str]:
 @app.post("/api/mode")
 def set_mode(key: str) -> dict:
     """Switch the expert; swap the server in the background if it needs one."""
+    state = current_state()
     if key not in state.experts:
         raise HTTPException(status_code=404, detail=f"Unknown expert: {key}")
     if state.loading_since is not None:
@@ -145,6 +156,7 @@ def set_mode(key: str) -> dict:
 @app.post("/api/chat")
 def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse:
     """Stream the reply to the conversation, one JSON object per line."""
+    state = current_state()
     if not messages:
         raise HTTPException(status_code=422, detail="There is no message to answer.")
     if state.loading_since is not None:
