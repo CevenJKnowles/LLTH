@@ -1,6 +1,5 @@
 """Reads the server settings and runs llama-server."""
 
-import json
 import socket
 import subprocess
 import time
@@ -8,6 +7,13 @@ import urllib.request
 from dataclasses import dataclass
 
 from llth.paths import HOME, SETTINGS_DIR
+from llth.settings import Each, read_strict
+
+SCHEMA = {
+    "port": int,
+    "binary": str,
+    "servers": Each({"label": str, "load_seconds": int, "args": [str], "short": str}),
+}
 
 
 @dataclass(frozen=True)
@@ -25,22 +31,22 @@ class ServerSettings:
     servers: dict[str, Server]
 
 
+def expand(text: str) -> str:
+    """Replace $LLTH_HOME in a setting by the repository folder."""
+    return text.replace("$LLTH_HOME", str(HOME))
+
+
 def load_server_settings() -> ServerSettings:
     """Load servers.json, with $LLTH_HOME replaced by the repository folder."""
-    path = SETTINGS_DIR / "servers.json"
-    text = path.read_text(encoding="utf-8").replace("$LLTH_HOME", str(HOME))
-    try:
-        data = json.loads(text)
-        return ServerSettings(
-            port=data["port"],
-            binary=data["binary"],
-            servers={
-                key: Server(**{**server, "args": tuple(server["args"])})
-                for key, server in data["servers"].items()
-            },
-        )
-    except (ValueError, TypeError, KeyError) as error:
-        raise ValueError(f"{path.name}: {error}") from error
+    data = read_strict(SETTINGS_DIR / "servers.json", SCHEMA)
+    return ServerSettings(
+        port=data["port"],
+        binary=expand(data["binary"]),
+        servers={
+            key: Server(**{**server, "args": tuple(map(expand, server["args"]))})
+            for key, server in data["servers"].items()
+        },
+    )
 
 
 def port_is_free(port: int) -> bool:
