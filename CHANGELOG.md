@@ -4,6 +4,10 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-19
+
+Third tagged version. The reply stream of the backend is complete, the code has a test suite, and a code check runs on every push to `main` and every pull request.
+
 ### Added
 
 - **The reply stream reports the model's reasoning, the finish reason and the token usage** as separate events, so that the interface can show the waiting time and the message at the length limit (`src/llth/chat.py`).
@@ -51,6 +55,7 @@ First tagged version. The repository holds the architecture decisions, the bench
 - **Documentation standard, ADR policy and developer guide,** and a documentation check that runs on every push and pull request.
 - **Licences:** Apache-2.0 for code, CC BY-NC 4.0 for documentation and CC BY 4.0 for benchmark data.
 
-[Unreleased]: https://github.com/CevenJKnowles/LLTH/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/CevenJKnowles/LLTH/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/CevenJKnowles/LLTH/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/CevenJKnowles/LLTH/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/CevenJKnowles/LLTH/releases/tag/v0.0.1
