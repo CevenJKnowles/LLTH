@@ -2,8 +2,8 @@
 id: ADR-012
 title: Code Checks in Continuous Integration
 type: adr
-status: accepted
-version: v1.6
+status: amended
+version: v1.7
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-12-19"
 tags:
   - llth
   - adr
@@ -26,13 +26,14 @@ relationships:
     - DOC-GOV-001
 provenance:
   - human
+  - Claude Sonnet 5.5 (assist)
 ---
 
 # ADR-012 — Code Checks in Continuous Integration
 
 ## Status
 
-Accepted (v1.6)
+Amended (v1.7)
 
 ---
 
@@ -96,6 +97,8 @@ The checks run on every Python minor version from the minimum of ADR-011 §2 up 
 ### §8 Installation in the workflow
 
 The workflow installs uv with `pip` into a virtual environment on the runner, then runs `uv sync --locked`. It adds no third-party action beyond `actions/checkout` (ADR-010 §4).
+
+The interpreter of each Python version is provided by uv (`uv sync --python <version>`), so the workflow needs no action to select a Python version.
 
 ### §9 Workflow file
 
@@ -177,3 +180,4 @@ The code checks are a new workflow, `.github/workflows/code-check.yml`. The docu
 | Version | Date | Summary |
 |---------|------|---------|
 | v1.6 | 2026-11-08 | Drafted and reviewed, accepted by the designer. |
+| v1.7 | 2026-12-19 | §8: the interpreter of each Python version is provided by uv, so no action selects a Python version. |

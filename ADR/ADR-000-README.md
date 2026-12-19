@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.81
+version: v1.82
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-12-18"
+updated: "2026-12-19"
 tags:
   - governance
   - adr
@@ -85,7 +85,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-012 — Code Checks in Continuous Integration**
   Path: `$LLTH_HOME/ADR/ADR-012-code-checks-in-continuous-integration.md`
-  Status: accepted (v1.6 — lint, format and tests with stand-ins on every push and pull request, no GPU and no model; pytest, ruff, every supported Python version, a `code-check.yml` workflow)
+  Status: amended (v1.7 — lint, format and tests with stand-ins on every push and pull request, no GPU and no model; pytest, ruff, every supported Python version provided by uv, a `code-check.yml` workflow)
 
 - **ADR-013 — Installer, Downloads, Locations and First-Run Choices**
   Path: `$LLTH_HOME/ADR/ADR-013-installer-downloads-locations-and-first-run-choices.md`
