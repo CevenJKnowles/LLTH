@@ -4,6 +4,17 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **A settings module with strict reading** (`src/llth/settings.py`, ADR-007): every settings and expert file must carry `"version": 1`, and a missing file, broken JSON, an unknown or missing key, or a value of the wrong type or outside its choices stops LLTH with a message that names the file and the key.
+- **`state.json`,** written by LLTH while it runs, holds the last-used expert and the accessibility choices. A missing file means the defaults.
+
+### Changed
+
+- **LLTH checks all its settings before it starts** (`app.json`, `servers.json`, the expert files, and that every expert names an existing server) and ends with one line, `LLTH cannot start: <file>: <key>: <problem>`, where it used to show a traceback.
+- **LLTH starts with the last-used expert** and remembers the choice made with `/mode`. If that expert no longer exists, it starts with the first.
+- **Existing settings files need two additions:** `"version": 1` in `servers.json`, `app.json` and every expert file, and the keys `ocr_model` and `confirm_reach` in `app.json` (ADR-007 §5).
+
 ## [0.0.3] - 2026-12-19
 
 Third tagged version. The reply stream of the backend is complete, the code has a test suite, and a code check runs on every push to `main` and every pull request.
@@ -11,18 +22,13 @@ Third tagged version. The reply stream of the backend is complete, the code has 
 ### Added
 
 - **The reply stream reports the model's reasoning, the finish reason and the token usage** as separate events, so that the interface can show the waiting time and the message at the length limit (`src/llth/chat.py`).
-- **A test suite** for the reply stream, the settings and expert files, process start and readiness, and the routes of the app. The stream tests replay chunks recorded from the real server; the others use stand-in processes and servers.
+- **A test suite of 56 tests** for the reply stream, the expert and server settings, process start and readiness, and the routes of the app. The stream tests replay chunks recorded from the real server; the others use stand-in processes and servers.
 - **A code check in continuous integration** (lint, format check and tests) on Python 3.12 to 3.15 (ADR-012), with a badge in the README.
-- **A settings module with strict reading** (`src/llth/settings.py`, ADR-007): every settings and expert file must carry `"version": 1`, and a missing file, broken JSON, an unknown or missing key, or a value of the wrong type or outside its choices stops LLTH with a message that names the file and the key.
-- **`state.json`,** written by LLTH while it runs, holds the last-used expert and the accessibility choices. A missing file means the defaults.
 
 ### Changed
 
 - **Every request carries the expert's reasoning effort and reply limit** (`max_tokens`); the expert files take a required `max_tokens` key (ADR-005).
 - **The application builds its state on first use,** so that importing the module reads no files.
-- **LLTH checks all its settings before it starts** (`app.json`, `servers.json`, the expert files, and that every expert names an existing server) and ends with one line, `LLTH cannot start: <file>: <key>: <problem>`, where it used to show a traceback.
-- **LLTH starts with the last-used expert** and remembers the choice made with `/mode`. If that expert no longer exists, it starts with the first.
-- **Existing settings files need two additions:** `"version": 1` in `servers.json`, `app.json` and every expert file, and the keys `ocr_model` and `confirm_reach` in `app.json` (ADR-007 §5).
 
 ### Fixed
 
