@@ -4,6 +4,22 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **The reply stream reports the model's reasoning, the finish reason and the token usage** as separate events, so that the interface can show the waiting time and the message at the length limit (`src/llth/chat.py`).
+- **A test suite of 56 tests** for the reply stream, the expert and server settings, process start and readiness, and the routes of the app. The stream tests replay chunks recorded from the real server; the others use stand-in processes and servers.
+- **A code check in continuous integration** (lint, format check and tests) on Python 3.12 to 3.15 (ADR-012), with a badge in the README.
+
+### Changed
+
+- **Every request carries the expert's reasoning effort and reply limit** (`max_tokens`); the expert files take a required `max_tokens` key (ADR-005).
+- **The application builds its state on first use,** so that importing the module reads no files.
+
+### Fixed
+
+- **An answer left in the reasoning field after the end-of-thinking marker** is recovered as the reply instead of being lost (KI-028). An answer written before the marker in the answer field is not handled.
+- **An empty conversation is refused** with status 422 instead of reaching the model server.
+
 ## [0.0.2] - 2026-12-18
 
 Second tagged version. The backend has run against real model servers for the first time, and the design was amended after the measurements.
