@@ -1,0 +1,206 @@
+"""Tests for the routes of the app, with a fake state and no model server."""
+
+import json
+import threading
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from llth import app as app_module
+from llth.app import State
+from llth.experts import Expert
+from llth.servers import Server, ServerSettings
+
+QUESTION = [{"role": "user", "content": "Hello"}]
+
+
+def expert(name: str, order: int, server: str, instructions: str = "") -> Expert:
+    return Expert(
+        name=name,
+        order=order,
+        server=server,
+        effort="low",
+        max_tokens=100,
+        description=f"{name} description",
+        instructions=instructions,
+    )
+
+
+class FakeSwap:
+    """Stands in for ensure_server: records the key and holds the swap until released."""
+
+    def __init__(self) -> None:
+        self.keys: list[str] = []
+        self.started = threading.Event()
+        self.release = threading.Event()
+
+    def __call__(self, server_key: str) -> None:
+        self.keys.append(server_key)
+        self.started.set()
+        self.release.wait(timeout=5)
+
+
+@pytest.fixture
+def state(monkeypatch):
+    """A state with three experts on two servers, in place of the real one."""
+    servers = {"S1": Server("First", 6, (), "1B"), "S2": Server("Second", 14, (), "2B")}
+    experts = {
+        "writing": expert("Writing", 1, "S1"),
+        "admin": expert("Admin", 2, "S1"),
+        "think": expert("Think", 3, "S2"),
+    }
+    fake = State(ServerSettings(8080, "", servers), experts, "writing")
+    monkeypatch.setattr(app_module, "current_state", lambda: fake)
+    return fake
+
+
+@pytest.fixture
+def client(state):
+    """A client that does not run the lifespan, so no model server starts."""
+    return TestClient(app_module.app)
+
+
+@pytest.fixture
+def server_alive(monkeypatch, state):
+    """Make the app believe that the server for S1 is running."""
+    monkeypatch.setattr(app_module, "running_process", lambda: object())
+    state.running_key = "S1"
+
+
+@pytest.fixture
+def swap(monkeypatch):
+    fake = FakeSwap()
+    monkeypatch.setattr(app_module, "ensure_server", fake)
+    yield fake
+    fake.release.set()
+
+
+@pytest.fixture
+def replies(monkeypatch):
+    """Replace stream_reply; the list records the (expert, messages) of each call."""
+    calls = []
+
+    async def fake_stream(_settings, expert, messages):
+        calls.append((expert, messages))
+        yield {"text": "Hi"}
+        yield {"usage": {"prompt_tokens": 1, "completion_tokens": 1}}
+
+    monkeypatch.setattr(app_module, "stream_reply", fake_stream)
+    return calls
+
+
+def test_state_lists_the_experts_in_order(client):
+    assert client.get("/api/state").json() == {
+        "current": "writing",
+        "experts": [
+            {"key": "writing", "name": "Writing", "description": "Writing description"},
+            {"key": "admin", "name": "Admin", "description": "Admin description"},
+            {"key": "think", "name": "Think", "description": "Think description"},
+        ],
+        "server": "1B",
+        "running": False,
+        "loading": None,
+        "error": None,
+    }
+
+
+def test_state_while_loading_gives_the_time_and_is_not_running(client, state):
+    state.loading_since = time.monotonic()
+    body = client.get("/api/state").json()
+    assert body["loading"]["total"] == 6
+    assert body["loading"]["elapsed"] >= 0
+    assert body["running"] is False
+
+
+def test_state_reports_a_load_error(client, state):
+    state.load_error = "boom"
+    assert client.get("/api/state").json()["error"] == "boom"
+
+
+def test_state_is_running_when_a_server_is_alive(client, server_alive):
+    assert client.get("/api/state").json()["running"] is True
+
+
+def test_an_unknown_expert_is_refused(client):
+    response = client.post("/api/mode", params={"key": "nobody"})
+    assert response.status_code == 404
+
+
+def test_a_second_swap_is_refused_while_one_runs(client, state):
+    state.loading_since = time.monotonic()
+    assert client.post("/api/mode", params={"key": "think"}).status_code == 409
+
+
+def test_an_expert_on_the_same_server_needs_no_swap(client, server_alive, swap):
+    body = client.post("/api/mode", params={"key": "admin"}).json()
+    assert body["current"] == "admin"
+    assert body["loading"] is None
+    assert swap.keys == []
+
+
+def test_an_expert_on_another_server_starts_a_swap(client, server_alive, swap):
+    body = client.post("/api/mode", params={"key": "think"}).json()
+    assert swap.started.wait(timeout=5)
+    assert swap.keys == ["S2"]
+    assert body["current"] == "think"
+    assert body["loading"] is not None
+
+
+def test_an_empty_conversation_is_refused(client):
+    response = client.post("/api/chat", json={"messages": []})
+    assert response.status_code == 422
+
+
+def test_chat_is_refused_while_the_model_loads(client, state):
+    state.loading_since = time.monotonic()
+    response = client.post("/api/chat", json={"messages": QUESTION})
+    assert response.status_code == 503
+    assert "loading" in response.json()["detail"]
+
+
+def test_chat_is_refused_when_no_server_runs(client):
+    response = client.post("/api/chat", json={"messages": QUESTION})
+    assert response.status_code == 503
+    assert "No model server" in response.json()["detail"]
+
+
+def test_chat_streams_one_json_object_per_line(client, state, server_alive, replies):
+    response = client.post("/api/chat", json={"messages": QUESTION})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/x-ndjson")
+    events = [json.loads(line) for line in response.text.splitlines()]
+    assert events == [
+        {"text": "Hi"},
+        {"usage": {"prompt_tokens": 1, "completion_tokens": 1}},
+    ]
+    assert replies[0][0] is state.experts["writing"]
+
+
+def test_instructions_go_first_as_a_system_message(
+    client, state, server_alive, replies
+):
+    state.experts["writing"] = expert("Writing", 1, "S1", "Be brief.")
+    client.post("/api/chat", json={"messages": QUESTION})
+    assert replies[0][1] == [{"role": "system", "content": "Be brief."}, *QUESTION]
+
+
+def test_without_instructions_the_messages_are_unchanged(client, server_alive, replies):
+    client.post("/api/chat", json={"messages": QUESTION})
+    assert replies[0][1] == QUESTION
+
+
+def test_the_lifespan_starts_the_current_experts_server(state, swap):
+    with TestClient(app_module.app):
+        assert swap.started.wait(timeout=5)
+        assert swap.keys == ["S1"]
+
+
+def test_the_lifespan_stops_a_running_server_at_exit(
+    state, swap, server_alive, monkeypatch
+):
+    stopped = []
+    monkeypatch.setattr(app_module, "stop_server", stopped.append)
+    with TestClient(app_module.app):
+        assert stopped == []
+    assert len(stopped) == 1
