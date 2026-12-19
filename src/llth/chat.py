@@ -33,9 +33,13 @@ async def stream_reply(
                 continue
             chunk = json.loads(line.removeprefix("data: "))
             if chunk["choices"]:
-                text = chunk["choices"][0]["delta"].get("content")
-                if text:
+                delta = chunk["choices"][0]["delta"]
+                if text := delta.get("content"):
                     yield {"text": text}
+                if reasoning := delta.get("reasoning_content"):
+                    yield {"reasoning": reasoning}
+                if finish := chunk["choices"][0].get("finish_reason"):
+                    yield {"finish": finish}
             if "usage" in chunk:
                 usage = chunk["usage"]
                 yield {"usage": {key: usage[key] for key in USAGE_KEYS}}
