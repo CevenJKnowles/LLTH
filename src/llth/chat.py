@@ -7,6 +7,7 @@ import httpx
 
 from llth.experts import Expert
 from llth.servers import ServerSettings
+from llth.thinking import Splitter
 
 USAGE_KEYS = ("prompt_tokens", "completion_tokens")
 
@@ -23,6 +24,7 @@ async def stream_reply(
         "max_tokens": expert.max_tokens,
         "reasoning_effort": expert.effort,
     }
+    splitter = Splitter()
     async with (
         httpx.AsyncClient(timeout=None) as client,
         client.stream("POST", url, json=body) as response,
@@ -37,8 +39,11 @@ async def stream_reply(
                 if text := delta.get("content"):
                     yield {"text": text}
                 if reasoning := delta.get("reasoning_content"):
-                    yield {"reasoning": reasoning}
+                    for event in splitter.feed(reasoning):
+                        yield event
                 if finish := chunk["choices"][0].get("finish_reason"):
+                    for event in splitter.finish():
+                        yield event
                     yield {"finish": finish}
             if "usage" in chunk:
                 usage = chunk["usage"]
