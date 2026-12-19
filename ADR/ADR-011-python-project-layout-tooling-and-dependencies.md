@@ -3,7 +3,7 @@ id: ADR-011
 title: Python Project Layout, Tooling and Dependencies
 type: adr
 status: amended
-version: v1.4
+version: v1.5
 canonical: true
 scope: llth
 audience:
@@ -34,7 +34,7 @@ provenance:
 
 ## Status
 
-Amended (v1.4)
+Amended (v1.5)
 
 ---
 
@@ -70,6 +70,7 @@ A `src/` layout keeps the package out of the working directory's import path, so
 | `experts.py` | Reads the expert files (ADR-005 §3). |
 | `servers.py` | Reads the server settings; starts, stops and waits for `llama-server` (ADR-005 §4). |
 | `chat.py` | Streams a reply from `llama-server`. |
+| `storage.py` | Carries out every change of the user's files under the root: the root guard, the trash, the log and the decision whether to ask (ADR-007 §6). |
 | `thinking.py` | Separates the reasoning of a reply from its answer at the end-of-thinking marker (ADR-005 §3). |
 | `app.py` | The web app: routes and the state it keeps. |
 | `__main__.py` | Starts the app on the configured port. |
@@ -176,3 +177,4 @@ The package declares a console script, `llth`, in `[project.scripts]` of `pyproj
 |---------|------|---------|
 | v1.3 | 2026-11-08 | Drafted and reviewed, accepted by the designer. |
 | v1.4 | 2026-12-19 | §1: the module table gains `settings.py` (settings files and their strict reading, ADR-007 §5) and `thinking.py` (the answer after the end-of-thinking marker, ADR-005 §3) (designer). |
+| v1.5 | 2026-12-19 | §1: the module table gains `storage.py` (changes to the user's files, ADR-007 §6) (designer). |

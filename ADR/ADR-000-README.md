@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.83
+version: v1.84
 canonical: true
 scope: llth
 audience:
@@ -65,7 +65,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation**
   Path: `$LLTH_HOME/ADR/ADR-007-storage-and-memory-directory-tree-and-confirmation.md`
-  Status: amended (v1.18 — the expert file lists the reply limit; way B failed its probe, so planning is deferred to a future version; one root with `LLTH/` and `user/`, a movable default location, readable settings in three files with a version key, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
+  Status: amended (v1.19 — how the code carries out a change (root guard, trash, log); the expert file lists the reply limit; way B failed its probe, so planning is deferred to a future version; one root with `LLTH/` and `user/`, a movable default location, readable settings in three files with a version key, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
 
 - **ADR-008 — Document Intake, Conversion and Filing**
   Path: `$LLTH_HOME/ADR/ADR-008-document-intake-conversion-and-filing.md`
@@ -81,7 +81,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-011 — Python Project Layout, Tooling and Dependencies**
   Path: `$LLTH_HOME/ADR/ADR-011-python-project-layout-tooling-and-dependencies.md`
-  Status: amended (v1.4 — `src/llth/` layout and the module table (`settings.py`, `thinking.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
+  Status: amended (v1.5 — `src/llth/` layout and the module table (`settings.py`, `thinking.py`, `storage.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
 
 - **ADR-012 — Code Checks in Continuous Integration**
   Path: `$LLTH_HOME/ADR/ADR-012-code-checks-in-continuous-integration.md`
