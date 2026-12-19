@@ -8,6 +8,9 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 - **A settings module with strict reading** (`src/llth/settings.py`, ADR-007): every settings and expert file must carry `"version": 1`, and a missing file, broken JSON, an unknown or missing key, or a value of the wrong type or outside its choices stops LLTH with a message that names the file and the key.
 - **`state.json`,** written by LLTH while it runs, holds the last-used expert and the accessibility choices. A missing file means the defaults.
+- **A storage layer** (`src/llth/storage.py`, ADR-007 §6) that carries out every change of the user's files under the root: write, append, move and delete. A path may not leave the root, and the folders `LLTH/settings/`, `LLTH/experts/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/` are refused. It is not yet connected to a command.
+- **A trash and a log for every change.** A file that is overwritten, replaced by a move or deleted is moved or copied to `LLTH/trash/<date and time>/<its path>`, and each change adds one line to `LLTH/logs/changes-<year-month>.log`, in every confirmation setting.
+- **The approval rule of `Confirm`:** `ask` always asks before a change, and `auto` asks only for the kinds of change beyond the reach set for that domain in `app.json` (`new`, `change` or `all`).
 
 ### Changed
 

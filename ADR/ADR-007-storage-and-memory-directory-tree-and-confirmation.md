@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.18
+version: v1.19
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-12-18"
+updated: "2026-12-19"
 tags:
   - llth
   - adr
@@ -36,7 +36,7 @@ provenance:
 
 ## Status
 
-Amended (v1.18)
+Amended (v1.19)
 
 ---
 
@@ -171,6 +171,15 @@ The two parts and the four user folders are the designer's; the folders below th
 - **The installation question sets how far "automatic" reaches.** The default is kind 1 only, so overwrites and deletes still ask. The user may widen it, up to all three kinds, at installation and later in `LLTH/settings/`, for memory and for documents separately.
 - This also answers the risk of hidden instructions in documents: every session starts in manual, and automatic reaches only the kinds the user allowed (by default, new files and notes), so a document that tries to push an expert into overwriting or deleting a file meets a confirmation by default.
 
+**How LLTH's code carries out a change.** One module (`storage.py`, ADR-011 §1) does all the writing, appending, moving and deleting, so that the rules below hold in every command.
+
+- **The root guard.** Every path is given relative to the root. The module refuses an absolute path, a path that leaves the root (with `..` or through a link that points outside it), and the folders `LLTH/settings/`, `LLTH/experts/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/`: LLTH does not rewrite the first two (§5) and manages the other three itself. The user can still edit all of them by hand.
+- **Writing.** A write creates the file if it does not exist (kind 1) and overwrites it if it does (kind 2). An append is kind 1. Every write goes through a temporary file, so that a file is never half written.
+- **Moving** is kind 2. If the destination exists, that file goes to the trash first.
+- **The trash.** What LLTH replaces or deletes is moved to `LLTH/trash/<YYYY-MM-DD-HHMMSS>/<its original path under the root>`, so that no two items clash and a file is put back by moving it back. The first version has no undo command: the trash is the undo, and the user may empty it like any folder.
+- **The log.** Every change adds one line to `LLTH/logs/changes-<YYYY-MM>.log`, in plain text: the date and time, the action (`create`, `append`, `overwrite`, `move` or `delete`), the path under the root and, for a replaced or deleted file, the path of its copy in the trash. The log is written in every Confirm setting.
+- **Which reach applies.** The command that asks for a change says whether it concerns `memory` or `documents` (`/remember` says memory, `/save` says documents); the module does not infer it from the path. `ask` always asks. `auto` asks when the kind of change is beyond the reach that `app.json` sets for that domain.
+
 **The user decides, during a session, whether confirmations are manual or automatic.** The root rule, the log and the trash stay on in every setting: even when confirmations are automatic, a delete goes to the trash and leaves a line in the log. **The setting is shown clearly in the interface:** on the bottom line, with the label **"Confirm"** and the words `ask` and `auto`: `Confirm: ask`, `Confirm: auto`, beside `Mode:`. **A change of setting shows at once on the bottom line and adds a short line to the chat, `Confirm: auto`.** Screen readers are told the change in full words, "Confirmation: automatic", by that same chat line (a live region), so it is announced once and not twice. **While a change waits for approval, the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown:** `(Enter to approve, Esc to cancel)`.
 
 **Planning (a future version).** Planning needs the model to propose changes (way B), which did not pass its probe on the K2 3.7B experts (`DOC-IMPL-018`; `DOC-IMPL-001` KI-027). It is not part of the first version, which has the settings `ask` and `auto`. The design is kept for the version that brings it. LLTH works out what it would do and shows a plan, listing the files it would create, change or delete. It changes nothing until the user approves. **The user chooses whether to carry out the whole plan or to go through it step by step.** If a step fails during a plan, LLTH stops at that step, leaves the rest undone and tells the user; anything already changed is in the trash and the log. After a plan has run, the setting stays "plan", ready for the next plan. In that version the bottom line gains `Confirm: plan`, screen readers hear "Confirmation: planning", and the prompt shows `(Enter to run all, S to go step by step, Esc to cancel)` for a plan and `(Enter to do this step, S to skip it, Esc to stop)` for each step.
@@ -258,3 +267,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.16 | 2026-12-18 | §3 gains projects (`/project`), the commands `/remember`, `/note`, `/handoff`, `/delete` and `/move` with their kinds and the offer at `/clear`, how `confirm_reach.memory` applies, the file formats, and the start block sent to the model with its 1,000-token limit; `temperature_stop_c` is removed from `servers.json`; the tree gains `LLTH/run/` for the record of the server that LLTH started; `accessibility` gains `high_contrast` (designer). |
 | v1.17 | 2026-12-18 | §6: way B failed its probe on the K2 3.7B experts (`DOC-IMPL-018`) and is not part of the first version; planning is deferred with it. The first version has the Confirm settings `ask` and `auto`; the design of planning is kept for a future version. Consequences and implementation notes updated. |
 | v1.18 | 2026-12-18 | §2: the expert file lists the reply limit (`max_tokens`, ADR-005 §3). |
+| v1.19 | 2026-12-19 | §6: how the code carries out a change: the root guard and the protected folders, write and append as kinds 1 and 2, a move as kind 2, the layout of the trash, the log, the caller naming memory or documents, and no undo command in the first version (designer). |
