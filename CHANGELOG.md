@@ -20,6 +20,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 ### Changed
 
 - **`GET /api/state` lists for each expert its server and the load time of that server** (`server`, `load_seconds`), which the expert menu uses.
+- **`GET /api/state` reports `context` as `null` while no model server is running,** where it used to keep the size of the last server.
 - **The `usage` event of the reply stream carries `tokens_per_second`,** taken from the model server's timings (`null` when the server gives none).
 - **LLTH checks all its settings before it starts** (`app.json`, `servers.json`, the expert files, and that every expert names an existing server) and ends with one line, `LLTH cannot start: <file>: <key>: <problem>`, where it used to show a traceback.
 - **LLTH starts with the last-used expert** and remembers the choice made with `/mode`. If that expert no longer exists, it starts with the first.
@@ -28,6 +29,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 ### Fixed
 
 - **A failure of the model server during a reply is reported** as a warning in the chat (`The model server answered 500.` or `The model server stopped answering.`). The text that had arrived stays. Before, the page received a broken stream and no message. If LLTH itself has stopped, the page says `The connection to LLTH was lost.`
+- **After the model server has stopped, the page asks LLTH again** (after a failed reply or a refused message), so the overview no longer shows the old context size, and choosing the current expert in `/mode` starts the server again. The menu says `(current, not running)` meanwhile. Before, the only way back was to choose another expert.
 - **A failed write of `state.json` no longer fails the switch of the expert.** The expert still changes, and the answer of `POST /api/mode` carries a `warning` that the choice could not be saved.
 
 ## [0.0.3] - 2026-12-19

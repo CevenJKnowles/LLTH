@@ -208,7 +208,7 @@ function expertItems() {
   const current = state.experts.find(e => e.key === state.current);
   return state.experts.map(e => ({
     key: e.key, name: e.name, desc: e.description,
-    note: e.key === state.current ? "(current)"
+    note: e.key === state.current ? (state.running ? "(current)" : "(current, not running)")
       : e.server !== current.server ? `(loads ${e.server}, about ${e.load_seconds} s)` : "",
   }));
 }
@@ -218,7 +218,7 @@ async function problem(response) {              // the server's own reason for a
 }
 async function selectExpert(key) {
   const expert = state.experts.find(e => e.key === key);
-  if (key === state.current) { note(`Already using ${expert.name}.`); return; }
+  if (key === state.current && (state.running || state.loading)) { note(`Already using ${expert.name}.`); return; }
   try {
     const response = await fetch("/api/mode?key=" + encodeURIComponent(key), { method: "POST" });
     if (!response.ok) throw new Error(await problem(response));
@@ -264,9 +264,10 @@ async function refresh() {
   try {
     const response = await fetch("/api/state");
     if (!response.ok) throw new Error(`The server answered ${response.status}.`);
-    state = await response.json();
+    const answer = await response.json();
+    state = answer;
   } catch (error) {
-    warnOnce(error.message);
+    warnOnce(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
     again();
     return;
   }
@@ -312,7 +313,7 @@ async function send(text) {
   input.readOnly = true; input.placeholder = "(Esc to stop)";
   log.setAttribute("aria-busy", "true");        // screen readers wait until the reply is complete
   const waiting = startWaiting();
-  let reply = null, answer = "", finish = null, aborted = false;
+  let reply = null, answer = "", finish = null, aborted = false, failed = false;
   const show = () => {
     if (!reply) reply = add("", "llth", "LLTH");
     reply.textContent = answer; log.scrollTop = log.scrollHeight;
@@ -329,7 +330,7 @@ async function send(text) {
         if (!REDUCED) { waiting.stop(); show(); }
       }
       if (event.finish) finish = event.finish;
-      if (event.error) warn(event.error);
+      if (event.error) { warn(event.error); failed = true; }
       if (event.usage) {
         used = event.usage.prompt_tokens + event.usage.completion_tokens;
         tps = event.usage.tokens_per_second;
@@ -337,7 +338,8 @@ async function send(text) {
     }
   } catch (error) {
     if (error.name === "AbortError") aborted = true;
-    else warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+    else if (error instanceof TypeError) warn("The connection to LLTH was lost.");
+    else { warn(error.message); failed = true; }
   } finally {
     waiting.stop();
     if (REDUCED && answer) show();              // a reduced-motion reply is shown once, complete
@@ -349,6 +351,7 @@ async function send(text) {
     input.readOnly = false; input.placeholder = PLACEHOLDER;
     log.setAttribute("aria-busy", "false");
     input.focus();
+    if (failed) again();                        // a second from now: a dying server closes its connection before it is gone
   }
 }
 

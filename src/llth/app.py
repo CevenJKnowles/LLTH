@@ -90,6 +90,7 @@ def get_state() -> dict:
     if state.loading_since is not None:
         elapsed = time.monotonic() - state.loading_since
         loading = {"elapsed": round(elapsed, 1), "total": server.load_seconds}
+    running = server_running() and state.loading_since is None
     return {
         "current": state.current,
         "experts": [
@@ -103,9 +104,9 @@ def get_state() -> dict:
             for key, expert in state.experts.items()
         ],
         "server": server.short,
-        "running": server_running() and state.loading_since is None,
+        "running": running,
         "loading": loading,
-        "context": state.context,
+        "context": state.context if running else None,
         "error": state.load_error,
     }
 

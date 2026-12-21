@@ -134,9 +134,14 @@ def test_state_while_loading_gives_the_time_and_is_not_running(client, state):
     assert body["running"] is False
 
 
-def test_state_reports_the_context_size(client, state):
+def test_state_reports_the_context_size(client, state, server_alive):
     state.context = 34816
     assert client.get("/api/state").json()["context"] == 34816
+
+
+def test_state_has_no_context_size_without_a_running_server(client, state):
+    state.context = 34816
+    assert client.get("/api/state").json()["context"] is None
 
 
 def test_state_reports_a_load_error(client, state):
