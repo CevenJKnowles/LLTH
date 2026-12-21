@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LLTH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* The colours are CSS variables in this one block, so that changing a colour changes nothing else (ADR-006 §7). */
+  :root {
+    /* the seven colours (AAA neighbours of the designer's palette) */
+    --black-onyx:        #080913;
+    --obsidian:          #0d031b;
+    --garnet:            #7f2323;
+    --labradorite:       #899da4;
+    --labradorite-green: #76a2a5;
+    --red-jasper:        #e47b7d;
+    --quartz:            #d9d9f3;
+
+    /* roles */
+    --page:     #000000;                   /* behind the window; only seen if the window is smaller than the tab */
+    --win:      var(--black-onyx);         /* window */
+    --header-bg:var(--garnet);         /* title bar */
+    --title-text:var(--black-onyx);        /* title bar text */
+    --chat-bg:  var(--black-onyx);         /* conversation area */
+    --input-bg: var(--black-onyx);         /* the line where you type */
+    --hint-bg:  var(--black-onyx);         /* bottom block: the context line */
+    --menu-bg:  var(--black-onyx);         /* menu */
+    --line:     var(--garnet);         /* every border and divider */
+    --text:     var(--quartz);             /* input text */
+    --menu-name:var(--garnet);             /* expert menu items that are not selected */
+    --llth:     var(--red-jasper);         /* LLTH's replies and name */
+    --user:     var(--labradorite);        /* your messages */
+    --dim:      var(--garnet);             /* system notes, menu descriptions, placeholder, tokens per second */
+    --esc:      var(--garnet);             /* "Press Esc to close" in the menu */
+    --heading:  var(--garnet);         /* menu heading, loading text */
+    --prompt-c: var(--labradorite);        /* the > symbol and the cursor */
+    --prompt-focus: var(--red-jasper);     /* box round the command prompt while it is active */
+    --warn-bg:  var(--red-jasper);             /* warning badge */
+    --warn:     var(--quartz);
+    --sel:      var(--garnet);         /* selected menu row */
+    --sel-text: var(--black-onyx);
+    --focus:    var(--quartz);             /* keyboard focus ring: 14:1 on the window */
+    --meter-fill: var(--garnet);
+    --meter-high: var(--garnet);           /* context 80% or more */
+    --ctx-label:var(--garnet);             /* Context: of Mode: */
+    --ctx-num:  var(--labradorite);        /* context used and context size */
+    --ctx-pct:  var(--labradorite-green);  /* percent value */
+    --ctx-model:var(--labradorite);        /* model name at the end of the line */
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 112.5%; }              /* 18 px, and it follows the browser's own text-size setting */
+  html, body { height: 100%; margin: 0; background: var(--page); color: var(--text); }
+  body { font: 1rem/1.6 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* the window fills the whole tab */
+  #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--win); border: 1px solid var(--line); }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1.25rem; background: var(--header-bg); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.75rem; line-height: 1.3; font-weight: 700; letter-spacing: .08em; color: var(--title-text); }
+
+  #log { flex: 1; overflow-y: auto; padding: 1.25rem; background: var(--chat-bg); scrollbar-color: var(--line) var(--chat-bg); }
+  #log:focus-visible { outline-offset: -3px; }
+  .msg { max-width: 80ch; margin: 0 0 1.25rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .msg.you { color: var(--user); width: fit-content; margin-left: auto; text-align: right; }   /* your messages sit on the right, as in a web chat */
+  .msg.llth { color: var(--llth); }
+  .msg.sys { color: var(--dim); }
+  .msg.load { color: var(--heading); }
+  .msg.wait { color: var(--dim); font-size: .875rem; }   /* "Thinking… 42 s (Esc to stop)": Garnet, one size smaller */
+  .msg.warn { width: fit-content; padding: .4rem .85rem; border-radius: .4rem; font-weight: 700; }
+  .msg.warn { color: var(--warn); background: var(--warn-bg); }
+
+  .bar { display: inline-block; width: 12rem; height: .9rem; vertical-align: middle; border: 1px solid var(--line); border-radius: .3rem; overflow: hidden; background: var(--black-onyx); }
+  .bar > i { display: block; height: 100%; background: var(--heading); }
+
+  /* bottom block: the context line */
+  footer { padding: .5rem 1.25rem .6rem; background: var(--hint-bg); border-top: 1px solid var(--line); font-size: .8rem; }
+  #status { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; color: var(--dim); }
+  #status .lab { color: var(--ctx-label); }
+  #status .num { color: var(--ctx-num); }
+  #status .pct { color: var(--ctx-pct); margin-left: .6rem; }
+  #status .end { margin-left: auto; display: flex; gap: 1.25rem; }
+  #status .model { color: var(--ctx-model); }
+  #status .meter { display: inline-block; width: 7rem; height: .7rem; vertical-align: middle; border: 1px solid var(--line); border-radius: .3rem; overflow: hidden; background: var(--win); }
+  #status .meter > i { display: block; height: 100%; background: var(--meter-fill); }
+  #status .meter.high > i { background: var(--meter-high); }
+
+  #composer { position: relative; }
+  #inputrow { display: flex; align-items: center; gap: .6rem; padding: .4rem 1.25rem; min-height: 3.25rem; background: var(--input-bg); border-top: 1px solid var(--line); }
+  #prompt { color: var(--prompt-c); font-weight: 700; }
+  #input { flex: 1; min-height: 2.75rem; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--prompt-c); }
+  :root[data-a11y=on] #inputrow:focus-within { box-shadow: inset 0 0 0 1px var(--prompt-focus); }   /* shown only when needed (ADR-006 §7) */
+  #input::placeholder { color: var(--dim); opacity: 1; font-size: .875rem; }
+
+  #menu { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 100%; display: none; margin-bottom: .4rem; padding: .3rem 0; background: var(--menu-bg); border: 1px solid var(--line); border-radius: .5rem; }
+  #menu .head { padding: .3rem 1rem; color: var(--heading); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  #menu [role=option] { display: flex; align-items: center; gap: 1rem; min-height: 2.75rem; padding: .25rem 1rem; cursor: pointer; }
+  #menu .esc { padding: .4rem 1rem .15rem; color: var(--esc); font-size: .8rem; }
+  #menu .mark { width: 1ch; flex: none; }
+  #menu .name { width: 10rem; flex: none; color: var(--menu-name); font-weight: 700; }
+  #menu .desc { color: var(--dim); }
+  #menu [aria-selected=true] { background: var(--sel); }
+  #menu [aria-selected=true] .name, #menu [aria-selected=true] .desc, #menu [aria-selected=true] .mark { color: var(--sel-text); }
+
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    #app, header, #inputrow, footer, #menu { border-color: CanvasText; }
+    .msg.warn, #menu [aria-selected=true] { border: 2px solid CanvasText; }
+  }
+  @media (max-width: 40rem) {
+    #menu .desc { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>LLTH</h1>
+  </header>
+
+  <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+
+  <div id="composer">
+    <div id="menu" role="listbox" aria-label="Choose"></div>
+    <div id="inputrow">
+      <span id="prompt" aria-hidden="true">&gt;</span>
+      <label for="input" class="sr-only">Message, or type / for commands</label>
+      <input id="input" role="combobox" aria-expanded="false" aria-controls="menu" aria-autocomplete="list"
+             autocomplete="off" spellcheck="false" placeholder="Type a message, or / for commands" autofocus>
+    </div>
+  </div>
+
+  <footer>
+    <div id="status" aria-label="Overview"></div>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const log = $("log"), overviewLine = $("status");
+let state = null;                  // the last answer of /api/state
+let used = 0;                      // tokens in the conversation so far
+let lastWarning = null;            // so that a repeated problem is shown once
+
+// ---- log ----
+function add(text, cls, who) {
+  const d = document.createElement("div"); d.className = "msg " + (cls || "");
+  if (who) { const w = document.createElement("span"); w.className = "who sr-only"; w.textContent = who; d.appendChild(w); }
+  const body = document.createElement("span"); body.className = "body"; body.textContent = text; d.appendChild(body);
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return body;
+}
+function warn(text) {
+  if (text === lastWarning) return;
+  lastWarning = text;
+  add("! Warning: " + text, "warn");
+}
+
+// ---- overview line ----
+// tokens in k (thousands) and M (millions), one decimal: 9,400 -> 9.4k, 34,816 -> 34.8k
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n);
+function span(cls, text) { const e = document.createElement("span"); e.className = cls; e.textContent = text; return e; }
+function overview() {
+  const size = state.context;      // null until the model server has reported it
+  const pct = size ? Math.round(used / size * 100) : 0;
+  const context = document.createElement("span");
+  context.append(span("lab", "Context: "), span("num", fmt(used)), span("lab", " of "), span("num", size ? fmt(size) : "…"));
+  const meter = document.createElement("span");
+  const bar = document.createElement("span"); bar.className = "meter" + (pct >= 80 ? " high" : "");
+  bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `Context ${pct} percent used`);
+  const fill = document.createElement("i"); fill.style.width = Math.max(pct, 1) + "%"; bar.appendChild(fill);
+  meter.append(bar, span("pct", pct + "%"));
+  const end = document.createElement("span"); end.className = "end";
+  const confirm = document.createElement("span"); confirm.append(span("lab", "Confirm: "), span("model", "ask"));
+  const mode = document.createElement("span");
+  mode.append(span("lab", "Mode: "), span("model", state.experts.find(e => e.key === state.current).name));
+  end.append(confirm, mode);
+  overviewLine.replaceChildren(context, meter, end);
+}
+
+// ---- state from the server: asked again every second while a model loads ----
+async function refresh() {
+  try {
+    const response = await fetch("/api/state");
+    if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+    state = await response.json();
+  } catch (error) {
+    warn(error.message);
+    setTimeout(refresh, 1000);
+    return;
+  }
+  overview();
+  if (state.error) warn(state.error); else lastWarning = null;
+  if (state.loading || (!state.running && !state.error)) setTimeout(refresh, 1000);
+}
+
+add("What would you like to do today?", "llth", "LLTH");
+refresh();
+</script>
+</body>
+</html>

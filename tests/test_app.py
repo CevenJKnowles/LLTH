@@ -267,3 +267,9 @@ def test_an_expert_naming_an_unknown_server_is_refused(monkeypatch):
 def test_no_expert_files_is_refused(monkeypatch):
     with pytest.raises(SettingsError, match="no expert files"):
         build_state(monkeypatch, {})
+
+
+def test_the_page_is_served(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "<title>LLTH</title>" in response.text

@@ -11,6 +11,8 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 - **A storage layer** (`src/llth/storage.py`, ADR-007 §6) that carries out every change of the user's files under the root: write, append, move and delete. A path may not leave the root, and the folders `LLTH/settings/`, `LLTH/experts/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/` are refused. It is not yet connected to a command.
 - **A trash and a log for every change.** A file that is overwritten, replaced by a move or deleted is moved or copied to `LLTH/trash/<date and time>/<its path>`, and each change adds one line to `LLTH/logs/changes-<year-month>.log`, in every confirmation setting.
 - **The approval rule of `Confirm`:** `ask` always asks before a change, and `auto` asks only for the kinds of change beyond the reach set for that domain in `app.json` (`new`, `change` or `all`).
+- **The context size of the running model server** is read from its `/props` answer once the server is ready and reported by `GET /api/state` as `context` (`null` while a server loads), for the overview line of the page (ADR-006 §5).
+- **The interface page** (`src/llth/static/index.html`, ADR-006): the window with the title bar, the chat, the command prompt and the overview line. The overview line shows the context size, `Confirm: ask` and the current expert from `GET /api/state`, which the page asks again every second while a model loads. Problems appear in the chat as a labelled warning.
 
 ### Changed
 
