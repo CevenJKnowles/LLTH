@@ -1,5 +1,6 @@
 """Reads the server settings and runs llama-server."""
 
+import json
 import socket
 import subprocess
 import time
@@ -100,3 +101,13 @@ def wait_until_ready(
             pass
         time.sleep(0.5)
     raise TimeoutError(f"llama-server was not ready after {timeout} seconds.")
+
+
+def read_context(settings: ServerSettings) -> int:
+    """The context size the running server reports in /props."""
+    url = f"http://127.0.0.1:{settings.port}/props"
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            return json.load(response)["default_generation_settings"]["n_ctx"]
+    except (OSError, ValueError, KeyError) as error:
+        raise RuntimeError("llama-server did not report its context size.") from error

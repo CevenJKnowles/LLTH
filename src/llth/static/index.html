@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LLTH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* The colours are CSS variables in this one block, so that changing a colour changes nothing else (ADR-006 §7). */
+  :root {
+    /* the seven colours (AAA neighbours of the designer's palette) */
+    --black-onyx:        #080913;
+    --obsidian:          #0d031b;
+    --garnet:            #7f2323;
+    --labradorite:       #899da4;
+    --labradorite-green: #76a2a5;
+    --red-jasper:        #e47b7d;
+    --quartz:            #d9d9f3;
+
+    /* roles */
+    --page:     #000000;                   /* behind the window; only seen if the window is smaller than the tab */
+    --win:      var(--black-onyx);         /* window */
+    --header-bg:var(--garnet);         /* title bar */
+    --title-text:var(--black-onyx);        /* title bar text */
+    --chat-bg:  var(--black-onyx);         /* conversation area */
+    --input-bg: var(--black-onyx);         /* the line where you type */
+    --hint-bg:  var(--black-onyx);         /* bottom block: the context line */
+    --menu-bg:  var(--black-onyx);         /* menu */
+    --line:     var(--garnet);         /* every border and divider */
+    --text:     var(--quartz);             /* input text */
+    --menu-name:var(--garnet);             /* expert menu items that are not selected */
+    --llth:     var(--red-jasper);         /* LLTH's replies and name */
+    --user:     var(--labradorite);        /* your messages */
+    --dim:      var(--garnet);             /* system notes, menu descriptions, placeholder, tokens per second */
+    --esc:      var(--garnet);             /* "Press Esc to close" in the menu */
+    --heading:  var(--garnet);         /* menu heading, loading text */
+    --prompt-c: var(--labradorite);        /* the > symbol and the cursor */
+    --prompt-focus: var(--red-jasper);     /* box round the command prompt while it is active */
+    --warn-bg:  var(--red-jasper);             /* warning badge */
+    --warn:     var(--quartz);
+    --sel:      var(--garnet);         /* selected menu row */
+    --sel-text: var(--black-onyx);
+    --focus:    var(--quartz);             /* keyboard focus ring: 14:1 on the window */
+    --meter-fill: var(--garnet);
+    --meter-high: var(--garnet);           /* context 80% or more */
+    --ctx-label:var(--garnet);             /* Context: of Mode: */
+    --ctx-num:  var(--labradorite);        /* context used and context size */
+    --ctx-pct:  var(--labradorite-green);  /* percent value */
+    --ctx-model:var(--labradorite);        /* model name at the end of the line */
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 112.5%; }              /* 18 px, and it follows the browser's own text-size setting */
+  html, body { height: 100%; margin: 0; background: var(--page); color: var(--text); }
+  body { font: 1rem/1.6 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* the window fills the whole tab */
+  #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--win); border: 1px solid var(--line); }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1.25rem; background: var(--header-bg); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.75rem; line-height: 1.3; font-weight: 700; letter-spacing: .08em; color: var(--title-text); }
+
+  #log { flex: 1; overflow-y: auto; padding: 1.25rem; background: var(--chat-bg); scrollbar-color: var(--line) var(--chat-bg); }
+  #log:focus-visible { outline-offset: -3px; }
+  .msg { max-width: 80ch; margin: 0 0 1.25rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .msg.you { color: var(--user); width: fit-content; margin-left: auto; text-align: right; }   /* your messages sit on the right, as in a web chat */
+  .msg.llth { color: var(--llth); }
+  .msg.sys { color: var(--dim); }
+  .msg.load { color: var(--heading); }
+  .msg.wait { color: var(--dim); font-size: .875rem; }   /* "Thinking… 42 s (Esc to stop)": Garnet, one size smaller */
+  .msg.warn { width: fit-content; padding: .4rem .85rem; border-radius: .4rem; font-weight: 700; }
+  .msg.warn { color: var(--warn); background: var(--warn-bg); }
+
+  .bar { display: inline-block; width: 12rem; height: .9rem; vertical-align: middle; border: 1px solid var(--line); border-radius: .3rem; overflow: hidden; background: var(--black-onyx); }
+  .bar > i { display: block; height: 100%; background: var(--heading); }
+
+  /* bottom block: the context line */
+  footer { padding: .5rem 1.25rem .6rem; background: var(--hint-bg); border-top: 1px solid var(--line); font-size: .8rem; }
+  #status { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; color: var(--dim); }
+  #status .lab { color: var(--ctx-label); }
+  #status .num { color: var(--ctx-num); }
+  #status .pct { color: var(--ctx-pct); margin-left: .6rem; }
+  #status .end { margin-left: auto; display: flex; gap: 1.25rem; }
+  #status .model { color: var(--ctx-model); }
+  #status .meter { display: inline-block; width: 7rem; height: .7rem; vertical-align: middle; border: 1px solid var(--line); border-radius: .3rem; overflow: hidden; background: var(--win); }
+  #status .meter > i { display: block; height: 100%; background: var(--meter-fill); }
+  #status .meter.high > i { background: var(--meter-high); }
+
+  #composer { position: relative; }
+  #inputrow { display: flex; align-items: center; gap: .6rem; padding: .4rem 1.25rem; min-height: 3.25rem; background: var(--input-bg); border-top: 1px solid var(--line); }
+  #prompt { color: var(--prompt-c); font-weight: 700; }
+  #input { flex: 1; min-height: 2.75rem; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--prompt-c); }
+  :root[data-a11y=on] #inputrow:focus-within { box-shadow: inset 0 0 0 1px var(--prompt-focus); }   /* shown only when needed (ADR-006 §7) */
+  #input::placeholder { color: var(--dim); opacity: 1; font-size: .875rem; }
+
+  #menu { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 100%; display: none; margin-bottom: .4rem; padding: .3rem 0; background: var(--menu-bg); border: 1px solid var(--line); border-radius: .5rem; }
+  #menu .head { padding: .3rem 1rem; color: var(--heading); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  #menu [role=option] { display: flex; align-items: center; gap: 1rem; min-height: 2.75rem; padding: .25rem 1rem; cursor: pointer; }
+  #menu .esc { padding: .4rem 1rem .15rem; color: var(--esc); font-size: .8rem; }
+  #menu .mark { width: 1ch; flex: none; }
+  #menu .name { width: 10rem; flex: none; color: var(--menu-name); font-weight: 700; }
+  #menu .desc { color: var(--dim); }
+  #menu [aria-selected=true] { background: var(--sel); }
+  #menu [aria-selected=true] .name, #menu [aria-selected=true] .desc, #menu [aria-selected=true] .mark { color: var(--sel-text); }
+
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    #app, header, #inputrow, footer, #menu { border-color: CanvasText; }
+    .msg.warn, #menu [aria-selected=true] { border: 2px solid CanvasText; }
+  }
+  @media (max-width: 40rem) {
+    #menu .desc { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>LLTH</h1>
+  </header>
+
+  <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+
+  <div id="composer">
+    <div id="menu" role="listbox" aria-label="Choose"></div>
+    <div id="inputrow">
+      <span id="prompt" aria-hidden="true">&gt;</span>
+      <label for="input" class="sr-only">Message, or type / for commands</label>
+      <input id="input" role="combobox" aria-expanded="false" aria-controls="menu" aria-autocomplete="list"
+             autocomplete="off" spellcheck="false" placeholder="Type a message, or / for commands" autofocus>
+    </div>
+  </div>
+
+  <footer>
+    <div id="status" aria-label="Overview"></div>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const log = $("log"), overviewLine = $("status"), input = $("input"), menu = $("menu");
+let state = null;                  // the last answer of /api/state
+let used = 0;                      // tokens in the conversation so far
+let tps = null;                    // tokens per second of the last reply
+let messages = [];                 // the conversation as the model gets it
+let busy = false;                  // a reply is being worked on
+let stop = null;                   // stops that reply (Esc)
+const PLACEHOLDER = input.placeholder;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lastWarning = null;            // so that a repeated problem is shown once
+
+// ---- log ----
+function add(text, cls, who) {
+  const d = document.createElement("div"); d.className = "msg " + (cls || "");
+  if (who) { const w = document.createElement("span"); w.className = "who sr-only"; w.textContent = who; d.appendChild(w); }
+  const body = document.createElement("span"); body.className = "body"; body.textContent = text; d.appendChild(body);
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return body;
+}
+const warn = text => add("! Warning: " + text, "warn");
+function warnOnce(text) {
+  if (text === lastWarning) return;
+  lastWarning = text;
+  warn(text);
+}
+const note = text => add(text, "sys");
+const stopped = text => add("! " + text, "warn");
+function announce(text) {                       // for screen readers only
+  const d = document.createElement("div"); d.className = "sr-only"; d.textContent = text; log.appendChild(d);
+}
+const HEADS = { expert: "Choose an expert" };
+
+const COMMANDS = [
+  { name: "/mode",  desc: "Change expert" },
+  { name: "/clear", desc: "Start a new conversation" },
+  { name: "/help",  desc: "Show the commands" },
+];
+
+// ---- overview line ----
+// tokens in k (thousands) and M (millions), one decimal: 9,400 -> 9.4k, 34,816 -> 34.8k
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n);
+function span(cls, text) { const e = document.createElement("span"); e.className = cls; e.textContent = text; return e; }
+function overview() {
+  const size = state.context;      // null until the model server has reported it
+  const pct = size ? Math.round(used / size * 100) : 0;
+  const context = document.createElement("span");
+  context.append(span("lab", "Context: "), span("num", fmt(used)), span("lab", " of "), span("num", size ? fmt(size) : "…"));
+  const meter = document.createElement("span");
+  const bar = document.createElement("span"); bar.className = "meter" + (pct >= 80 ? " high" : "");
+  bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `Context ${pct} percent used`);
+  const fill = document.createElement("i"); fill.style.width = Math.max(pct, 1) + "%"; bar.appendChild(fill);
+  meter.append(bar, span("pct", pct + "%"));
+  const end = document.createElement("span"); end.className = "end";
+  const confirm = document.createElement("span"); confirm.append(span("lab", "Confirm: "), span("model", "ask"));
+  const mode = document.createElement("span");
+  mode.append(span("lab", "Mode: "), span("model", state.experts.find(e => e.key === state.current).name));
+  end.append(confirm, mode);
+  const parts = [context, meter];
+  if (tps) parts.push(span("tps", `${Math.round(tps)} tokens per second`));
+  overviewLine.replaceChildren(...parts, end);
+}
+
+// ---- the expert menu and the switch ----
+function expertItems() {
+  const current = state.experts.find(e => e.key === state.current);
+  return state.experts.map(e => ({
+    key: e.key, name: e.name, desc: e.description,
+    note: e.key === state.current ? (state.running ? "(current)" : "(current, not running)")
+      : e.server !== current.server ? `(loads ${e.server}, about ${e.load_seconds} s)` : "",
+  }));
+}
+async function problem(response) {              // the server's own reason for a refusal
+  const body = await response.json().catch(() => ({}));
+  return typeof body.detail === "string" ? body.detail : `The server answered ${response.status}.`;
+}
+async function selectExpert(key) {
+  const expert = state.experts.find(e => e.key === key);
+  if (key === state.current && (state.running || state.loading)) { note(`Already using ${expert.name}.`); return; }
+  try {
+    const response = await fetch("/api/mode?key=" + encodeURIComponent(key), { method: "POST" });
+    if (!response.ok) throw new Error(await problem(response));
+    state = await response.json();
+    if (state.warning) warn(state.warning);
+    if (!state.loading) announce(`Expert changed to ${expert.name}.`);
+    refresh();
+  } catch (error) {
+    warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  }
+}
+
+// ---- the load line: "Loading Coding [bar] 9 s of about 14 s" ----
+let load = null;                                // the line of the load in progress
+function drawLoad(name, fraction, seconds, total) {
+  const bar = span("bar", ""), fill = document.createElement("i");
+  fill.style.width = Math.round(fraction * 100) + "%"; bar.appendChild(fill);
+  load.body.replaceChildren(`Loading ${name}  `, bar, `  ${seconds} s of about ${total} s`);
+  log.scrollTop = log.scrollHeight;
+}
+function showLoading() {
+  const name = state.experts.find(e => e.key === state.current).name;
+  if (state.loading) {
+    const { elapsed, total } = state.loading;
+    if (!load) {
+      const body = add("", "load"); body.parentElement.setAttribute("aria-hidden", "true");
+      load = { body, total };
+      announce(`Loading ${name}, about ${total} seconds.`);
+    }
+    load.total = total;
+    drawLoad(name, Math.min(elapsed / total, 0.95), Math.min(Math.round(elapsed), total), total);   // held at 95% until ready
+  } else if (load) {
+    if (state.error) load.body.parentElement.remove();
+    else { drawLoad(name, 1, load.total, load.total); announce(`${name} is ready.`); }
+    load = null;
+  }
+}
+
+// ---- state from the server: asked again every second while a model loads ----
+let timer = null;                               // one pending refresh at most
+const again = () => { clearTimeout(timer); timer = setTimeout(refresh, 1000); };
+async function refresh() {
+  try {
+    const response = await fetch("/api/state");
+    if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+    const answer = await response.json();
+    state = answer;
+  } catch (error) {
+    warnOnce(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+    again();
+    return;
+  }
+  overview();
+  showLoading();
+  if (!busy) {                                  // the prompt waits while a model loads
+    const wasWaiting = input.readOnly;
+    input.readOnly = Boolean(state.loading);
+    if (wasWaiting && !input.readOnly) input.focus();
+  }
+  if (state.error) warnOnce(state.error); else lastWarning = null;
+  if (state.loading || (!state.running && !state.error)) again();
+}
+
+// ---- a reply ----
+async function* readLines(response) {
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop();                       // a last line that is not complete yet
+    for (const line of lines) if (line) yield JSON.parse(line);
+  }
+}
+function startWaiting() {                       // "Thinking… 42 s (Esc to stop)", until the answer starts
+  const body = add("", "wait"), line = body.parentElement;
+  line.setAttribute("aria-hidden", "true");
+  const told = document.createElement("div"); told.className = "sr-only"; told.textContent = "Thinking."; log.appendChild(told);
+  let seconds = 0;
+  const draw = () => { body.textContent = `Thinking… ${seconds} s (Esc to stop)`; log.scrollTop = log.scrollHeight; };
+  draw();
+  const timer = setInterval(() => { seconds++; draw(); }, 1000);
+  return { stop() { clearInterval(timer); line.remove(); } };
+}
+async function send(text) {
+  add(text, "you", "You");
+  messages.push({ role: "user", content: text });
+  const controller = new AbortController();
+  busy = true; stop = () => controller.abort();
+  input.readOnly = true; input.placeholder = "(Esc to stop)";
+  log.setAttribute("aria-busy", "true");        // screen readers wait until the reply is complete
+  const waiting = startWaiting();
+  let reply = null, answer = "", finish = null, aborted = false, failed = false;
+  const show = () => {
+    if (!reply) reply = add("", "llth", "LLTH");
+    reply.textContent = answer; log.scrollTop = log.scrollHeight;
+  };
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }), signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(await problem(response));
+    for await (const event of readLines(response)) {
+      if (event.text) {
+        answer += event.text;
+        if (!REDUCED) { waiting.stop(); show(); }
+      }
+      if (event.finish) finish = event.finish;
+      if (event.error) { warn(event.error); failed = true; }
+      if (event.usage) {
+        used = event.usage.prompt_tokens + event.usage.completion_tokens;
+        tps = event.usage.tokens_per_second;
+      }
+    }
+  } catch (error) {
+    if (error.name === "AbortError") aborted = true;
+    else if (error instanceof TypeError) warn("The connection to LLTH was lost.");
+    else { warn(error.message); failed = true; }
+  } finally {
+    waiting.stop();
+    if (REDUCED && answer) show();              // a reduced-motion reply is shown once, complete
+    if (aborted) stopped("Stopped");
+    else if (finish === "length") stopped("Stopped at the length limit");
+    if (answer) messages.push({ role: "assistant", content: answer }); else messages.pop();
+    overview();
+    busy = false; stop = null;
+    input.readOnly = false; input.placeholder = PLACEHOLDER;
+    log.setAttribute("aria-busy", "false");
+    input.focus();
+    if (failed) again();                        // a second from now: a dying server closes its connection before it is gone
+  }
+}
+
+// ---- a new conversation ----
+function start() {
+  log.replaceChildren();
+  used = 0; tps = null; messages = [];
+  add("What would you like to do today?", "llth", "LLTH");
+  if (state) overview();
+}
+
+// ---- menu: a listbox driven from the prompt ----
+let menuMode = null, menuItems = [], sel = 0;
+function showMenu(mode, items) {
+  menuMode = mode; menuItems = items; sel = Math.max(0, Math.min(sel, items.length - 1));
+  if (!items.length) { hideMenu(); return; }
+  menu.replaceChildren();
+  if (HEADS[mode]) {
+    const head = span("head", HEADS[mode]); head.id = "menu-head"; menu.appendChild(head);
+    menu.setAttribute("aria-labelledby", "menu-head");
+  } else menu.removeAttribute("aria-labelledby");
+  items.forEach((item, i) => {
+    const row = document.createElement("div");
+    row.id = "opt-" + i; row.setAttribute("role", "option"); row.setAttribute("aria-selected", i === sel ? "true" : "false");
+    const mark = span("mark", i === sel ? "▶" : ""); mark.setAttribute("aria-hidden", "true");
+    row.append(mark, span("name", item.name), span("desc", item.desc + (item.note ? "  " + item.note : "")));
+    row.onmousedown = e => { e.preventDefault(); sel = i; choose(); };
+    menu.appendChild(row);
+  });
+  const esc = span("esc", "Press Esc to close"); esc.setAttribute("aria-hidden", "true"); menu.appendChild(esc);
+  menu.setAttribute("aria-description", "Press Escape to close");
+  menu.style.display = "block";
+  input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-activedescendant", "opt-" + sel);
+}
+function hideMenu() {
+  menu.style.display = "none"; menuMode = null; sel = 0;
+  input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
+}
+function choose() {
+  const item = menuItems[sel];
+  if (!item) return;
+  if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
+  else if (menuMode === "expert") { hideMenu(); input.value = ""; selectExpert(item.key); }
+}
+
+// ---- commands ----
+function run(command) {
+  if (command === "/mode") {
+    if (!state) { warn("LLTH has not reported its experts yet."); return; }
+    sel = state.experts.findIndex(e => e.key === state.current);
+    showMenu("expert", expertItems());
+  }
+  else if (command === "/clear") start();
+  else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(8)} ${c.desc}`).join("\n"));
+  else warn(`Unknown command ${command}. Type / to see the list.`);
+}
+
+// ---- the prompt ----
+input.addEventListener("input", () => {
+  const value = input.value;
+  if (value.startsWith("/") && !value.includes(" ")) {
+    sel = 0; showMenu("cmd", COMMANDS.filter(c => c.name.startsWith(value.toLowerCase())));
+  } else if (menuMode === "cmd") hideMenu();
+});
+input.addEventListener("keydown", e => {
+  if (busy) {                                   // while a reply comes, only Esc (stop) and Tab work
+    if (e.key === "Escape") { e.preventDefault(); stop(); }
+    else if (e.key !== "Tab") e.preventDefault();
+    return;
+  }
+  if (menu.style.display === "block") {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % menuItems.length; showMenu(menuMode, menuItems); return; }
+    if (e.key === "ArrowUp")   { e.preventDefault(); sel = (sel - 1 + menuItems.length) % menuItems.length; showMenu(menuMode, menuItems); return; }
+    if (e.key === "Enter")     { e.preventDefault(); choose(); return; }
+    if (e.key === "Escape")    { e.preventDefault(); hideMenu(); return; }
+  }
+  if (e.key === "Enter") {
+    const value = input.value.trim();
+    if (value.startsWith("/")) { input.value = ""; run(value.toLowerCase()); }
+    else if (value) { input.value = ""; send(value); }
+  }
+});
+document.addEventListener("click", e => { if (!e.target.closest("#log")) input.focus(); });
+
+// ---- the highlight box round the prompt: shown only when it is likely needed (ADR-006 §7) ----
+const root = document.documentElement;
+const systemWantsIt = () => matchMedia("(prefers-contrast: more)").matches || matchMedia("(forced-colors: active)").matches;
+if (systemWantsIt()) root.dataset.a11y = "on";
+document.addEventListener("keydown", e => { if (e.key === "Tab") root.dataset.a11y = "on"; });
+document.addEventListener("pointerdown", () => { if (!systemWantsIt()) root.dataset.a11y = "off"; });
+
+start();
+refresh();
+</script>
+</body>
+</html>

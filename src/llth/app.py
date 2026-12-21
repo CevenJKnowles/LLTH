@@ -19,6 +19,7 @@ from llth.paths import EXPERTS_DIR, STATIC_DIR
 from llth.servers import (
     ServerSettings,
     load_server_settings,
+    read_context,
     start_server,
     stop_server,
     wait_until_ready,
@@ -35,6 +36,7 @@ class State:
     running_key: str | None = None
     loading_since: float | None = None
     load_error: str | None = None
+    context: int | None = None
     saved: AppState = field(default_factory=AppState)
 
 
@@ -82,20 +84,29 @@ def index() -> FileResponse:
 def get_state() -> dict:
     """What the page needs to draw itself: experts, current mode, server status."""
     state = current_state()
-    server = state.settings.servers[state.experts[state.current].server]
+    servers = state.settings.servers
+    server = servers[state.experts[state.current].server]
     loading = None
     if state.loading_since is not None:
         elapsed = time.monotonic() - state.loading_since
         loading = {"elapsed": round(elapsed, 1), "total": server.load_seconds}
+    running = server_running() and state.loading_since is None
     return {
         "current": state.current,
         "experts": [
-            {"key": key, "name": expert.name, "description": expert.description}
+            {
+                "key": key,
+                "name": expert.name,
+                "description": expert.description,
+                "server": servers[expert.server].short,
+                "load_seconds": servers[expert.server].load_seconds,
+            }
             for key, expert in state.experts.items()
         ],
         "server": server.short,
-        "running": server_running() and state.loading_since is None,
+        "running": running,
         "loading": loading,
+        "context": state.context if running else None,
         "error": state.load_error,
     }
 
@@ -119,13 +130,15 @@ def ensure_server(server_key: str) -> None:
         if state.running_key == server_key:
             return
         stop_server(process)
+    state.context = None
     state.process = start_server(state.settings, server_key)
     state.running_key = server_key
     try:
         wait_until_ready(state.settings, state.process)
+        state.context = read_context(state.settings)
     except (RuntimeError, TimeoutError):
         stop_server(state.process)
-        state.process = state.running_key = None
+        state.process = state.running_key = state.context = None
         raise
 
 
@@ -164,11 +177,15 @@ def set_mode(key: str) -> dict:
         raise HTTPException(status_code=409, detail="A server swap is already running.")
     state.current = key
     state.saved = replace(state.saved, last_expert=key)
-    save_state(state.saved)
+    warning = None
+    try:
+        save_state(state.saved)
+    except OSError as error:
+        warning = f"The choice could not be saved: {error.strerror or error}"
     server_key = state.experts[key].server
     if not server_running() or state.running_key != server_key:
         begin_switch(server_key)
-    return get_state()
+    return get_state() | ({"warning": warning} if warning else {})
 
 
 @app.post("/api/chat")

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import socket
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -31,14 +32,18 @@ class FakeLlama:
     def __init__(self) -> None:
         self.lines: list[str] = []
         self.received: list[dict] = []
+        self.status = 200
+        self.truncate = False  # promise more bytes than are sent, then hang up
         owner = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 length = int(self.headers["Content-Length"])
                 owner.received.append(json.loads(self.rfile.read(length)))
-                self.send_response(200)
+                self.send_response(owner.status)
                 self.send_header("Content-Type", "text/event-stream")
+                if owner.truncate:
+                    self.send_header("Content-Length", "100000")
                 self.end_headers()
                 for line in owner.lines:
                     self.wfile.write(f"{line}\n\n".encode())
@@ -88,7 +93,13 @@ def chunk(**delta) -> str:
 
 def test_a_recorded_reply_gives_text_finish_and_usage(llama):
     events = llama.reply(recorded("3_chunks_writing.ndjson"))
-    assert events[-1] == {"usage": {"prompt_tokens": 23, "completion_tokens": 4}}
+    assert events[-1] == {
+        "usage": {
+            "prompt_tokens": 23,
+            "completion_tokens": 4,
+            "tokens_per_second": 59.51790496974507,
+        }
+    }
     assert events[-2] == {"finish": "stop"}
     assert joined(events, "text") == "Paris."
 
@@ -126,3 +137,35 @@ def test_the_request_carries_the_experts_effort_and_limit(llama):
     assert body["reasoning_effort"] == "low"
     assert body["max_tokens"] == 123
     assert body["messages"] == QUESTION
+
+
+def test_usage_without_timings_has_no_speed(llama):
+    usage = {"prompt_tokens": 5, "completion_tokens": 2}
+    events = llama.reply(['data: {"choices": [], "usage": ' + json.dumps(usage) + "}"])
+    assert events == [{"usage": {**usage, "tokens_per_second": None}}]
+
+
+def test_a_server_error_ends_the_stream_with_an_error(llama):
+    llama.status = 500
+    assert llama.reply([]) == [{"error": "The model server answered 500."}]
+
+
+def test_a_cut_stream_keeps_the_text_and_ends_with_an_error(llama):
+    llama.truncate = True
+    events = llama.reply([chunk(content="Par")])
+    assert events == [
+        {"text": "Par"},
+        {"error": "The model server stopped answering."},
+    ]
+
+
+def test_a_server_that_is_gone_gives_an_error():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    settings = ServerSettings(port, "", {})
+
+    async def collect() -> list[dict]:
+        return [e async for e in stream_reply(settings, EXPERT, QUESTION)]
+
+    assert asyncio.run(collect()) == [{"error": "The model server stopped answering."}]

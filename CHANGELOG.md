@@ -11,12 +11,26 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 - **A storage layer** (`src/llth/storage.py`, ADR-007 §6) that carries out every change of the user's files under the root: write, append, move and delete. A path may not leave the root, and the folders `LLTH/settings/`, `LLTH/experts/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/` are refused. It is not yet connected to a command.
 - **A trash and a log for every change.** A file that is overwritten, replaced by a move or deleted is moved or copied to `LLTH/trash/<date and time>/<its path>`, and each change adds one line to `LLTH/logs/changes-<year-month>.log`, in every confirmation setting.
 - **The approval rule of `Confirm`:** `ask` always asks before a change, and `auto` asks only for the kinds of change beyond the reach set for that domain in `app.json` (`new`, `change` or `all`).
+- **The context size of the running model server** is read from its `/props` answer once the server is ready and reported by `GET /api/state` as `context` (`null` while a server loads), for the overview line of the page (ADR-006 §5).
+- **The interface page** (`src/llth/static/index.html`, ADR-006): the window with the title bar, the chat, the command prompt and the overview line. The overview line shows the context size, `Confirm: ask` and the current expert from `GET /api/state`, which the page asks again every second while a model loads. Problems appear in the chat as a labelled warning.
+- **Commands on the page:** typing `/` opens a menu of the commands that narrows as more is typed (arrow keys, Enter, Esc). `/clear` starts a new conversation, `/help` lists the commands, and an unknown command shows a warning.
+- **Chat on the page:** a message is sent with Enter and the reply appears as it arrives. While the model works, a waiting line counts the seconds (`Thinking… 42 s (Esc to stop)`) and the prompt is read-only. Esc stops a reply, which stays in the chat with `! Stopped`; a reply that reaches its limit shows `! Stopped at the length limit`. The overview line shows the context used and the tokens per second of the last reply. A reply is shown once complete when the system asks for reduced motion.
+- **`/mode` and the expert menu:** the menu lists the experts with their descriptions and says `(current)` or, for an expert on the other model server, `(loads <model>, about N s)`. A switch within the same server is instant. A switch that needs the other server shows a load line in the chat (`Loading Coding [bar] 9 s of about 14 s`, held at 95% until the server is ready) while the prompt is read-only. The same line appears when the page is opened while the first model is still loading. A warning from the server, such as a choice that could not be saved, appears in the chat.
 
 ### Changed
 
+- **`GET /api/state` lists for each expert its server and the load time of that server** (`server`, `load_seconds`), which the expert menu uses.
+- **`GET /api/state` reports `context` as `null` while no model server is running,** where it used to keep the size of the last server.
+- **The `usage` event of the reply stream carries `tokens_per_second`,** taken from the model server's timings (`null` when the server gives none).
 - **LLTH checks all its settings before it starts** (`app.json`, `servers.json`, the expert files, and that every expert names an existing server) and ends with one line, `LLTH cannot start: <file>: <key>: <problem>`, where it used to show a traceback.
 - **LLTH starts with the last-used expert** and remembers the choice made with `/mode`. If that expert no longer exists, it starts with the first.
 - **Existing settings files need two additions:** `"version": 1` in `servers.json`, `app.json` and every expert file, and the keys `ocr_model` and `confirm_reach` in `app.json` (ADR-007 §5).
+
+### Fixed
+
+- **A failure of the model server during a reply is reported** as a warning in the chat (`The model server answered 500.` or `The model server stopped answering.`). The text that had arrived stays. Before, the page received a broken stream and no message. If LLTH itself has stopped, the page says `The connection to LLTH was lost.`
+- **After the model server has stopped, the page asks LLTH again** (after a failed reply or a refused message), so the overview no longer shows the old context size, and choosing the current expert in `/mode` starts the server again. The menu says `(current, not running)` meanwhile. Before, the only way back was to choose another expert.
+- **A failed write of `state.json` no longer fails the switch of the expert.** The expert still changes, and the answer of `POST /api/mode` carries a `warning` that the choice could not be saved.
 
 ## [0.0.3] - 2026-12-19
 
