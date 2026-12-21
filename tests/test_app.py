@@ -221,6 +221,24 @@ def test_switching_the_expert_saves_it(client, server_alive, swap):
     assert load_state().last_expert == "think"
 
 
+def test_a_saved_choice_gives_no_warning(client, server_alive, swap):
+    assert "warning" not in client.post("/api/mode", params={"key": "admin"}).json()
+
+
+def test_a_failed_save_still_switches_and_warns(
+    client, state, server_alive, swap, monkeypatch
+):
+    def refuse(_state):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(app_module, "save_state", refuse)
+    body = client.post("/api/mode", params={"key": "think"}).json()
+    assert body["current"] == "think"
+    assert state.current == "think"
+    assert swap.started.wait(timeout=5)
+    assert body["warning"] == "The choice could not be saved: Permission denied"
+
+
 def test_saving_the_expert_keeps_the_accessibility_choices(client, state, server_alive):
     state.saved = AppState("writing", Accessibility(always_highlight=True))
     client.post("/api/mode", params={"key": "admin"})

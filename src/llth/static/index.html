@@ -265,13 +265,15 @@ async function send(text) {
         if (!REDUCED) { waiting.stop(); show(); }
       }
       if (event.finish) finish = event.finish;
+      if (event.error) warn(event.error);
       if (event.usage) {
         used = event.usage.prompt_tokens + event.usage.completion_tokens;
         tps = event.usage.tokens_per_second;
       }
     }
   } catch (error) {
-    if (error.name === "AbortError") aborted = true; else warn(error.message);
+    if (error.name === "AbortError") aborted = true;
+    else warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
   } finally {
     waiting.stop();
     if (REDUCED && answer) show();              // a reduced-motion reply is shown once, complete

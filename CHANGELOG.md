@@ -23,6 +23,11 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 - **LLTH starts with the last-used expert** and remembers the choice made with `/mode`. If that expert no longer exists, it starts with the first.
 - **Existing settings files need two additions:** `"version": 1` in `servers.json`, `app.json` and every expert file, and the keys `ocr_model` and `confirm_reach` in `app.json` (ADR-007 §5).
 
+### Fixed
+
+- **A failure of the model server during a reply is reported** as a warning in the chat (`The model server answered 500.` or `The model server stopped answering.`). The text that had arrived stays. Before, the page received a broken stream and no message. If LLTH itself has stopped, the page says `The connection to LLTH was lost.`
+- **A failed write of `state.json` no longer fails the switch of the expert.** The expert still changes, and the answer of `POST /api/mode` carries a `warning` that the choice could not be saved.
+
 ## [0.0.3] - 2026-12-19
 
 Third tagged version. The reply stream of the backend is complete, the code has a test suite, and a code check runs on every push to `main` and every pull request.

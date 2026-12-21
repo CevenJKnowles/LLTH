@@ -15,7 +15,10 @@ USAGE_KEYS = ("prompt_tokens", "completion_tokens")
 async def stream_reply(
     settings: ServerSettings, expert: Expert, messages: list[dict]
 ) -> AsyncIterator[dict]:
-    """Yield {"text": ...} for each piece of the reply, then {"usage": ...}."""
+    """Yield {"text": ...} for each piece of the reply, then {"usage": ...}.
+
+    A failure of the model server ends the stream with one {"error": ...} event.
+    """
     url = f"http://127.0.0.1:{settings.port}/v1/chat/completions"
     body = {
         "messages": messages,
@@ -25,28 +28,33 @@ async def stream_reply(
         "reasoning_effort": expert.effort,
     }
     splitter = Splitter()
-    async with (
-        httpx.AsyncClient(timeout=None) as client,
-        client.stream("POST", url, json=body) as response,
-    ):
-        response.raise_for_status()
-        async for line in response.aiter_lines():
-            if not line.startswith("data: ") or line == "data: [DONE]":
-                continue
-            chunk = json.loads(line.removeprefix("data: "))
-            if chunk["choices"]:
-                delta = chunk["choices"][0]["delta"]
-                if text := delta.get("content"):
-                    yield {"text": text}
-                if reasoning := delta.get("reasoning_content"):
-                    for event in splitter.feed(reasoning):
-                        yield event
-                if finish := chunk["choices"][0].get("finish_reason"):
-                    for event in splitter.finish():
-                        yield event
-                    yield {"finish": finish}
-            if "usage" in chunk:
-                timings = chunk.get("timings", {})
-                usage = {key: chunk["usage"][key] for key in USAGE_KEYS}
-                usage["tokens_per_second"] = timings.get("predicted_per_second")
-                yield {"usage": usage}
+    try:
+        async with (
+            httpx.AsyncClient(timeout=None) as client,
+            client.stream("POST", url, json=body) as response,
+        ):
+            response.raise_for_status()
+            async for line in response.aiter_lines():
+                if not line.startswith("data: ") or line == "data: [DONE]":
+                    continue
+                chunk = json.loads(line.removeprefix("data: "))
+                if chunk["choices"]:
+                    delta = chunk["choices"][0]["delta"]
+                    if text := delta.get("content"):
+                        yield {"text": text}
+                    if reasoning := delta.get("reasoning_content"):
+                        for event in splitter.feed(reasoning):
+                            yield event
+                    if finish := chunk["choices"][0].get("finish_reason"):
+                        for event in splitter.finish():
+                            yield event
+                        yield {"finish": finish}
+                if "usage" in chunk:
+                    timings = chunk.get("timings", {})
+                    usage = {key: chunk["usage"][key] for key in USAGE_KEYS}
+                    usage["tokens_per_second"] = timings.get("predicted_per_second")
+                    yield {"usage": usage}
+    except httpx.HTTPStatusError as error:
+        yield {"error": f"The model server answered {error.response.status_code}."}
+    except httpx.HTTPError:
+        yield {"error": "The model server stopped answering."}

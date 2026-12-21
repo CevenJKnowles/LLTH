@@ -169,11 +169,15 @@ def set_mode(key: str) -> dict:
         raise HTTPException(status_code=409, detail="A server swap is already running.")
     state.current = key
     state.saved = replace(state.saved, last_expert=key)
-    save_state(state.saved)
+    warning = None
+    try:
+        save_state(state.saved)
+    except OSError as error:
+        warning = f"The choice could not be saved: {error.strerror or error}"
     server_key = state.experts[key].server
     if not server_running() or state.running_key != server_key:
         begin_switch(server_key)
-    return get_state()
+    return get_state() | ({"warning": warning} if warning else {})
 
 
 @app.post("/api/chat")
