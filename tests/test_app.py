@@ -96,9 +96,27 @@ def test_state_lists_the_experts_in_order(client):
     assert client.get("/api/state").json() == {
         "current": "writing",
         "experts": [
-            {"key": "writing", "name": "Writing", "description": "Writing description"},
-            {"key": "admin", "name": "Admin", "description": "Admin description"},
-            {"key": "think", "name": "Think", "description": "Think description"},
+            {
+                "key": "writing",
+                "name": "Writing",
+                "description": "Writing description",
+                "server": "1B",
+                "load_seconds": 6,
+            },
+            {
+                "key": "admin",
+                "name": "Admin",
+                "description": "Admin description",
+                "server": "1B",
+                "load_seconds": 6,
+            },
+            {
+                "key": "think",
+                "name": "Think",
+                "description": "Think description",
+                "server": "2B",
+                "load_seconds": 14,
+            },
         ],
         "server": "1B",
         "running": False,

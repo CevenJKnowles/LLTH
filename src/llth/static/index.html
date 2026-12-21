@@ -168,8 +168,13 @@ function warnOnce(text) {
 }
 const note = text => add(text, "sys");
 const stopped = text => add("! " + text, "warn");
+function announce(text) {                       // for screen readers only
+  const d = document.createElement("div"); d.className = "sr-only"; d.textContent = text; log.appendChild(d);
+}
+const HEADS = { expert: "Choose an expert" };
 
 const COMMANDS = [
+  { name: "/mode",  desc: "Change expert" },
   { name: "/clear", desc: "Start a new conversation" },
   { name: "/help",  desc: "Show the commands" },
 ];
@@ -198,7 +203,63 @@ function overview() {
   overviewLine.replaceChildren(...parts, end);
 }
 
+// ---- the expert menu and the switch ----
+function expertItems() {
+  const current = state.experts.find(e => e.key === state.current);
+  return state.experts.map(e => ({
+    key: e.key, name: e.name, desc: e.description,
+    note: e.key === state.current ? "(current)"
+      : e.server !== current.server ? `(loads ${e.server}, about ${e.load_seconds} s)` : "",
+  }));
+}
+async function problem(response) {              // the server's own reason for a refusal
+  const body = await response.json().catch(() => ({}));
+  return typeof body.detail === "string" ? body.detail : `The server answered ${response.status}.`;
+}
+async function selectExpert(key) {
+  const expert = state.experts.find(e => e.key === key);
+  if (key === state.current) { note(`Already using ${expert.name}.`); return; }
+  try {
+    const response = await fetch("/api/mode?key=" + encodeURIComponent(key), { method: "POST" });
+    if (!response.ok) throw new Error(await problem(response));
+    state = await response.json();
+    if (state.warning) warn(state.warning);
+    if (!state.loading) announce(`Expert changed to ${expert.name}.`);
+    refresh();
+  } catch (error) {
+    warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  }
+}
+
+// ---- the load line: "Loading Coding [bar] 9 s of about 14 s" ----
+let load = null;                                // the line of the load in progress
+function drawLoad(name, fraction, seconds, total) {
+  const bar = span("bar", ""), fill = document.createElement("i");
+  fill.style.width = Math.round(fraction * 100) + "%"; bar.appendChild(fill);
+  load.body.replaceChildren(`Loading ${name}  `, bar, `  ${seconds} s of about ${total} s`);
+  log.scrollTop = log.scrollHeight;
+}
+function showLoading() {
+  const name = state.experts.find(e => e.key === state.current).name;
+  if (state.loading) {
+    const { elapsed, total } = state.loading;
+    if (!load) {
+      const body = add("", "load"); body.parentElement.setAttribute("aria-hidden", "true");
+      load = { body, total };
+      announce(`Loading ${name}, about ${total} seconds.`);
+    }
+    load.total = total;
+    drawLoad(name, Math.min(elapsed / total, 0.95), Math.min(Math.round(elapsed), total), total);   // held at 95% until ready
+  } else if (load) {
+    if (state.error) load.body.parentElement.remove();
+    else { drawLoad(name, 1, load.total, load.total); announce(`${name} is ready.`); }
+    load = null;
+  }
+}
+
 // ---- state from the server: asked again every second while a model loads ----
+let timer = null;                               // one pending refresh at most
+const again = () => { clearTimeout(timer); timer = setTimeout(refresh, 1000); };
 async function refresh() {
   try {
     const response = await fetch("/api/state");
@@ -206,12 +267,18 @@ async function refresh() {
     state = await response.json();
   } catch (error) {
     warnOnce(error.message);
-    setTimeout(refresh, 1000);
+    again();
     return;
   }
   overview();
+  showLoading();
+  if (!busy) {                                  // the prompt waits while a model loads
+    const wasWaiting = input.readOnly;
+    input.readOnly = Boolean(state.loading);
+    if (wasWaiting && !input.readOnly) input.focus();
+  }
   if (state.error) warnOnce(state.error); else lastWarning = null;
-  if (state.loading || (!state.running && !state.error)) setTimeout(refresh, 1000);
+  if (state.loading || (!state.running && !state.error)) again();
 }
 
 // ---- a reply ----
@@ -255,10 +322,7 @@ async function send(text) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages }), signal: controller.signal,
     });
-    if (!response.ok) {
-      const problem = await response.json().catch(() => ({}));
-      throw new Error(typeof problem.detail === "string" ? problem.detail : `The server answered ${response.status}.`);
-    }
+    if (!response.ok) throw new Error(await problem(response));
     for await (const event of readLines(response)) {
       if (event.text) {
         answer += event.text;
@@ -302,6 +366,10 @@ function showMenu(mode, items) {
   menuMode = mode; menuItems = items; sel = Math.max(0, Math.min(sel, items.length - 1));
   if (!items.length) { hideMenu(); return; }
   menu.replaceChildren();
+  if (HEADS[mode]) {
+    const head = span("head", HEADS[mode]); head.id = "menu-head"; menu.appendChild(head);
+    menu.setAttribute("aria-labelledby", "menu-head");
+  } else menu.removeAttribute("aria-labelledby");
   items.forEach((item, i) => {
     const row = document.createElement("div");
     row.id = "opt-" + i; row.setAttribute("role", "option"); row.setAttribute("aria-selected", i === sel ? "true" : "false");
@@ -323,11 +391,17 @@ function choose() {
   const item = menuItems[sel];
   if (!item) return;
   if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
+  else if (menuMode === "expert") { hideMenu(); input.value = ""; selectExpert(item.key); }
 }
 
 // ---- commands ----
 function run(command) {
-  if (command === "/clear") start();
+  if (command === "/mode") {
+    if (!state) { warn("LLTH has not reported its experts yet."); return; }
+    sel = state.experts.findIndex(e => e.key === state.current);
+    showMenu("expert", expertItems());
+  }
+  else if (command === "/clear") start();
   else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(8)} ${c.desc}`).join("\n"));
   else warn(`Unknown command ${command}. Type / to see the list.`);
 }

@@ -84,7 +84,8 @@ def index() -> FileResponse:
 def get_state() -> dict:
     """What the page needs to draw itself: experts, current mode, server status."""
     state = current_state()
-    server = state.settings.servers[state.experts[state.current].server]
+    servers = state.settings.servers
+    server = servers[state.experts[state.current].server]
     loading = None
     if state.loading_since is not None:
         elapsed = time.monotonic() - state.loading_since
@@ -92,7 +93,13 @@ def get_state() -> dict:
     return {
         "current": state.current,
         "experts": [
-            {"key": key, "name": expert.name, "description": expert.description}
+            {
+                "key": key,
+                "name": expert.name,
+                "description": expert.description,
+                "server": servers[expert.server].short,
+                "load_seconds": servers[expert.server].load_seconds,
+            }
             for key, expert in state.experts.items()
         ],
         "server": server.short,
