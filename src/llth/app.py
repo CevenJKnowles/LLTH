@@ -19,6 +19,7 @@ from llth.paths import EXPERTS_DIR, STATIC_DIR
 from llth.servers import (
     ServerSettings,
     load_server_settings,
+    read_context,
     start_server,
     stop_server,
     wait_until_ready,
@@ -35,6 +36,7 @@ class State:
     running_key: str | None = None
     loading_since: float | None = None
     load_error: str | None = None
+    context: int | None = None
     saved: AppState = field(default_factory=AppState)
 
 
@@ -96,6 +98,7 @@ def get_state() -> dict:
         "server": server.short,
         "running": server_running() and state.loading_since is None,
         "loading": loading,
+        "context": state.context,
         "error": state.load_error,
     }
 
@@ -119,13 +122,15 @@ def ensure_server(server_key: str) -> None:
         if state.running_key == server_key:
             return
         stop_server(process)
+    state.context = None
     state.process = start_server(state.settings, server_key)
     state.running_key = server_key
     try:
         wait_until_ready(state.settings, state.process)
+        state.context = read_context(state.settings)
     except (RuntimeError, TimeoutError):
         stop_server(state.process)
-        state.process = state.running_key = None
+        state.process = state.running_key = state.context = None
         raise
 
 

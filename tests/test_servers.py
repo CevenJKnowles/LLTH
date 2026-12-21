@@ -16,6 +16,7 @@ from llth.servers import (
     ServerSettings,
     load_server_settings,
     port_is_free,
+    read_context,
     start_server,
     wait_until_ready,
 )
@@ -74,6 +75,31 @@ def health():
             def do_GET(self):
                 self.send_response(answers.pop(0) if len(answers) > 1 else answers[0])
                 self.end_headers()
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(
+            target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
+        ).start()
+        running.append(server)
+        return server.server_port
+
+    yield start
+    for server in running:
+        server.shutdown()
+        server.server_close()
+
+
+@pytest.fixture
+def props():
+    """start(body, code) runs a /props server that answers with the body and code."""
+    running = []
+
+    def start(body: bytes, code: int = 200) -> int:
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(code)
+                self.end_headers()
+                self.wfile.write(body)
 
         server = HTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(
@@ -196,3 +222,27 @@ def test_it_fails_when_the_process_has_ended():
 def test_it_times_out_when_nothing_answers(live_process):
     with pytest.raises(TimeoutError):
         wait_until_ready(settings_for(free_port()), live_process, timeout=0.6)
+
+
+def test_the_context_size_is_read_from_the_generation_settings(props):
+    body = json.dumps({"n_ctx": 1, "default_generation_settings": {"n_ctx": 34816}})
+    assert read_context(settings_for(props(body.encode()))) == 34816
+
+
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        (b'{"default_generation_settings": {}}', 200),
+        (b"<html>not json</html>", 200),
+        (b"{}", 500),
+    ],
+    ids=["no field", "not json", "error status"],
+)
+def test_a_missing_context_size_is_a_runtime_error(props, body, code):
+    with pytest.raises(RuntimeError, match="did not report its context size"):
+        read_context(settings_for(props(body, code)))
+
+
+def test_a_closed_port_is_a_runtime_error():
+    with pytest.raises(RuntimeError, match="did not report its context size"):
+        read_context(settings_for(free_port()))

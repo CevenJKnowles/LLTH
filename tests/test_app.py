@@ -103,6 +103,7 @@ def test_state_lists_the_experts_in_order(client):
         "server": "1B",
         "running": False,
         "loading": None,
+        "context": None,
         "error": None,
     }
 
@@ -113,6 +114,11 @@ def test_state_while_loading_gives_the_time_and_is_not_running(client, state):
     assert body["loading"]["total"] == 6
     assert body["loading"]["elapsed"] >= 0
     assert body["running"] is False
+
+
+def test_state_reports_the_context_size(client, state):
+    state.context = 34816
+    assert client.get("/api/state").json()["context"] == 34816
 
 
 def test_state_reports_a_load_error(client, state):
