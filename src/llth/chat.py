@@ -46,5 +46,7 @@ async def stream_reply(
                         yield event
                     yield {"finish": finish}
             if "usage" in chunk:
-                usage = chunk["usage"]
-                yield {"usage": {key: usage[key] for key in USAGE_KEYS}}
+                timings = chunk.get("timings", {})
+                usage = {key: chunk["usage"][key] for key in USAGE_KEYS}
+                usage["tokens_per_second"] = timings.get("predicted_per_second")
+                yield {"usage": usage}

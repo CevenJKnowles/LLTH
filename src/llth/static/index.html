@@ -144,6 +144,12 @@ const $ = id => document.getElementById(id);
 const log = $("log"), overviewLine = $("status"), input = $("input"), menu = $("menu");
 let state = null;                  // the last answer of /api/state
 let used = 0;                      // tokens in the conversation so far
+let tps = null;                    // tokens per second of the last reply
+let messages = [];                 // the conversation as the model gets it
+let busy = false;                  // a reply is being worked on
+let stop = null;                   // stops that reply (Esc)
+const PLACEHOLDER = input.placeholder;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastWarning = null;            // so that a repeated problem is shown once
 
 // ---- log ----
@@ -161,6 +167,7 @@ function warnOnce(text) {
   warn(text);
 }
 const note = text => add(text, "sys");
+const stopped = text => add("! " + text, "warn");
 
 const COMMANDS = [
   { name: "/clear", desc: "Start a new conversation" },
@@ -186,7 +193,9 @@ function overview() {
   const mode = document.createElement("span");
   mode.append(span("lab", "Mode: "), span("model", state.experts.find(e => e.key === state.current).name));
   end.append(confirm, mode);
-  overviewLine.replaceChildren(context, meter, end);
+  const parts = [context, meter];
+  if (tps) parts.push(span("tps", `${Math.round(tps)} tokens per second`));
+  overviewLine.replaceChildren(...parts, end);
 }
 
 // ---- state from the server: asked again every second while a model loads ----
@@ -205,10 +214,82 @@ async function refresh() {
   if (state.loading || (!state.running && !state.error)) setTimeout(refresh, 1000);
 }
 
+// ---- a reply ----
+async function* readLines(response) {
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop();                       // a last line that is not complete yet
+    for (const line of lines) if (line) yield JSON.parse(line);
+  }
+}
+function startWaiting() {                       // "Thinking… 42 s (Esc to stop)", until the answer starts
+  const body = add("", "wait"), line = body.parentElement;
+  line.setAttribute("aria-hidden", "true");
+  const told = document.createElement("div"); told.className = "sr-only"; told.textContent = "Thinking."; log.appendChild(told);
+  let seconds = 0;
+  const draw = () => { body.textContent = `Thinking… ${seconds} s (Esc to stop)`; log.scrollTop = log.scrollHeight; };
+  draw();
+  const timer = setInterval(() => { seconds++; draw(); }, 1000);
+  return { stop() { clearInterval(timer); line.remove(); } };
+}
+async function send(text) {
+  add(text, "you", "You");
+  messages.push({ role: "user", content: text });
+  const controller = new AbortController();
+  busy = true; stop = () => controller.abort();
+  input.readOnly = true; input.placeholder = "(Esc to stop)";
+  log.setAttribute("aria-busy", "true");        // screen readers wait until the reply is complete
+  const waiting = startWaiting();
+  let reply = null, answer = "", finish = null, aborted = false;
+  const show = () => {
+    if (!reply) reply = add("", "llth", "LLTH");
+    reply.textContent = answer; log.scrollTop = log.scrollHeight;
+  };
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }), signal: controller.signal,
+    });
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}));
+      throw new Error(typeof problem.detail === "string" ? problem.detail : `The server answered ${response.status}.`);
+    }
+    for await (const event of readLines(response)) {
+      if (event.text) {
+        answer += event.text;
+        if (!REDUCED) { waiting.stop(); show(); }
+      }
+      if (event.finish) finish = event.finish;
+      if (event.usage) {
+        used = event.usage.prompt_tokens + event.usage.completion_tokens;
+        tps = event.usage.tokens_per_second;
+      }
+    }
+  } catch (error) {
+    if (error.name === "AbortError") aborted = true; else warn(error.message);
+  } finally {
+    waiting.stop();
+    if (REDUCED && answer) show();              // a reduced-motion reply is shown once, complete
+    if (aborted) stopped("Stopped");
+    else if (finish === "length") stopped("Stopped at the length limit");
+    if (answer) messages.push({ role: "assistant", content: answer }); else messages.pop();
+    overview();
+    busy = false; stop = null;
+    input.readOnly = false; input.placeholder = PLACEHOLDER;
+    log.setAttribute("aria-busy", "false");
+    input.focus();
+  }
+}
+
 // ---- a new conversation ----
 function start() {
   log.replaceChildren();
-  used = 0;
+  used = 0; tps = null; messages = [];
   add("What would you like to do today?", "llth", "LLTH");
   if (state) overview();
 }
@@ -257,6 +338,11 @@ input.addEventListener("input", () => {
   } else if (menuMode === "cmd") hideMenu();
 });
 input.addEventListener("keydown", e => {
+  if (busy) {                                   // while a reply comes, only Esc (stop) and Tab work
+    if (e.key === "Escape") { e.preventDefault(); stop(); }
+    else if (e.key !== "Tab") e.preventDefault();
+    return;
+  }
   if (menu.style.display === "block") {
     if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % menuItems.length; showMenu(menuMode, menuItems); return; }
     if (e.key === "ArrowUp")   { e.preventDefault(); sel = (sel - 1 + menuItems.length) % menuItems.length; showMenu(menuMode, menuItems); return; }
@@ -266,6 +352,7 @@ input.addEventListener("keydown", e => {
   if (e.key === "Enter") {
     const value = input.value.trim();
     if (value.startsWith("/")) { input.value = ""; run(value.toLowerCase()); }
+    else if (value) { input.value = ""; send(value); }
   }
 });
 document.addEventListener("click", e => { if (!e.target.closest("#log")) input.focus(); });

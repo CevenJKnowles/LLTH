@@ -88,7 +88,13 @@ def chunk(**delta) -> str:
 
 def test_a_recorded_reply_gives_text_finish_and_usage(llama):
     events = llama.reply(recorded("3_chunks_writing.ndjson"))
-    assert events[-1] == {"usage": {"prompt_tokens": 23, "completion_tokens": 4}}
+    assert events[-1] == {
+        "usage": {
+            "prompt_tokens": 23,
+            "completion_tokens": 4,
+            "tokens_per_second": 59.51790496974507,
+        }
+    }
     assert events[-2] == {"finish": "stop"}
     assert joined(events, "text") == "Paris."
 
@@ -126,3 +132,9 @@ def test_the_request_carries_the_experts_effort_and_limit(llama):
     assert body["reasoning_effort"] == "low"
     assert body["max_tokens"] == 123
     assert body["messages"] == QUESTION
+
+
+def test_usage_without_timings_has_no_speed(llama):
+    usage = {"prompt_tokens": 5, "completion_tokens": 2}
+    events = llama.reply(['data: {"choices": [], "usage": ' + json.dumps(usage) + "}"])
+    assert events == [{"usage": {**usage, "tokens_per_second": None}}]

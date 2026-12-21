@@ -14,9 +14,11 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 - **The context size of the running model server** is read from its `/props` answer once the server is ready and reported by `GET /api/state` as `context` (`null` while a server loads), for the overview line of the page (ADR-006 §5).
 - **The interface page** (`src/llth/static/index.html`, ADR-006): the window with the title bar, the chat, the command prompt and the overview line. The overview line shows the context size, `Confirm: ask` and the current expert from `GET /api/state`, which the page asks again every second while a model loads. Problems appear in the chat as a labelled warning.
 - **Commands on the page:** typing `/` opens a menu of the commands that narrows as more is typed (arrow keys, Enter, Esc). `/clear` starts a new conversation, `/help` lists the commands, and an unknown command shows a warning.
+- **Chat on the page:** a message is sent with Enter and the reply appears as it arrives. While the model works, a waiting line counts the seconds (`Thinking… 42 s (Esc to stop)`) and the prompt is read-only. Esc stops a reply, which stays in the chat with `! Stopped`; a reply that reaches its limit shows `! Stopped at the length limit`. The overview line shows the context used and the tokens per second of the last reply. A reply is shown once complete when the system asks for reduced motion.
 
 ### Changed
 
+- **The `usage` event of the reply stream carries `tokens_per_second`,** taken from the model server's timings (`null` when the server gives none).
 - **LLTH checks all its settings before it starts** (`app.json`, `servers.json`, the expert files, and that every expert names an existing server) and ends with one line, `LLTH cannot start: <file>: <key>: <problem>`, where it used to show a traceback.
 - **LLTH starts with the last-used expert** and remembers the choice made with `/mode`. If that expert no longer exists, it starts with the first.
 - **Existing settings files need two additions:** `"version": 1` in `servers.json`, `app.json` and every expert file, and the keys `ocr_model` and `confirm_reach` in `app.json` (ADR-007 §5).
