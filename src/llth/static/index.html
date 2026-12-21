@@ -141,7 +141,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const log = $("log"), overviewLine = $("status");
+const log = $("log"), overviewLine = $("status"), input = $("input"), menu = $("menu");
 let state = null;                  // the last answer of /api/state
 let used = 0;                      // tokens in the conversation so far
 let lastWarning = null;            // so that a repeated problem is shown once
@@ -154,11 +154,18 @@ function add(text, cls, who) {
   log.appendChild(d); log.scrollTop = log.scrollHeight;
   return body;
 }
-function warn(text) {
+const warn = text => add("! Warning: " + text, "warn");
+function warnOnce(text) {
   if (text === lastWarning) return;
   lastWarning = text;
-  add("! Warning: " + text, "warn");
+  warn(text);
 }
+const note = text => add(text, "sys");
+
+const COMMANDS = [
+  { name: "/clear", desc: "Start a new conversation" },
+  { name: "/help",  desc: "Show the commands" },
+];
 
 // ---- overview line ----
 // tokens in k (thousands) and M (millions), one decimal: 9,400 -> 9.4k, 34,816 -> 34.8k
@@ -189,16 +196,88 @@ async function refresh() {
     if (!response.ok) throw new Error(`The server answered ${response.status}.`);
     state = await response.json();
   } catch (error) {
-    warn(error.message);
+    warnOnce(error.message);
     setTimeout(refresh, 1000);
     return;
   }
   overview();
-  if (state.error) warn(state.error); else lastWarning = null;
+  if (state.error) warnOnce(state.error); else lastWarning = null;
   if (state.loading || (!state.running && !state.error)) setTimeout(refresh, 1000);
 }
 
-add("What would you like to do today?", "llth", "LLTH");
+// ---- a new conversation ----
+function start() {
+  log.replaceChildren();
+  used = 0;
+  add("What would you like to do today?", "llth", "LLTH");
+  if (state) overview();
+}
+
+// ---- menu: a listbox driven from the prompt ----
+let menuMode = null, menuItems = [], sel = 0;
+function showMenu(mode, items) {
+  menuMode = mode; menuItems = items; sel = Math.max(0, Math.min(sel, items.length - 1));
+  if (!items.length) { hideMenu(); return; }
+  menu.replaceChildren();
+  items.forEach((item, i) => {
+    const row = document.createElement("div");
+    row.id = "opt-" + i; row.setAttribute("role", "option"); row.setAttribute("aria-selected", i === sel ? "true" : "false");
+    const mark = span("mark", i === sel ? "▶" : ""); mark.setAttribute("aria-hidden", "true");
+    row.append(mark, span("name", item.name), span("desc", item.desc + (item.note ? "  " + item.note : "")));
+    row.onmousedown = e => { e.preventDefault(); sel = i; choose(); };
+    menu.appendChild(row);
+  });
+  const esc = span("esc", "Press Esc to close"); esc.setAttribute("aria-hidden", "true"); menu.appendChild(esc);
+  menu.setAttribute("aria-description", "Press Escape to close");
+  menu.style.display = "block";
+  input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-activedescendant", "opt-" + sel);
+}
+function hideMenu() {
+  menu.style.display = "none"; menuMode = null; sel = 0;
+  input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
+}
+function choose() {
+  const item = menuItems[sel];
+  if (!item) return;
+  if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
+}
+
+// ---- commands ----
+function run(command) {
+  if (command === "/clear") start();
+  else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(8)} ${c.desc}`).join("\n"));
+  else warn(`Unknown command ${command}. Type / to see the list.`);
+}
+
+// ---- the prompt ----
+input.addEventListener("input", () => {
+  const value = input.value;
+  if (value.startsWith("/") && !value.includes(" ")) {
+    sel = 0; showMenu("cmd", COMMANDS.filter(c => c.name.startsWith(value.toLowerCase())));
+  } else if (menuMode === "cmd") hideMenu();
+});
+input.addEventListener("keydown", e => {
+  if (menu.style.display === "block") {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % menuItems.length; showMenu(menuMode, menuItems); return; }
+    if (e.key === "ArrowUp")   { e.preventDefault(); sel = (sel - 1 + menuItems.length) % menuItems.length; showMenu(menuMode, menuItems); return; }
+    if (e.key === "Enter")     { e.preventDefault(); choose(); return; }
+    if (e.key === "Escape")    { e.preventDefault(); hideMenu(); return; }
+  }
+  if (e.key === "Enter") {
+    const value = input.value.trim();
+    if (value.startsWith("/")) { input.value = ""; run(value.toLowerCase()); }
+  }
+});
+document.addEventListener("click", e => { if (!e.target.closest("#log")) input.focus(); });
+
+// ---- the highlight box round the prompt: shown only when it is likely needed (ADR-006 §7) ----
+const root = document.documentElement;
+const systemWantsIt = () => matchMedia("(prefers-contrast: more)").matches || matchMedia("(forced-colors: active)").matches;
+if (systemWantsIt()) root.dataset.a11y = "on";
+document.addEventListener("keydown", e => { if (e.key === "Tab") root.dataset.a11y = "on"; });
+document.addEventListener("pointerdown", () => { if (!systemWantsIt()) root.dataset.a11y = "off"; });
+
+start();
 refresh();
 </script>
 </body>
