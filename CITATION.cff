@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If this work is useful to you, please cite it as below."
 type: software
 title: "LLTH: Liberated Local Thinking Harness"
-version: 0.0.3
-date-released: "2026-12-19"
+version: 0.0.4
+date-released: "2026-12-24"
 abstract: "A free, open-source harness for running open-weight language models privately on a single consumer GPU. Local-only, with no cloud or subscription."
 authors:
   - family-names: Knowles
