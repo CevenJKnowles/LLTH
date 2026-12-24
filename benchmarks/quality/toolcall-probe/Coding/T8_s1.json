@@ -1,0 +1,49 @@
+{
+ "expert": "Coding",
+ "task": "T8",
+ "seed": 1,
+ "effort": "medium",
+ "gpu_c_before": 60,
+ "gpu_c_after": 69,
+ "wall_s": 67.4,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "**Memory** (stored in `LLTH/memory/`) and **session note** (stored in `LLTH/sessions/`) serve different purposes:\n\n- **Memory** — long-term, persistent knowledge. Facts about the user, their preferences, projects, or things that should be remembered *across* sessions (e.g., \"user prefers British spelling,\" \"tax-2026 project uses receipts in notes/\"). Once written, it stays until deliberately updated or deleted.\n\n- **Session note** — a record of a specific conversation or session. It captures what was discussed, decided, or done *in that one session*. It's tied to the session it belongs to and isn't meant to carry forward on its own — it's more of a log than knowledge.\n\nIn short: memories are durable facts that outlive a session; session notes are a transcript of a session itself.",
+      "reasoning_content": "The user is asking a question about the difference between a memory and a session note in the LLTH system. This is a question, not a request to change files, so I should call no tools. Let me check if there's relevant information in the memory files.\n\nActually, I have some context from the system prompt: \"Where things go: memories in LLTH/memory/, session notes in LLTH/sessions/, notes of a project in user/projects/<project>/notes/.\"\n\nThe user is asking a question, so I should just answer. But maybe I could check the memory files to give a more accurate answer. Let me think — the question is \"What is the difference between a memory and a session note?\" I could read LLTH/memory/index.md to see if there's a definition. But the rules say \"When the user asks a question, or for a summary or an explanation, call no tool.\"\n\nHmm, but reading a file to answer accurately isn't a change. The rule says call no tool when the user asks a question. But reading files to answer might be helpful. The instruction says \"call no tool\" for questions. I'll answer directly based on what I know from the system prompt and common conventions.\n\nActually, let me consider: the system prompt says memories go in LLTH/memory/ and session notes go in LLTH/sessions/. A memory is a persistent, long-term fact about the user or project that persists across sessions. A session note is a record of what happened in a particular session — transient, tied to a specific conversation.\n\nI could give a concise answer:\n\n- **Memory** (LLTH/memory/): persistent, long-term knowledge about the user, their preferences, projects, or facts that should be remembered across sessions. Written once, read many times.\n- **Session note** (LLTH/sessions/): a log of a specific conversation/session — what was discussed, decisions made, actions taken. It's tied to a particular session and is more of a running record.\n\nI'll answer concisely without tools.\n"
+     }
+    }
+   ],
+   "created": 1798114758,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 610,
+    "prompt_tokens": 1451,
+    "total_tokens": 2061,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-VmGj2Ub6hFUsp2VsA08kEmU8GnevlSpt",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1451,
+    "prompt_ms": 6822.611,
+    "prompt_per_token_ms": 4.702006202618883,
+    "prompt_per_second": 212.6751767028781,
+    "predicted_n": 610,
+    "predicted_ms": 60561.688,
+    "predicted_per_token_ms": 99.44447947454844,
+    "predicted_per_second": 10.055862379529447
+   }
+  }
+ ]
+}

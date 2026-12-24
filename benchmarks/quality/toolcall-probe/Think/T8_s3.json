@@ -1,0 +1,49 @@
+{
+ "expert": "Think",
+ "task": "T8",
+ "seed": 3,
+ "effort": "high",
+ "gpu_c_before": 61,
+ "gpu_c_after": 67,
+ "wall_s": 38.9,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "The difference comes down to **persistence across time**:\n\n- **Memory** (`LLTH/memory/`): A durable record that persists across sessions. Memories are things I should know *every time* we work together — preferences, facts, context about you. For example, `british-spelling.md` is a memory because it's a standing preference that applies regardless of what we're doing. If it's in memory, it's still true next week, next month, in a different conversation.\n\n- **Session note** (`LLTH/sessions/`): A temporary record of the *current* conversation — things that were discussed, decisions made, or state that only matters for this session. Once the session is over, these don't carry forward. They're for tracking where we are *right now*.\n\nA quick rule of thumb: if it's a fact about you or a preference that should outlive this conversation, it belongs in a **memory**. If it's just \"where we are in this conversation\" or a temporary state, it belongs in a **session note**.",
+      "reasoning_content": "The user is asking a conceptual question about the difference between a memory and a session note in the LLTH system. This is a question, so per the rules, I should not call any tools. Let me answer based on what I know from the system description.\n\nThe system description says:\n- \"memories in LLTH/memory/\"\n- \"session notes in LLTH/sessions/\"\n- \"notes of a project in user/projects/<project>/notes/\"\n\nMemories appear to be persistent files that persist across sessions (e.g., british-spelling.md is a memory about spelling preferences). Session notes are temporary notes for the current session.\n\nLet me explain the difference clearly.\n"
+     }
+    }
+   ],
+   "created": 1798118713,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 362,
+    "prompt_tokens": 671,
+    "total_tokens": 1033,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-Q4P1Yf79uF2dWrddOVptpojMsU9N8Ivd",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 671,
+    "prompt_ms": 4182.905,
+    "prompt_per_token_ms": 6.233837555886736,
+    "prompt_per_second": 160.4148313193821,
+    "predicted_n": 362,
+    "predicted_ms": 34679.522,
+    "predicted_per_token_ms": 96.06515789473683,
+    "predicted_per_second": 10.409601378012074
+   }
+  }
+ ]
+}

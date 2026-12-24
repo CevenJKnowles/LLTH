@@ -1,0 +1,49 @@
+{
+ "expert": "Coding",
+ "task": "T8",
+ "seed": 3,
+ "effort": "medium",
+ "gpu_c_before": 60,
+ "gpu_c_after": 68,
+ "wall_s": 47.2,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "A **memory** is a long-lived file about *you* — your preferences, background facts, or things you want remembered across sessions. They live in `LLTH/memory/` and persist indefinitely.\n\nA **session note** is a short record of *what happened in a particular session* — decisions made, progress, context for later. They live in `LLTH/sessions/` (and project-specific notes go in `user/projects/<project>/notes/`).\n\nIn short: memories are about the user and outlive sessions; session notes are about the work done in one session.\n\nYou can look at `LLTH/memory/index.md` for the current list of memories if you'd like.",
+      "reasoning_content": "The user is asking a question about the system's file organization — the difference between a memory and a session note. This is a question, not a request to change files, so per the rules I should just answer without calling any tools.\n\nLet me look at what I know:\n\n- Memories live in `LLTH/memory/` — these are persistent files about the user (like `index.md`, `british-spelling.md`) that persist across sessions.\n- Session notes live in `LLTH/sessions/` — these are notes about the current session's activity.\n- Project notes live in `user/projects/<project>/notes/` — notes about a specific project.\n\nThe memory index at `LLTH/memory/index.md` probably describes what memories are. But the question is simple — I can answer directly from what I know about the system's design.\n\nLet me give a concise answer:\n- Memory: long-lived file about the user — preferences, facts, things to remember across sessions. Lives in LLTH/memory/.\n- Session note: ephemeral record of what happened in a session — decisions, progress, context. Lives in LLTH/sessions/ (or project notes in user/projects/.../notes/ for project-specific stuff).\n\nI shouldn't call tools for a question. Just answer.\n"
+     }
+    }
+   ],
+   "created": 1798114994,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 412,
+    "prompt_tokens": 1451,
+    "total_tokens": 1863,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-xLvL5RMkDXphHOqB5VZIc3gcmB4t3JIK",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1451,
+    "prompt_ms": 6907.105,
+    "prompt_per_token_ms": 4.760237767057202,
+    "prompt_per_second": 210.07354021692157,
+    "predicted_n": 412,
+    "predicted_ms": 40269.92,
+    "predicted_per_token_ms": 97.9803406326034,
+    "predicted_per_second": 10.206129041229781
+   }
+  }
+ ]
+}

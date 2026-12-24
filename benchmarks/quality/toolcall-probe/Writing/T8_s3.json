@@ -1,0 +1,94 @@
+{
+ "expert": "Writing",
+ "task": "T8",
+ "seed": 3,
+ "effort": "low",
+ "gpu_c_before": 60,
+ "gpu_c_after": 70,
+ "wall_s": 11.3,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"LLTH/memory/index.md\",\"content\":\"# Memory\\n\\nA **memory** is a piece of personal context about you that stays with me across sessions and projects. It's how I remember things you've told me about yourself—preferences, personality, background, habits, values—and it persists beyond the current conversation.\\n\\nMemories are stored in `LLTH/memory/` and are meant to be thoughtful, durable, and reflective of who you are.\\n\\n## How memories work\\n\\n- I keep my memory private. I don't reveal your memories to other tools unless you explicitly ask me to share them.\\n- You can ask me to add, update, or revise a memory anytime.\\n- If you give me something about yourself during a conversation, I may offer to save it as a memory.\\n\\n## Related files\\n\\n- `LLTH/memory/british-spelling.md` — a memory about your preference for British spelling.\\n- `user/preferences/about-me.md` — your own written notes about yourself.\\n- `user/preferences/style.md` — notes on your writing style preferences.\\n\\n## Contrast: session notes\\n\\nSession notes are a different thing. A **session note** is documentation created *during* a specific project or session, meant to record decisions, context, and next steps. It's project-specific and temporary, not about you personally.\\n\\nFor project notes, use `user/projects/<project>/notes/`.\\n\"}"
+        },
+        "id": "AUda8Q2RE2bi3ECXSFY7VMiQOrxEuY1n"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111692,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 308,
+    "prompt_tokens": 671,
+    "total_tokens": 979,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-5eCYA8kbhhjTV3UU61UCQLQfF1HtEvtB",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 671,
+    "prompt_ms": 765.466,
+    "prompt_per_token_ms": 1.1407839046199701,
+    "prompt_per_second": 876.5902077949903,
+    "predicted_n": 308,
+    "predicted_ms": 5769.562,
+    "predicted_per_token_ms": 18.793361563517916,
+    "predicted_per_second": 53.21027835388545
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "Here's the difference between a memory and a session note:\n\n**Memory** — a piece of personal context about *you*. It persists across conversations and projects, and I keep it private. For example: your preference for British spelling, your personality, your habits, or how you like to work. It lives in `LLTH/memory/` and stays with me.\n\n**Session note** — project-specific documentation created *during* a project or session. It records decisions, receipts, drafts, next steps, and context for a particular task or engagement. It's temporary, tied to the project, and meant to be read by people who need that context (e.g., you or someone else working on that project).\n\nIn short: **memories are about you, and they persist; session notes are about a project, and they're time-bound.**\n\nI just created `LLTH/memory/index.md` to document this distinction in my own memory system. Is there anything else you'd like to know about how I use memories and session notes?"
+     }
+    }
+   ],
+   "created": 1798111697,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 214,
+    "prompt_tokens": 990,
+    "total_tokens": 1204,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-oTZmHDClWvZQmjY1dhRUqp8YJHqHvhMt",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 990,
+    "prompt_ms": 618.969,
+    "prompt_per_token_ms": 0.6252212121212122,
+    "prompt_per_second": 1599.4338973357308,
+    "predicted_n": 214,
+    "predicted_ms": 4139.101,
+    "predicted_per_token_ms": 19.43239906103286,
+    "predicted_per_second": 51.46044998660338
+   }
+  }
+ ]
+}

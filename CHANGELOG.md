@@ -4,6 +4,10 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **A first probe of tool calling** on the four experts (`DOC-IMPL-022`), with its script and raw data. No expert met the bar; the record states why the scores do not measure performance in LLTH and sets criteria for later model tests.
+
 ## [0.0.4] - 2026-12-24
 
 Fourth tagged version. LLTH has its interface page: chat with the experts in the browser. The backend gains the settings and storage modules, and the test suite has 171 tests.

@@ -54,6 +54,7 @@ benchmarks/
 | `quality/scoring/` | Round 1 blind scoring: the sealed key, the designer's scores and the final score set, each with its revealed results (`DOC-IMPL-010`) |
 | `quality/effort-probes/` | Reasoning-effort probes: one folder per model with one raw server response per prompt and effort (`<prompt>_<effort>.json`), the probe's own log (`probe.log`) and the probe script as run (`DOC-IMPL-015`) |
 | `quality/wayb-probe/` | Way B probe (`DOC-IMPL-018`): one raw server response per expert, task and seed (`<expert>/T<n>_s<k>.json`) and the run header with the system message; the script is `scripts/quality/wayb_probe.py` |
+| `quality/toolcall-probe/` | Tool calling probe (`DOC-IMPL-022`): one file per expert, task and seed with every response of the sample, and the run headers; the script is `scripts/quality/toolcall_probe.py`. Its limits are in `DOC-IMPL-022` §3 |
 | `quality/labels.csv`, `quality/load-tests.log` | The designer's easy/hard labels and the load tests of the run configurations |
 | `speed/2026-12-18_*_fleet-depth-matrix_kv-q4_0.log` | Release binary speed check (`DOC-IMPL-019`): the llama.cpp release b13435 and the source build 11839 on the two fleet models, same day |
 | `quality/first-run/` | First real run of the backend (`DOC-IMPL-020`): the raw lines of each chat and direct stream and the results of each check; `first-run-attempt-1/` holds the three files of the first attempt, which stopped at a client script error |
