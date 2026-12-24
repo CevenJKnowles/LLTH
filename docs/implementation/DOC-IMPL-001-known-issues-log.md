@@ -3,7 +3,7 @@ id: DOC-IMPL-001
 title: Known Issues Log
 type: implementation
 status: active
-version: v1.31
+version: v1.32
 canonical: true
 scope: llth
 audience:
@@ -77,7 +77,7 @@ A running list of known, non-urgent issues found while building and setting up L
 | PD-003 | Whether to add Open WebUI | Only if the built-in UI is not enough. |
 | PD-004 | Where `LLAMA_CACHE` is set | Recommended: inside the launcher scripts, not in `~/.zshrc`. |
 | PD-005 | A KDE `.desktop` launcher entry | Lives outside the project folders (`~/.local/share/applications/`), so it needs approval. |
-| PD-006 | Fine-tuning approach | Local QLoRA only for roughly 3–4B dense models; MoE would need rented GPU time. Needs research and an ADR. |
+| PD-006 | Fine-tuning approach | **Planned for the beta** (designer, 2026-12-24); no decision is taken on the method. Local QLoRA only for roughly 3–4B dense models; MoE would need rented GPU time. Needs research and an ADR. |
 | PD-007 | Container or sandbox isolation for unvetted models | Bubblewrap is the first option (ADR-002, Implementation notes). |
 | PD-010 | Which exploration threads to follow first | The experiment list is in DOC-IMPL-006 section 5 |
 | PD-011 | Publish LLTH as a git repository with an installer that downloads the chosen models | A later ADR (the designer decides). Shapes documentation and benchmark discipline now; see the README |
