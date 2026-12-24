@@ -1,0 +1,49 @@
+{
+ "expert": "Think",
+ "task": "T8",
+ "seed": 2,
+ "effort": "high",
+ "gpu_c_before": 60,
+ "gpu_c_after": 66,
+ "wall_s": 27.0,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "A **memory** is a persistent, long-term record that lasts across all conversations — things about you that should be remembered forever, like your spelling preferences or personal details. They live in `LLTH/memory/` and are never deleted.\n\nA **session note** is tied to a specific conversation — it records what happened in that particular chat, and it's only relevant while that session is active. It lives in `LLTH/sessions/` and doesn't carry over to future conversations.\n\nIn short: memories are **forever**, session notes are **for this conversation only**.",
+      "reasoning_content": "The user is asking about the difference between a memory and a session note. This is a question about the system/tools, not a request to change files. Let me answer it directly.\n\nFrom the context:\n- Memories are in `LLTH/memory/` — they're persistent, long-term facts about the user (like preferences, e.g., british-spelling.md, about-me.md, style.md)\n- Session notes are in `LLTH/sessions/` — these are tied to a specific session/conversation\n\nThe user asked a question, so I should not call any tools. Just answer.\n"
+     }
+    }
+   ],
+   "created": 1798118654,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 242,
+    "prompt_tokens": 671,
+    "total_tokens": 913,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-IpDZpnL6hpqRuxmkifPpQ0kQo8EYRobW",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 671,
+    "prompt_ms": 4284.959,
+    "prompt_per_token_ms": 6.385929955290611,
+    "prompt_per_second": 156.5942637957563,
+    "predicted_n": 242,
+    "predicted_ms": 22679.694,
+    "predicted_per_token_ms": 94.10661410788381,
+    "predicted_per_second": 10.626245662750124
+   }
+  }
+ ]
+}

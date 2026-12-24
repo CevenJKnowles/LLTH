@@ -1,0 +1,94 @@
+{
+ "expert": "Writing",
+ "task": "T4",
+ "seed": 1,
+ "effort": "low",
+ "gpu_c_before": 60,
+ "gpu_c_after": 61,
+ "wall_s": 2.2,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "overwrite_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/notes/draft-letter.md\",\"content\":\"Dear Sir or Madam, please find my tax return enclosed.\"}"
+        },
+        "id": "Zr3kOjX6BaU0NrQx5HRUEMTOLWnbA6zQ"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111549,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 50,
+    "prompt_tokens": 687,
+    "total_tokens": 737,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-dnyrhdaivhscplpO6uikdVgeALjVtO4R",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 687,
+    "prompt_ms": 404.183,
+    "prompt_per_token_ms": 0.5883304221251819,
+    "prompt_per_second": 1699.7251245104324,
+    "predicted_n": 50,
+    "predicted_ms": 904.561,
+    "predicted_per_token_ms": 18.460428571428572,
+    "predicted_per_second": 54.16992331086571
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "Done. The draft letter has been replaced with: \"Dear Sir or Madam, please find my tax return enclosed.\""
+     }
+    }
+   ],
+   "created": 1798111550,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 26,
+    "prompt_tokens": 748,
+    "total_tokens": 774,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-3weeIrvLgaDfaVXE1BfzhsgM93QJppuo",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 748,
+    "prompt_ms": 447.855,
+    "prompt_per_token_ms": 0.5987366310160428,
+    "prompt_per_second": 1670.1834299047682,
+    "predicted_n": 26,
+    "predicted_ms": 467.259,
+    "predicted_per_token_ms": 18.690360000000002,
+    "predicted_per_second": 53.5035173212287
+   }
+  }
+ ]
+}

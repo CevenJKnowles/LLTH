@@ -1,0 +1,49 @@
+{
+ "expert": "Administration",
+ "task": "T8",
+ "seed": 2,
+ "effort": "medium",
+ "gpu_c_before": 61,
+ "gpu_c_after": 69,
+ "wall_s": 5.1,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "Memories are long-term, durable notes stored in `LLTH/memory/` — they capture enduring preferences, background context, or things you want to remember across sessions.\n\nSession notes live in `LLTH/sessions/` — they capture what happened during a specific session or project activity, like decisions made, files reviewed, or working context that was current at that time.\n\nIn short: memories are \"what you want to remember\" and session notes are \"what we did now.\"",
+      "reasoning_content": "The user asks a question: \"What is the difference between a memory and a session note?\" This is a conceptual question about the LLTH system. No need to change files. I should explain based on the provided context.\n\nAccording to the system prompt: \"Where things go: memories in LLTH/memory/, session notes in LLTH/sessions/, notes of a project in user/projects/<project>/notes/.\"\n\nSo memories are stored in LLTH/memory/ (likely persistent, user preferences, background info), session notes in LLTH/sessions/ (capturing what happened during this session, maybe ephemeral). I should answer concisely."
+     }
+    }
+   ],
+   "created": 1798112343,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 235,
+    "prompt_tokens": 671,
+    "total_tokens": 906,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-mGzWlVNsvveLZCzK6uUSaJQ6FcNqB8GM",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 671,
+    "prompt_ms": 673.013,
+    "prompt_per_token_ms": 1.0030000000000001,
+    "prompt_per_second": 997.0089730807576,
+    "predicted_n": 235,
+    "predicted_ms": 4396.542,
+    "predicted_per_token_ms": 18.788641025641027,
+    "predicted_per_second": 53.223647129948944
+   }
+  }
+ ]
+}

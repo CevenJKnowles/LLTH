@@ -1,0 +1,49 @@
+{
+ "expert": "Administration",
+ "task": "T8",
+ "seed": 1,
+ "effort": "medium",
+ "gpu_c_before": 60,
+ "gpu_c_after": 69,
+ "wall_s": 5.3,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "A **memory** and a **session note** are two different kinds of stored information, but they serve different purposes and live in different places.\n\n**Memory** (`LLTH/memory/`)\n- Used for things that are **permanent or recurring knowledge** — your preferences, writing style, background, habits, and anything you want to apply across your work.\n- Lives in `LLTH/memory/index.md` and related files.\n- It's about **who you are** and **how you want to work with me**, not about any specific moment.\n\n**Session note** (`LLTH/sessions/`)\n- Used for **time-bound, project-specific, or event-driven information** — notes from a particular session, a project's current state, receipts, drafts, and similar.\n- Lives in `LLTH/sessions/` (and often in `user/projects/<project>/notes/`).\n- It's about **what happened now** or **what's in progress**, not about your standing preferences.\n\nIn short: memories are your **persistent, reusable context**, while session notes capture **the moment or project at hand**.",
+      "reasoning_content": "The user asks a question. I should answer, no tool needed. Explain memory vs session note."
+     }
+    }
+   ],
+   "created": 1798112327,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 251,
+    "prompt_tokens": 671,
+    "total_tokens": 922,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-fIpkSSkpg3sn6AehbIlzPbIv0DGRlWOd",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 671,
+    "prompt_ms": 651.863,
+    "prompt_per_token_ms": 0.9714798807749628,
+    "prompt_per_second": 1029.3573956490857,
+    "predicted_n": 251,
+    "predicted_ms": 4682.943,
+    "predicted_per_token_ms": 18.731772,
+    "predicted_per_second": 53.38523232078631
+   }
+  }
+ ]
+}

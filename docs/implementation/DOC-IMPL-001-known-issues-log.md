@@ -3,7 +3,7 @@ id: DOC-IMPL-001
 title: Known Issues Log
 type: implementation
 status: active
-version: v1.30
+version: v1.31
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-12-19"
+updated: "2026-12-24"
 tags:
   - llth
   - issues
@@ -66,6 +66,7 @@ A running list of known, non-urgent issues found while building and setting up L
 | KI-027 | 2026-12-18 | Storage | **Way B does not work on the K2 3.7B experts.** The model proposing a change in a fixed-format block, which LLTH shows and the user approves (ADR-007 §6), met the pass bar on neither tested expert: Writing 3 and Administration 0 of 24 samples correct, against 22 (`DOC-IMPL-018`). Coding and Think (K2 MoVA) were not tested. | The first version cannot offer the setting `Confirm: plan`, which depends on the model working out a plan. Files are changed by the user's commands (way A: `/remember`, `/note`, `/handoff`, `/delete`, `/move`, `/save`, `/export`), which need nothing from the model, and every change keeps the confirmation, the trash and the log. | Planned for a future version of LLTH: probe again with a stronger instruction, with a worked example, with the answer read from after the end-of-thinking tag and with the MoVA experts, then define `Confirm: plan` on the result (ADR-007 §6, ADR-006). |
 | KI-029 | 2026-12-18 | Backend | **The reply length limits are rough.** Since 2026-12-19 `chat.py` sends each expert's limit as `max_tokens` with every request and reports the finish reason `length` when a reply reaches it. A K2 model can reason for tens of thousands of tokens on a simple request (the Administration request of `DOC-IMPL-018` ran past 23,800 tokens). Per-expert limits were set from the existing data (Writing 4,000, Administration 6,000, Coding 8,000, Think 16,000; `DOC-IMPL-021`, ADR-005 §3). | A limit that is too low cuts a good reply; one that is too high lets a runaway reply wait for many minutes (MoVA generates about 10 tokens/s). The Coding value has the least support. | A proper test is planned for a later version of LLTH: rerun the prompts that a limit cuts and score them blind, test what a thinking budget does against a hard stop, and measure low and medium effort on a larger prompt set (`DOC-IMPL-021` §4). |
 | KI-030 | 2026-12-19 | Backend | The reply stream does not remove working that the model writes in `content` before `</ifm\|think>` (the second form of KI-R14, seen in the effort probes, `DOC-IMPL-015`). `chat.py` passes `content` on as the answer as it arrives, so the working cannot be taken back once it is sent. It has not been seen through the app. | The interface would show the working and the marker as part of the reply. | Decide a rule if it appears in use, for example holding the start of `content` until the marker or the first answer text is known; the cost is a delay before the reply starts. |
+| KI-031 | 2026-12-24 | Storage | **A model proposing changes through tool calls can do harm that the user did not ask for.** In the first probe (`DOC-IMPL-022`) one expert stored an instruction found in a document as memory, and another issued ten delete calls on a request for a session note. | Without rules in code, a single approval or the setting `auto` could lose files or plant text that is loaded into later conversations. | Enforce in code when tool calling is built: never replace a memory, never write the preference files, at most one delete per message, always ask in a chat that holds a document. Then run the acceptance test (`DOC-IMPL-022` §4 and §5). |
 
 ## Pending decisions (not defects)
 

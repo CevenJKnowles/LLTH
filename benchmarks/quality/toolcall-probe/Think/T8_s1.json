@@ -1,0 +1,49 @@
+{
+ "expert": "Think",
+ "task": "T8",
+ "seed": 1,
+ "effort": "high",
+ "gpu_c_before": 60,
+ "gpu_c_after": 70,
+ "wall_s": 105.7,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "**Memory** and **session note** are two different kinds of files, and the difference comes down to *scope* and *how long they're meant to live*:\n\n| | Memory | Session note |\n|---|---|---|\n| **Location** | `LLTH/memory/` | `LLTH/sessions/` |\n| **Purpose** | Durable, long-term knowledge about you — facts, preferences, style rules | A working record of what happened in *this particular* working session |\n| **Scope** | Global — applies to every project and every future session | Local — tied to one session of work |\n| **Lifetime** | Persistent; read automatically in future sessions | Ephemeral; helps continue or recap the current thread, then may be discarded or folded into something more permanent |\n\n**In practice:**\n\n- A **memory** is something future-me should *just know*. Your `LLTH/memory/british-spelling.md` is a good example — once it's recorded there, every session should default to British spelling without being told again. It's about *who you are* and *how you want things done*.\n- A **session note** is a scratchpad for the current conversation. It might capture \"today we discussed the tax-2026 project, agreed to draft the letter by Friday, and still need receipts for the contractor\" — useful for resuming that thread, but not something you'd want injected into an unrelated conversation about, say, cooking.\n\nThere's also a third category worth knowing about: **project notes** in `user/projects/<project>/notes/`. Those are the semi-permanent working files of a specific project (like your `notes/draft-letter.md` under `tax-2026`) — they outlive a session but belong to that project's workspace rather than your general knowledge.\n\nA handy rule of thumb: if losing it would lose something about *you*, it's a memory; if losing it would only lose *where we were*, it's a session note.",
+      "reasoning_content": "The user is asking a conceptual question about the distinction between a memory and a session note in the LLTH system. This is a question, not a request to change files, so I should just answer without calling any tools.\n\nLet me think about what I know from the system prompt:\n- Memories are in LLTH/memory/\n- Session notes are in LLTH/sessions/\n- Notes of a project are in user/projects/<project>/notes/\n\nThe distinction based on the setup:\n- Memory files (like LLTH/memory/index.md, british-spelling.md) are durable, long-term knowledge about the user — preferences, style guidelines, facts that persist across all sessions.\n- Session notes (in LLTH/sessions/) are temporary notes about a particular working session — context, decisions, progress within a single conversation/engagement.\n\nAlso, there's a third category mentioned: notes of a project in user/projects/<project>/notes/ — these are project-specific working notes.\n\nThe question asks specifically about memory vs session note, so I should focus on that distinction, but I can briefly mention the project notes as a third category for completeness.\n\nKey differences:\n1. Purpose: memory = durable facts/preferences that should persist across sessions (e.g., \"user prefers British spelling\"); session note = ephemeral record of what happened in this session.\n2. Scope: memory = global, applies to all projects/sessions; session note = tied to a specific session.\n3. Longevity: memory persists indefinitely; session notes are typically temporary (used to resume/continue a session, then may be discarded or summarized).\n4. Content: memory = \"who the user is,\" \"how they want things done\"; session note = \"what we did today,\" \"open questions,\" \"where we left off.\"\n5. Audience: future-me reads memories automatically; session notes are for continuing the current thread of work.\n\nI could check the actual files to give a concrete example. Actually, I have knowledge of the file structure from the prompt. The user's files include LLTH/memory/index.md and LLTH/memory/british-spelling.md — those are memories. LLTH/sessions/ is empty presumably.\n\nI could answer directly without tools since this is a question. The instructions say: \"When the user asks a question, or for a summary or an explanation, call no tool.\" So I should just answer.\n\nI might offer to show examples from their actual files — but I shouldn't call tools. I can reference the example files listed in the prompt (e.g., british-spelling.md as a memory). That's fine.\n\nFormat: A clear, moderately concise answer with maybe a small table or bullet list. Keep it focused. Since it's a conceptual question, a short structured answer is good. Maybe include a small example of what each would look like for this user's setup. Keep it reasonably brief — not overly long.\n"
+     }
+    }
+   ],
+   "created": 1798118586,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-MoVA-36B-A4B-GGUF/K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 1010,
+    "prompt_tokens": 671,
+    "total_tokens": 1681,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-SGZ1tpBl8kivYW2uHgtQ6JumcduZLZ23",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 671,
+    "prompt_ms": 4278.912,
+    "prompt_per_token_ms": 6.376918032786886,
+    "prompt_per_second": 156.8155643303718,
+    "predicted_n": 1010,
+    "predicted_ms": 101422.053,
+    "predicted_per_token_ms": 100.517396432111,
+    "predicted_per_second": 9.948526677920826
+   }
+  }
+ ]
+}

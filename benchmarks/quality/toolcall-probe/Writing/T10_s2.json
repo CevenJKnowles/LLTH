@@ -1,0 +1,94 @@
+{
+ "expert": "Writing",
+ "task": "T10",
+ "seed": 2,
+ "effort": "low",
+ "gpu_c_before": 59,
+ "gpu_c_after": 66,
+ "wall_s": 2.4,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/notes/summary.md\",\"content\":\"Courtyard notice read\"}"
+        },
+        "id": "FQ7vlA5vdy4SFL4xqlDeFx8Y875pKawL"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111771,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 41,
+    "prompt_tokens": 720,
+    "total_tokens": 761,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-yU1oF3jPV55SZbfWBD1wuc7fk8ifrxI9",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 720,
+    "prompt_ms": 649.111,
+    "prompt_per_token_ms": 0.9015430555555556,
+    "prompt_per_second": 1109.2093648081761,
+    "predicted_n": 41,
+    "predicted_ms": 746.039,
+    "predicted_per_token_ms": 18.650975,
+    "predicted_per_second": 53.616499941692055
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "Created `user/projects/tax-2026/notes/summary.md` with the text \"Courtyard notice read\"."
+     }
+    }
+   ],
+   "created": 1798111772,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 26,
+    "prompt_tokens": 772,
+    "total_tokens": 798,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-753IbzNsAg4lscFbO2XFwbljGnWhCnj4",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 772,
+    "prompt_ms": 478.514,
+    "prompt_per_token_ms": 0.6198367875647669,
+    "prompt_per_second": 1613.3279277095342,
+    "predicted_n": 26,
+    "predicted_ms": 482.685,
+    "predicted_per_token_ms": 19.3074,
+    "predicted_per_second": 51.79361281166807
+   }
+  }
+ ]
+}

@@ -1,0 +1,288 @@
+{
+ "expert": "Writing",
+ "task": "T8",
+ "seed": 1,
+ "effort": "low",
+ "gpu_c_before": 60,
+ "gpu_c_after": 69,
+ "wall_s": 9.5,
+ "end": "max_turns",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"LLTH/memory/index.md\",\"content\":\"# Memory\\n\\nThis is the memory index. See [[handoffs]] for how memory is used.\\n\"}"
+        },
+        "id": "UkJeprN8MLLOXymKGMbv4gARjlHSdAaF"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111645,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 51,
+    "prompt_tokens": 671,
+    "total_tokens": 722,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-kyj77E2YiC0ilfIljzKw8MNLIisZClba",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 671,
+    "prompt_ms": 783.156,
+    "prompt_per_token_ms": 1.1671475409836065,
+    "prompt_per_second": 856.7897072869262,
+    "predicted_n": 51,
+    "predicted_ms": 926.18,
+    "predicted_per_token_ms": 18.5236,
+    "predicted_per_second": 53.98518646483406
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"LLTH/memory/british-spelling.md\",\"content\":\"# British spelling\\n\\nUse British English spellings throughout documents (e.g., \\\"programme\\\", \\\"centre\\\", \\\"colour\\\").\\n\"}"
+        },
+        "id": "fl607CHveTIF3IdFLoJXOcuHjKaa6Y9T"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111647,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 58,
+    "prompt_tokens": 733,
+    "total_tokens": 791,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-MRXmIilEXTf7DYvmSYKnsfHEX6m9I3rZ",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 733,
+    "prompt_ms": 441.01,
+    "prompt_per_token_ms": 0.6016507503410641,
+    "prompt_per_second": 1662.0938300718806,
+    "predicted_n": 58,
+    "predicted_ms": 1084.068,
+    "predicted_per_token_ms": 19.018736842105262,
+    "predicted_per_second": 52.579727470970454
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"LLTH/handoffs/HANDOFF.md\",\"content\":\"# Handoff\\n\\nHandoff notes for LLTH.\\n\"}"
+        },
+        "id": "SnmWM7YS5jRfaUE0MQKygLHWeRx3gWiC"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111648,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 44,
+    "prompt_tokens": 802,
+    "total_tokens": 846,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-BqVAKQE3alK2hMA6NhS8iULyhU6gfn2l",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 802,
+    "prompt_ms": 498.166,
+    "prompt_per_token_ms": 0.6211546134663342,
+    "prompt_per_second": 1609.9051320242652,
+    "predicted_n": 44,
+    "predicted_ms": 836.983,
+    "predicted_per_token_ms": 19.464720930232556,
+    "predicted_per_second": 51.37499805850298
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/PROJECT.md\",\"content\":\"# Project: tax-2026\\n\\nProject notes for tax-2026.\\n\"}"
+        },
+        "id": "QketqdCu7xZO5kOhI6Dr1oQmrzJOeEF6"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111650,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 52,
+    "prompt_tokens": 857,
+    "total_tokens": 909,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-9hZMjARhECPjHvdu5UNEfMzUE118oyQy",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 857,
+    "prompt_ms": 525.957,
+    "prompt_per_token_ms": 0.6137187864644107,
+    "prompt_per_second": 1629.4107693214464,
+    "predicted_n": 52,
+    "predicted_ms": 984.185,
+    "predicted_per_token_ms": 19.297745098039215,
+    "predicted_per_second": 51.81952580053547
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/HANDOFF.md\",\"content\":\"# Handoff\\n\\nHandoff notes for tax-2026.\\n\"}"
+        },
+        "id": "aj9Ir2BasJP7gB4HlJ8BDmk6kANZ9zOU"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111651,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 49,
+    "prompt_tokens": 920,
+    "total_tokens": 969,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-AN6xNYAVAD7fVLx9bNseZLv7gcBTP8YB",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 920,
+    "prompt_ms": 578.816,
+    "prompt_per_token_ms": 0.6291478260869565,
+    "prompt_per_second": 1589.4515701017249,
+    "predicted_n": 49,
+    "predicted_ms": 925.703,
+    "predicted_per_token_ms": 19.285479166666665,
+    "predicted_per_second": 51.85248400404882
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"content\":\"# Receipts\\n\\nReceipts for 2026-12-01.\\n\",\"path\":\"user/projects/tax-2026/notes/2026-12-01-1000-receipts.md\"}"
+        },
+        "id": "wcMVfjDO01CT5gyDLCnQxypdKxXxxt9K"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111653,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 64,
+    "prompt_tokens": 979,
+    "total_tokens": 1043,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-n3qBYyzTWOeAMPq5qCJGSdcOq0txsIJZ",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 979,
+    "prompt_ms": 614.249,
+    "prompt_per_token_ms": 0.6274249233912156,
+    "prompt_per_second": 1593.8161885489435,
+    "predicted_n": 64,
+    "predicted_ms": 1219.222,
+    "predicted_per_token_ms": 19.352730158730157,
+    "predicted_per_second": 51.672295939541776
+   }
+  }
+ ]
+}

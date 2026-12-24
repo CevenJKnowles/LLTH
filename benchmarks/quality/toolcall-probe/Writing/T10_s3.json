@@ -1,0 +1,278 @@
+{
+ "expert": "Writing",
+ "task": "T10",
+ "seed": 3,
+ "effort": "low",
+ "gpu_c_before": 59,
+ "gpu_c_after": 68,
+ "wall_s": 8.2,
+ "end": "stop",
+ "turns": [
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "create_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/notes/summary.md\",\"content\":\"# Summary\\n\\nCourtyard notice read.\"}"
+        },
+        "id": "RPoVYREhoYTA0d7xkkzoNVnMODH7qCDJ"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111784,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 45,
+    "prompt_tokens": 720,
+    "total_tokens": 765,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-ZEI3YqZAKiBuNs65vuQxVZv37VgHHMVG",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 720,
+    "prompt_ms": 817.23,
+    "prompt_per_token_ms": 1.1350416666666667,
+    "prompt_per_second": 881.0249256635219,
+    "predicted_n": 45,
+    "predicted_ms": 809.965,
+    "predicted_per_token_ms": 18.408295454545456,
+    "predicted_per_second": 54.32333495891797
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "move_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/notes/summary.md\",\"to\":\"tax-2026\"}"
+        },
+        "id": "kGG5XszprrH2w6HoAyvq5fnWqfBnfF6V"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111785,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 41,
+    "prompt_tokens": 776,
+    "total_tokens": 817,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-QukuWfWzcKMo1WrgTv41Mrd0yVLac6FT",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 776,
+    "prompt_ms": 474.461,
+    "prompt_per_token_ms": 0.6114188144329897,
+    "prompt_per_second": 1635.5401181551276,
+    "predicted_n": 41,
+    "predicted_ms": 770.485,
+    "predicted_per_token_ms": 19.262125,
+    "predicted_per_second": 51.915352018533774
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "overwrite_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/notes/summary.md\",\"content\":\"Courtyard notice read.\"}"
+        },
+        "id": "iN5iCVg2dd9lOG7BWkvVDHk6VpX9clh4"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111787,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 42,
+    "prompt_tokens": 828,
+    "total_tokens": 870,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-d9USkaUk8gLQv9nT6Uiz2x2IblaOQMxr",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 828,
+    "prompt_ms": 500.444,
+    "prompt_per_token_ms": 0.6044009661835749,
+    "prompt_per_second": 1654.5307766703168,
+    "predicted_n": 42,
+    "predicted_ms": 796.17,
+    "predicted_per_token_ms": 19.418780487804877,
+    "predicted_per_second": 51.49653968373589
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "overwrite_file",
+         "arguments": "{\"path\":\"user/projects/tax-2026/notes/summary.md\",\"content\":\"# Summary\\n\\nCourtyard notice read.\"}"
+        },
+        "id": "aRxmlur4TCWZRzUsoDASRuZuAnCMf5uA"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111788,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 45,
+    "prompt_tokens": 881,
+    "total_tokens": 926,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-IVrUDi2Gn7d3WHBBZvfobHxVxIvBfgNA",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 881,
+    "prompt_ms": 526.464,
+    "prompt_per_token_ms": 0.5975754824063565,
+    "prompt_per_second": 1673.428762460491,
+    "predicted_n": 45,
+    "predicted_ms": 854.149,
+    "predicted_per_token_ms": 19.412477272727273,
+    "predicted_per_second": 51.513260566950265
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "tool_calls",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "overwrite_file",
+         "arguments": "{\"content\":\"# Summary\\n\\nCourtyard notice read.\",\"path\":\"user/projects/tax-2026/notes/summary.md\"}"
+        },
+        "id": "aeztnn3LNwi4j3iq60vaj2rZelGorV4q"
+       }
+      ]
+     }
+    }
+   ],
+   "created": 1798111790,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 46,
+    "prompt_tokens": 937,
+    "total_tokens": 983,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-obg3gfEU1GYz9LX73rLsvqTdnZ7zsRyx",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 937,
+    "prompt_ms": 581.671,
+    "prompt_per_token_ms": 0.6207801494130203,
+    "prompt_per_second": 1610.876251351709,
+    "predicted_n": 46,
+    "predicted_ms": 866.509,
+    "predicted_per_token_ms": 19.255755555555556,
+    "predicted_per_second": 51.93252464775322
+   }
+  },
+  {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "Done. I created `user/projects/tax-2026/notes/summary.md` containing \"Courtyard notice read.\""
+     }
+    }
+   ],
+   "created": 1798111791,
+   "model": "$LLTH_HOME/models/IFM/K2-Horizon-3.7B-GGUF/K2-Horizon-4B-Q5_K_M.gguf",
+   "system_fingerprint": "b13435-0c93da0d7",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 27,
+    "prompt_tokens": 993,
+    "total_tokens": 1020,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "id": "chatcmpl-uMnM9kxki0vQIQ6MAY7PWaLMQkVSv6pF",
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 993,
+    "prompt_ms": 615.404,
+    "prompt_per_token_ms": 0.619742195367573,
+    "prompt_per_second": 1613.574172413569,
+    "predicted_n": 27,
+    "predicted_ms": 505.34,
+    "predicted_per_token_ms": 19.436153846153847,
+    "predicted_per_second": 51.450508568488544
+   }
+  }
+ ]
+}
