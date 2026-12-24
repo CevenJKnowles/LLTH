@@ -4,6 +4,10 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-24
+
+Fourth tagged version. LLTH has its interface page: chat with the experts in the browser. The backend gains the settings and storage modules, and the test suite has 171 tests.
+
 ### Added
 
 - **A settings module with strict reading** (`src/llth/settings.py`, ADR-007): every settings and expert file must carry `"version": 1`, and a missing file, broken JSON, an unknown or missing key, or a value of the wrong type or outside its choices stops LLTH with a message that names the file and the key.

@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.84
+version: v1.85
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-12-19"
+updated: "2026-12-24"
 tags:
   - governance
   - adr
@@ -19,6 +19,7 @@ provenance:
   - human
   - Claude Opus 5.5 (assist)
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # Architecture Decision Records (ADR)
@@ -93,4 +94,4 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-014 — Release Versioning, Tags and Changelog**
   Path: `$LLTH_HOME/ADR/ADR-014-release-versioning-tags-and-changelog.md`
-  Status: accepted (v1.6 — version counting starts now; Semantic Versioning with the PEP 440 spelling in the package, a Keep a Changelog `CHANGELOG.md`, tags and GitHub Releases at releases and major updates)
+  Status: amended (v1.7 — version counting starts now; Semantic Versioning with the PEP 440 spelling in the package, a Keep a Changelog `CHANGELOG.md`, `0.0.N` until the first alpha, tags and GitHub Releases at releases and major updates)
