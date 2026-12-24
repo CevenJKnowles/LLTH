@@ -2,8 +2,8 @@
 id: ADR-014
 title: Release Versioning, Tags and Changelog
 type: adr
-status: accepted
-version: v1.6
+status: amended
+version: v1.7
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-12-18"
-updated: "2026-12-18"
+updated: "2026-12-24"
 tags:
   - llth
   - adr
@@ -28,13 +28,14 @@ relationships:
 provenance:
   - human
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # ADR-014 — Release Versioning, Tags and Changelog
 
 ## Status
 
-Accepted (v1.6)
+Amended (v1.7)
 
 ---
 
@@ -67,7 +68,7 @@ Tags and GitHub Releases are made at releases and at major updates. Smaller iter
 
 ### §3 The numbering
 
-Version numbers follow Semantic Versioning 2.0.0: `MAJOR.MINOR.PATCH`, with `0.y.z` while LLTH is in initial development. Patch numbers `0.0.N` count the design milestones before the first working slice. Pre-releases of `0.1.0` are `a`, `b` and `rc` in `pyproject.toml` (PEP 440: `0.1.0a1`, `0.1.0b1`, `0.1.0rc1`) and `-alpha.N`, `-beta.N` and `-rc.N` in the git tag (`v0.1.0-alpha.1`). `1.0.0` is reserved for the first stable release and is not scheduled here.
+Version numbers follow Semantic Versioning 2.0.0: `MAJOR.MINOR.PATCH`, with `0.y.z` while LLTH is in initial development. Patch numbers `0.0.N` count the milestones before the first alpha. Pre-releases of `0.1.0` are `a`, `b` and `rc` in `pyproject.toml` (PEP 440: `0.1.0a1`, `0.1.0b1`, `0.1.0rc1`) and `-alpha.N`, `-beta.N` and `-rc.N` in the git tag (`v0.1.0-alpha.1`). `1.0.0` is reserved for the first stable release and is not scheduled here.
 
 ### §4 One source of truth
 
@@ -171,3 +172,4 @@ The first tag is `v0.0.1`, on the commit that adds `CHANGELOG.md` and the `versi
 | Version | Date | Summary |
 |---------|------|---------|
 | v1.6 | 2026-12-18 | Drafted and reviewed, accepted by the designer. |
+| v1.7 | 2026-12-24 | §3: patch numbers `0.0.N` count the milestones before the first alpha. |
