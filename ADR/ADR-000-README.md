@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.100
+version: v1.101
 canonical: true
 scope: llth
 audience:
@@ -46,7 +46,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-002 — Native User-Space Install, No Docker, Localhost Only**
   Path: `$LLTH_HOME/ADR/ADR-002-native-user-space-install-no-docker-localhost-only.md`
-  Status: amended (v1.3 — location of the release binary added)
+  Status: amended (v1.4 — the web page answers only to `127.0.0.1` and `localhost`; location of the release binary added)
 
 - **ADR-003 — llama.cpp Build Configuration**
   Path: `$LLTH_HOME/ADR/ADR-003-llama-cpp-build-configuration.md`
@@ -98,4 +98,4 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-015 — Code Verification in a Sandbox**
   Path: `$LLTH_HOME/ADR/ADR-015-code-verification-in-a-sandbox.md`
-  Status: accepted (v1.0 — Python only; syntax check, `/run` and `/test` in a `bwrap` sandbox with approval and limits)
+  Status: amended (v1.1 — memory limit for each process; Python only; syntax check, `/run` and `/test` in a `bwrap` sandbox with approval and limits)

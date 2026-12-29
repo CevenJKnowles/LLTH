@@ -3,7 +3,7 @@ id: ADR-002
 title: Native User-Space Install, No Docker, Localhost Only
 type: adr
 status: amended
-version: v1.3
+version: v1.4
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-12-18"
+updated: "2026-12-30"
 tags:
   - llth
   - adr
@@ -22,13 +22,14 @@ subordinate_to: ADR-001
 provenance:
   - human
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # ADR-002 — Native User-Space Install, No Docker, Localhost Only
 
 ## Status
 
-Amended (v1.3)
+Amended (v1.4)
 
 ---
 
@@ -56,6 +57,8 @@ Everything lives under `$LLTH_HOME/`. The build from source (the developer path,
 ### §2 Network
 
 The server binds to `127.0.0.1` only (port 8080, always set explicitly with `--port 8080`), never `0.0.0.0`.
+
+LLTH's web page (ADR-006) also binds to `127.0.0.1` only, and answers only requests addressed to `127.0.0.1` or `localhost`. Any other host name is refused, so that a website whose name is made to point at this computer cannot use LLTH.
 
 ### §3 Isolation
 
@@ -117,3 +120,4 @@ Needs sudo and lags upstream. Rejected.
 | v1.1 | 2026-10-23 | Correction: §2 said 8080 was the default port. In build 11839 the default is 9931 (`llama-server --help`). The decision is unchanged: the server listens on 127.0.0.1 only, on port 8080, set explicitly with `--port 8080`. Verified read-only. |
 | v1.2 | 2026-11-07 | Editorial revision for publication. |
 | v1.3 | 2026-12-18 | §1: the location of the release binary added (ADR-013 §4). |
+| v1.4 | 2026-12-30 | §2: the web page answers only to `127.0.0.1` and `localhost` (designer). |

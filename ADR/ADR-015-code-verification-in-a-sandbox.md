@@ -2,8 +2,8 @@
 id: ADR-015
 title: Code Verification in a Sandbox
 type: adr
-status: accepted
-version: v1.0
+status: amended
+version: v1.1
 canonical: true
 scope: llth
 audience:
@@ -34,7 +34,7 @@ provenance:
 
 ## Status
 
-Accepted (v1.0)
+Amended (v1.1)
 
 ---
 
@@ -97,7 +97,7 @@ The program runs with `bwrap` and the system Python (`/usr/bin/python3 -I -S`), 
 | Limit | Value |
 |---|---|
 | Time | 10 seconds |
-| Memory | 512 MB |
+| Memory | 512 MB for each process |
 | Output kept | The first 10,000 characters |
 | Temporary folder | 64 MB |
 | Processes and threads | 64 |
@@ -166,3 +166,4 @@ Where `bwrap` or `/usr/bin/python3` is missing, or the sandbox cannot start (as 
 | Version | Date | Change |
 |---|---|---|
 | v1.0 | 2026-12-30 | Drafted and reviewed, accepted by the designer. |
+| v1.1 | 2026-12-30 | §5: the memory limit holds for each process, not for the run as a whole (designer). |
