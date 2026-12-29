@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from llth import app as app_module
-from llth import settings
+from llth import sandbox, settings
 from llth.app import State
 from llth.experts import Expert
 from llth.servers import Server, ServerSettings
@@ -131,6 +131,7 @@ def test_state_lists_the_experts_in_order(client):
         "context": None,
         "error": None,
         "accessibility": {"always_highlight": False, "high_contrast": False},
+        "sandbox": sandbox.available(),
     }
 
 
@@ -548,6 +549,25 @@ def test_each_block_gets_a_syntax_line(client):
     ok, error = answer.json()
     assert ok == "Syntax: OK"
     assert error.startswith("Syntax: line 1: ")
+
+
+@pytest.mark.skipif(not sandbox.available(), reason="the sandbox cannot start here")
+def test_approved_code_is_run(client):
+    answer = client.post("/api/run", json={"code": "print(6 * 7)"})
+    assert answer.json() == {"ended": "finished", "output": "42\n", "cut": False}
+
+
+def test_without_a_sandbox_nothing_is_run(client, monkeypatch):
+    monkeypatch.setattr(sandbox, "available", lambda: False)
+    assert client.get("/api/state").json()["sandbox"] is False
+    assert client.post("/api/run", json={"code": "print(1)"}).status_code == 409
+
+
+def test_another_website_cannot_run_code(client, monkeypatch):
+    monkeypatch.setattr(sandbox, "run", lambda code: pytest.fail("the code ran"))
+    for headers in ({"Content-Type": "text/plain"}, {}):
+        answer = client.post("/api/run", content='{"code": "1"}', headers=headers)
+        assert answer.status_code == 422
 
 
 def test_the_browser_must_ask_again_for_the_page(client):

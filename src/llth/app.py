@@ -1,26 +1,26 @@
 """The LLTH web app: serves the page and the API behind it."""
 
+import asyncio
 import json
 import subprocess
 import threading
 import time
 from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime
 from functools import cache
 from typing import Annotated, Literal
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from llth import files, memory, notes, projects
+from llth import files, memory, notes, projects, sandbox
 from llth.chat import count_tokens, stream_reply
 from llth.experts import Expert, load_experts, load_identity, system_message
 from llth.memory import TOKEN_LIMIT, Refused, StartBlock, start_block
 from llth.paths import DATA_ROOT, EXPERTS_DIR, STATIC_DIR
-from llth.sandbox import check_syntax
 from llth.servers import (
     ServerSettings,
     load_server_settings,
@@ -136,6 +136,7 @@ def get_state() -> dict:
         "loading": loading,
         "context": state.context if running else None,
         "error": state.load_error,
+        "sandbox": sandbox.available(),
         "accessibility": asdict(state.saved.accessibility),
     }
 
@@ -410,7 +411,28 @@ async def warn_if_long(
 @app.post("/api/syntax")
 def syntax(blocks: Annotated[list[str], Body(embed=True)]) -> list[str]:
     """A line on each Python block of a reply: whether it parses."""
-    return [check_syntax(block) for block in blocks]
+    return [sandbox.check_syntax(block) for block in blocks]
+
+
+@app.post("/api/run")
+async def run_code(request: Request, code: Annotated[str, Body(embed=True)]) -> dict:
+    """Run approved code in the sandbox; a page that stops waiting stops the run."""
+    if not sandbox.available():
+        raise HTTPException(status_code=409, detail="The sandbox is not available.")
+    task = asyncio.create_task(sandbox.run(code))
+    try:
+        while not task.done():
+            if await request.is_disconnected():
+                return {}
+            await asyncio.wait({task}, timeout=0.1)
+        return task.result()
+    except OSError as error:
+        detail = f"The code could not be run: {error.strerror or error}"
+        raise HTTPException(status_code=500, detail=detail) from error
+    finally:
+        task.cancel()  # does nothing to a finished run
+        with suppress(asyncio.CancelledError, OSError):
+            await task
 
 
 @app.post("/api/chat")

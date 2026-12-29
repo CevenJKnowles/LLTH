@@ -179,6 +179,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastWarning = null;            // so that a repeated problem is shown once
 let confirmSetting = "ask";        // for this session: the open page (ADR-007 §6)
 let project = null;                // {key, name}, for this session
+let lastReply = null;              // {shown, sent}: on screen and in the conversation
 let noted = 0;                     // how much of the conversation the last session note covers
 let back = null;                   // goes one folder up, while a file menu has a level above it
 let pending = null;                // a change being sent, or waiting for approval
@@ -202,7 +203,7 @@ const stopped = text => add("! " + text, "warn");
 function announce(text) {                       // for screen readers only
   const d = document.createElement("div"); d.className = "sr-only"; d.textContent = text; log.appendChild(d);
 }
-const HEADS = { expert: "Choose an expert", a11y: "Accessibility", confirm: "Confirm", project: "Project" };
+const HEADS = { code: "Run which block?", expert: "Choose an expert", a11y: "Accessibility", confirm: "Confirm", project: "Project" };
 const CONFIRM = [
   { name: "ask",  desc: "Ask before every change",               spoken: "manual" },
   { name: "auto", desc: "Change without asking, within your limits", spoken: "automatic" },
@@ -223,6 +224,7 @@ const COMMANDS = [
   { name: "/handoff",  desc: "Save what a new session reads first" },
   { name: "/delete",   desc: "Put a file in the trash" },
   { name: "/move",     desc: "Move a file to another folder" },
+  { name: "/run",      desc: "Run Python from the last reply" },
   { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
@@ -762,6 +764,64 @@ async function checkSyntax(reply) {
     if (atEnd) log.scrollTop = log.scrollHeight;
   } catch { warn("The syntax of the code could not be checked."); }
 }
+// ---- /run: a Python block of the last reply, in the sandbox (ADR-015 §3 and §6) ----
+const ENDINGS = {
+  finished: "The program finished.",
+  failed: "The program failed.",
+  time: "The program was stopped at the time limit of 10 seconds.",
+};
+function runCode() {
+  if (state && !state.sandbox) { note("Code cannot be run here: the sandbox is not available. Only the syntax is checked."); return; }
+  const code = lastReply ? [...lastReply.shown.querySelectorAll("pre[data-python]")].map(pre => pre.textContent) : [];
+  if (!code.length) note("The last reply has no Python block.");
+  else if (code.length === 1) askToRun(code[0], "the Python block");
+  else {
+    sel = 0;
+    showMenu("code", code.map((block, i) => ({
+      name: `Block ${i + 1}`, desc: block.trim().split("\n")[0].slice(0, 50),
+      act: () => askToRun(block, `Python block ${i + 1}`),
+    })));
+  }
+}
+function askToRun(code, what) {
+  note(`Run ${what} of the last reply in the sandbox`);
+  hold(() => execute(code, what), () => { release(); note("Cancelled. Nothing was run."); });
+}
+async function execute(code, what) {
+  release();
+  const controller = new AbortController();
+  busy = true; stop = () => controller.abort();
+  input.readOnly = true; input.placeholder = "(Esc to stop)";
+  const waiting = startWaiting("Running");
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }), signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(await problem(response));
+    const result = await response.json();
+    waiting.stop();
+    showRun(result, what);
+  } catch (error) {
+    waiting.stop();
+    if (error.name === "AbortError") stopped("Stopped");
+    else warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  } finally {
+    busy = false; stop = null;
+    input.readOnly = false; input.placeholder = PLACEHOLDER;
+    input.focus();
+  }
+}
+function showRun({ ended, output, cut }, what) {
+  const how = ENDINGS[ended] + (cut ? " Only the first 10,000 characters are kept." : "");
+  note(output ? how : `${how} It printed nothing.`);
+  if (output) {
+    add("", "llth md", "Output").appendChild(codeBlock(output.replace(/\n$/, "").split("\n")));
+    log.scrollTop = log.scrollHeight;
+  }
+  // the result joins the conversation, inside the reply it belongs to, so the turns still alternate
+  lastReply.sent.content += `\n\n[LLTH ran ${what} above. ${how} Output:\n${output}]`;
+}
 async function send(text) {
   add(text, "you", "You");
   messages.push({ role: "user", content: text });
@@ -806,7 +866,11 @@ async function send(text) {
     if (reply) { paint(); checkSyntax(reply); } // the last words, before any line that follows them
     if (aborted) stopped("Stopped");
     else if (finish === "length") stopped("Stopped at the length limit");
-    if (answer) messages.push({ role: "assistant", content: answer }); else messages.pop();
+    if (answer) {
+      const sent = { role: "assistant", content: answer };
+      messages.push(sent);
+      lastReply = reply ? { shown: reply, sent } : null;
+    } else messages.pop();
     overview();
     busy = false; stop = null;
     input.readOnly = false; input.placeholder = PLACEHOLDER;
@@ -819,7 +883,7 @@ async function send(text) {
 // ---- a new conversation ----
 function start() {
   log.replaceChildren();
-  used = 0; tps = null; messages = []; noted = 0;
+  used = 0; tps = null; messages = []; noted = 0; lastReply = null;
   add("What would you like to do today?", "llth", "LLTH");
   if (state) overview();
 }
@@ -857,7 +921,7 @@ function choose() {
   const item = menuItems[sel];
   if (!item) return;
   if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
-  else if (menuMode === "files") { hideMenu(); input.value = ""; item.act(); }
+  else if (menuMode === "files" || menuMode === "code") { hideMenu(); input.value = ""; item.act(); }
   else if (menuMode === "project") {
     hideMenu();
     if (item.fresh) input.value = "/project ";               // the name is typed after it
@@ -889,6 +953,7 @@ function run(command) {
   else if (command === "/delete" || command === "/move") browse(command);
   else if (command === "/note") writeNote("note");
   else if (command === "/handoff") writeNote("handoff");
+  else if (command === "/run") runCode();
   else if (command === "/clear") clearChat();
   else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(15)} ${c.desc}`).join("\n"));
   else warn(`Unknown command ${command}. Type / to see the list.`);
