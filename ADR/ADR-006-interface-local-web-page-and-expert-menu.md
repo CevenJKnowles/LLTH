@@ -3,7 +3,7 @@ id: ADR-006
 title: Interface, a Local Web Page with an Expert Menu
 type: adr
 status: amended
-version: v1.24
+version: v1.25
 canonical: true
 scope: llth
 audience:
@@ -26,6 +26,7 @@ relationships:
     - ADR-007
     - ADR-008
     - ADR-009
+    - ADR-015
     - DOC-OVW-019
     - DOC-IMPL-006
 provenance:
@@ -38,7 +39,7 @@ provenance:
 
 ## Status
 
-Amended (v1.24)
+Amended (v1.25)
 
 ---
 
@@ -98,7 +99,7 @@ There is no hint bar of commands and no success or "ready" messages, with one ex
 ### §3 Commands and menus
 
 - Typing `/` lists the commands and narrows the list as more is typed. Arrow keys choose, Enter selects, Esc closes. Every popup says "Press Esc to close". Esc also stops a reply (§6).
-- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. On a conversation that has no session note it offers one first (ADR-007 §3). **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** opens a menu with `ask` and `auto` that sets the Confirm setting for the session (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b). **`/remember`** adds a memory, **`/note`** writes a session note, **`/handoff`** writes the note a new session reads first, and **`/project`** chooses the project (ADR-007 §3). **`/delete`** and **`/move`** change files under the root; each opens a keyboard menu that browses the root and picks the file, and `/move` then asks for the destination folder (ADR-007 §6).
+- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. On a conversation that has no session note it offers one first (ADR-007 §3). **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** opens a menu with `ask` and `auto` that sets the Confirm setting for the session (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b). **`/remember`** adds a memory, **`/note`** writes a session note, **`/handoff`** writes the note a new session reads first, and **`/project`** chooses the project (ADR-007 §3). **`/delete`** and **`/move`** change files under the root; each opens a keyboard menu that browses the root and picks the file, and `/move` then asks for the destination folder (ADR-007 §6). **`/run`** runs a Python block of the last reply and **`/test`** has the expert write tests for one and runs them, both in a sandbox after approval, and a line under each Python block states the result of its syntax check (ADR-015).
 - **A menu with a level above it ends with a `← Back` row, and the Left arrow also goes back one level.** This applies to the sub-menus of `/export` and to the folder levels of the `/delete` and `/move` menus.
 - Commands are data in one table, so that others (`/export`, `/files` and the like) can be added by the ADRs that need them. They are not part of this ADR.
 - `/palette` exists in the mockup as a design aid (it lists every colour pairing with its live contrast ratio). It is not part of the product.
@@ -252,3 +253,4 @@ Not pursued: it talks to a single server and has no expert menu, no swapping bet
 | v1.22 | 2026-12-29 | §2a added: replies are shown formatted from Markdown. §1 states six experts, §3 the menu order and §4 the fields of an expert file, as ADR-005 does (designer). |
 | v1.23 | 2026-12-30 | §2: a change to the user's files adds a line that names it. §3: `/confirm` opens a menu. §6: the chat shows what would change while approval is pending (designer). |
 | v1.24 | 2026-12-30 | §6 and §7a: the instruction shown while a change waits for approval is in Labradorite, so that it is easy to read (designer). |
+| v1.25 | 2026-12-30 | §3: `/run`, `/test` and the syntax line under Python blocks, as ADR-015 decides (designer). |

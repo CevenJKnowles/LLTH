@@ -3,7 +3,7 @@ id: ADR-011
 title: Python Project Layout, Tooling and Dependencies
 type: adr
 status: amended
-version: v1.11
+version: v1.12
 canonical: true
 scope: llth
 audience:
@@ -24,6 +24,7 @@ relationships:
     - ADR-006
     - ADR-010
     - ADR-012
+    - ADR-015
     - DOC-GOV-001
 provenance:
   - human
@@ -35,7 +36,7 @@ provenance:
 
 ## Status
 
-Amended (v1.11)
+Amended (v1.12)
 
 ---
 
@@ -76,6 +77,7 @@ A `src/` layout keeps the package out of the working directory's import path, so
 | `projects.py` | Lists the projects and creates a new one through the storage layer (ADR-007 §2 and §3). |
 | `notes.py` | Builds a session note or handoff from the model's draft and saves it through the storage layer (ADR-007 §3). |
 | `files.py` | What `/delete` and `/move` may pick, and carrying them out through the storage layer (ADR-007 §3 and §6). |
+| `sandbox.py` | The syntax check of Python blocks, and running model-written code with `bwrap` within its limits (ADR-015). |
 | `data_root.py` | Creates what is missing in the data folder: the folders, the preference files, `app.json` and `servers.json`, with the default contents of both (ADR-007 §2). Existing files stay unchanged. |
 | `thinking.py` | Separates the reasoning of a reply from its answer at the end-of-thinking marker (ADR-005 §3). |
 | `app.py` | The web app: routes and the state it keeps. |
@@ -192,3 +194,4 @@ The package declares a console script, `llth`, in `[project.scripts]` of `pyproj
 | v1.9 | 2026-12-30 | §1: the module table gains `projects.py` (ADR-007 §3) (designer). |
 | v1.10 | 2026-12-30 | §1: the module table gains `notes.py` (session notes and handoffs, ADR-007 §3) (designer). |
 | v1.11 | 2026-12-30 | §1: the module table gains `files.py` (`/delete` and `/move`, ADR-007 §3) (designer). |
+| v1.12 | 2026-12-30 | §1 lists `sandbox.py` (ADR-015) (designer). |
