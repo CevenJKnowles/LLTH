@@ -3,7 +3,7 @@ id: ADR-006
 title: Interface, a Local Web Page with an Expert Menu
 type: adr
 status: amended
-version: v1.22
+version: v1.23
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-12-29"
+updated: "2026-12-30"
 tags:
   - llth
   - adr
@@ -38,7 +38,7 @@ provenance:
 
 ## Status
 
-Amended (v1.22)
+Amended (v1.23)
 
 ---
 
@@ -81,7 +81,7 @@ The window fills the whole tab, with no page background around it. From top to b
 3. **Command prompt**, the line where the user types: a `>` symbol, the field and a placeholder ("Type a message, or / for commands").
 4. **One bottom line** with the overview (§5), under the command prompt.
 
-There is no hint bar of commands and no success or "ready" messages. Warnings appear in the chat as a labelled box ("! Warning: …").
+There is no hint bar of commands and no success or "ready" messages, with one exception: a change to the user's files adds a line that names it, for example `Saved LLTH/memory/<name>.md`, in every Confirm setting. Warnings appear in the chat as a labelled box ("! Warning: …").
 
 ### §2a Formatted replies
 
@@ -98,7 +98,7 @@ There is no hint bar of commands and no success or "ready" messages. Warnings ap
 ### §3 Commands and menus
 
 - Typing `/` lists the commands and narrows the list as more is typed. Arrow keys choose, Enter selects, Esc closes. Every popup says "Press Esc to close". Esc also stops a reply (§6).
-- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. On a conversation that has no session note it offers one first (ADR-007 §3). **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** changes the Confirm setting for the session, `ask` or `auto` (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b). **`/remember`** adds a memory, **`/note`** writes a session note, **`/handoff`** writes the note a new session reads first, and **`/project`** chooses the project (ADR-007 §3). **`/delete`** and **`/move`** change files under the root; each opens a keyboard menu that browses the root and picks the file, and `/move` then asks for the destination folder (ADR-007 §6).
+- **`/mode`** opens the expert menu (the command is `/mode`, not `/model`). **`/clear`** starts a new conversation. On a conversation that has no session note it offers one first (ADR-007 §3). **`/help`** lists the commands. **`/accessibility`** opens the accessibility setting (§7). **`/confirm`** opens a menu with `ask` and `auto` that sets the Confirm setting for the session (§5 and ADR-007 §6). **`/open`** opens the browser's file chooser, a second way to bring a document in (§7a). **`/save`** saves a document that is attached to the chat (§7a and ADR-008 §6a). **`/export`** opens the export menu (§7b). **`/remember`** adds a memory, **`/note`** writes a session note, **`/handoff`** writes the note a new session reads first, and **`/project`** chooses the project (ADR-007 §3). **`/delete`** and **`/move`** change files under the root; each opens a keyboard menu that browses the root and picks the file, and `/move` then asks for the destination folder (ADR-007 §6).
 - **A menu with a level above it ends with a `← Back` row, and the Left arrow also goes back one level.** This applies to the sub-menus of `/export` and to the folder levels of the `/delete` and `/move` menus.
 - Commands are data in one table, so that others (`/export`, `/files` and the like) can be added by the ADRs that need them. They are not part of this ADR.
 - `/palette` exists in the mockup as a design aid (it lists every colour pairing with its live contrast ratio). It is not part of the product.
@@ -126,7 +126,7 @@ The bottom line reads `Context: 9.4k of 34.8k [bar] 27% 62 tokens per second Con
 - **While the model is working, a waiting line shows in the chat**, for example `Thinking… 42 s (Esc to stop)`, counting up in whole seconds in the style of the loading line, and replaced by the reply when it arrives. The line, including "(Esc to stop)", is in Garnet and one size smaller than the chat text (15.75 px, the size of the placeholder). Replies can take minutes at high effort (the round 1 median for Think was 264 s, `DOC-IMPL-015`). Screen readers are told once when the wait starts and once when the reply is complete, not every second.
 - **Esc stops a reply.** When no menu is open, Esc cancels the request to `llama-server`; a stopped reply stays in the chat with the warning "! Stopped". `llama-server` stops generating when the connection is closed (verified in the first real run, `DOC-IMPL-020`).
 - **A reply stops at its limit.** When a reply reaches the expert's length limit (ADR-005 §3), what it has produced stays in the chat with the warning "! Stopped at the length limit". If the limit comes during the reasoning, there is no answer and the warning is all the user sees.
-- **While a change waits for approval** (ADR-007 §6), the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown: `(Enter to approve, Esc to cancel)`. The instructions for a plan come with planning, in a future version.
+- **While a change waits for approval** (ADR-007 §6), the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown: `(Enter to approve, Esc to cancel)`. The chat shows one line with what would change, for a memory `New memory LLTH/memory/<name>.md: <fact>`; one approval covers the file and its index line. The instructions for a plan come with planning, in a future version.
 - **Servers start with LLTH.** When LLTH starts, it starts the server for the last-used expert, so the first reply does not wait for a model load. The last-used expert is a saved setting kept in `LLTH/settings/`, as ADR-007 §5 decides. Closing the browser tab does nothing: the interface is the FastAPI program, and when that program quits it stops both servers. If no last-used expert is saved yet, it starts Writing, the first in the list. At start LLTH checks for a `llama-server` already running, for example one left by an earlier crash. If it is the right server for the expert, LLTH reuses it; if not, LLTH warns the user ("! Warning: another llama-server is running") and starts nothing and stops nothing. **LLTH tells by its own record.** When it starts a server it writes the process id and the exact command to `LLTH/run/server.json` (ADR-007 §2), and removes the file when it stops the server. At start, a running server is the right one when the record exists, the process with that id is running and its command line equals the recorded command. LLTH then treats it as a server it started: it is reused if it belongs to the expert, otherwise stopped and replaced as in a swap. Any other server on the port, including one started by hand, is not recognised: LLTH warns and touches nothing. The check of the command line reads `/proc`, so it works on Linux; other systems are left to contributions.
 
 ### §7 Accessibility baseline
@@ -250,3 +250,4 @@ Not pursued: it talks to a single server and has no expert menu, no swapping bet
 | v1.20 | 2026-12-18 | §5 and §6: `Confirm: plan` and the prompt instructions for a plan are planned for a future version, because way B failed its probe (ADR-007 §6, `DOC-IMPL-018`). The first version has `Confirm: ask` and `Confirm: auto`. |
 | v1.21 | 2026-12-18 | §4 and §6: the expert file and the request carry a reply limit; a reply that reaches it shows the warning "! Stopped at the length limit"; the stop on a closed connection is recorded as verified (`DOC-IMPL-020`). |
 | v1.22 | 2026-12-29 | §2a added: replies are shown formatted from Markdown. §1 states six experts, §3 the menu order and §4 the fields of an expert file, as ADR-005 does (designer). |
+| v1.23 | 2026-12-30 | §2: a change to the user's files adds a line that names it. §3: `/confirm` opens a menu. §6: the chat shows what would change while approval is pending (designer). |

@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.21
+version: v1.22
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-12-29"
+updated: "2026-12-30"
 tags:
   - llth
   - adr
@@ -37,7 +37,7 @@ provenance:
 
 ## Status
 
-Amended (v1.21)
+Amended (v1.22)
 
 ---
 
@@ -125,7 +125,7 @@ The two parts and the four user folders are the designer's; the folders below th
 
 **Formats.** These are the user's files, not documents of the repository, so they do not follow the documentation standard.
 
-- **A memory** is `LLTH/memory/<name>.md`, where `<name>` is a short slug of the text. Its frontmatter is `name`, `description` (the text as one line) and `created`, and its body is the fact. `index.md` has one line per memory: a list item with the `name` as a Markdown link to the file, then a colon and the `description`.
+- **A memory** is `LLTH/memory/<name>.md`, where `<name>` is a slug of the first five words of the text. A name already taken gets `-2`, `-3` and so on, so that no memory is overwritten; a fact already saved with the same text is refused with a note. Its frontmatter is `name`, `description` (the text as one line) and `created`, and its body is the fact. `index.md` has one line per memory: a list item with the `name` as a Markdown link to the file, then a colon and the `description`.
 - **A session note** is `<YYYY-MM-DD>-<HHMM>-<slug>.md`, with the slug taken from a title that the model proposes. Its frontmatter is `title`, `date`, `expert` and `project` (empty with no project), and its body has the sections Asked, Done, Decided and Open.
 - **A handoff** is `HANDOFF.md` with the same frontmatter and the sections State, Next and Open.
 
@@ -189,7 +189,7 @@ The two parts and the four user folders are the designer's; the folders below th
 
 **Planning (a future version).** Planning needs the model to propose changes (way B), which did not pass its probe on the K2 3.7B experts (`DOC-IMPL-018`; `DOC-IMPL-001` KI-027). It is not part of the first version, which has the settings `ask` and `auto`. The design is kept for the version that brings it. LLTH works out what it would do and shows a plan, listing the files it would create, change or delete. It changes nothing until the user approves. **The user chooses whether to carry out the whole plan or to go through it step by step.** If a step fails during a plan, LLTH stops at that step, leaves the rest undone and tells the user; anything already changed is in the trash and the log. After a plan has run, the setting stays "plan", ready for the next plan. In that version the bottom line gains `Confirm: plan`, screen readers hear "Confirmation: planning", and the prompt shows `(Enter to run all, S to go step by step, Esc to cancel)` for a plan and `(Enter to do this step, S to skip it, Esc to stop)` for each step.
 
-**Every session starts in manual, whatever was chosen at installation.** The user switches to automatic, and back to manual, from the prompt during the session (for example with a `/confirm` command), and a switch lasts only for that session. The installation choice does not set the starting setting; it sets how far automatic reaches.
+**Every session starts in manual, whatever was chosen at installation.** The user switches to automatic, and back to manual, from the prompt during the session (for example with a `/confirm` command), and a switch lasts only for that session. A session is the open page: a reload returns to manual, and `/clear` keeps the setting. The installation choice does not set the starting setting; it sets how far automatic reaches.
 
 ### §7 Backups and snapshots
 
@@ -276,3 +276,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.19 | 2026-12-19 | §6: how the code carries out a change: the root guard and the protected folders, write and append as kinds 1 and 2, a move as kind 2, the layout of the trash, the log, the caller naming memory or documents, and no undo command in the first version (designer). |
 | v1.20 | 2026-12-29 | The experts and what they are told leave the root for the program; code creates the root; `app.json` gains `spelling`; the start block is part of the system message of ADR-005 §3. |
 | v1.21 | 2026-12-29 | `LLTH/experts/` returns to the tree for the user's added or replacement experts, and the storage module refuses it. |
+| v1.22 | 2026-12-30 | §3: how a memory file is named and how a repeated fact is treated. §6: a session is the open page (designer). |
