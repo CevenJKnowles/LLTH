@@ -3,7 +3,7 @@ id: DOC-ARCH-001
 title: LLTH Project Anatomy
 type: architecture
 status: active
-version: v1.29
+version: v1.30
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-23"
-updated: "2026-12-24"
+updated: "2026-12-29"
 tags:
   - llth
   - architecture
@@ -28,6 +28,7 @@ relationships:
     - DOC-IMPL-002
 provenance:
   - human
+  - Claude Sonnet 5.6 (assist)
   - Claude Sonnet 5.5 (assist)
 ---
 
@@ -255,7 +256,7 @@ Decisions so far:
 | ADR-002 | Native user-space install, no Docker, localhost only, models inside the project | amended (v1.2) |
 | ADR-003 | Exact build configuration and web UI pin | amended (v1.3) |
 | ADR-004 | First-round selection (six models, exact files and checksums), benchmark protocol, gates, `q4_0` cache variant, exploration phase, steward test, model 6 (K2 Horizon 0.9B) | amended (v1.8) |
-| ADR-005 | Fleet: K2 3.7B and K2 MoVA, four experts chosen from a menu, no automatic routing | amended (v1.5) |
+| ADR-005 | Fleet: K2 3.7B and K2 MoVA, six experts chosen from a menu, no automatic routing | amended (v1.8) |
 | ADR-006 | Interface: a local web page (FastAPI and one HTML file), localhost only | amended (v1.18) |
 | ADR-007 | Storage and memory: one root with `LLTH/` and `user/`, readable settings, confirmation modes | amended (v1.13) |
 | ADR-008 | Document intake: a drop onto the window or `/open`, a layered free toolkit, a review before filing, originals kept | amended (v1.27) |

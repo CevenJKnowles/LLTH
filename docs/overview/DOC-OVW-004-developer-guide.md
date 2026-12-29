@@ -3,7 +3,7 @@ id: DOC-OVW-004
 title: Developer Guide
 type: overview
 status: active
-version: v1.23
+version: v1.24
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-10-27"
-updated: "2026-12-18"
+updated: "2026-12-29"
 tags:
   - llth
   - developer-guide
@@ -26,6 +26,7 @@ relationships:
 provenance:
   - human
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # LLTH developer guide
@@ -61,7 +62,7 @@ A local, open-source, open-weight language-model setup on one laptop, built from
 | Blind quality test, round 1 (ADR-004 §5 and §5b) | **done 2026-11-05:** 140 answers scored blind by the designer, Python verified by running it; K2 MoVA first (3.75 of 5), Qwen3.6 with thinking 3.45, Gemma 4 3.30, 7B 3.15, 3.7B 3.10, Qwen3.6 without thinking 2.70, 0.9B 1.80 (`DOC-IMPL-010`) |
 | Thinking-control tests (PD-014) | **partly done:** `reasoning_effort` probed on the 3.7B and K2 MoVA; effort changes the waiting time, not the tokens per second (`DOC-IMPL-015`); the answer split is handled in `quality_blind.py` v1.2 (KI-R14) |
 | Steward test (ADR-004 §5a) | **done, reduced scope:** K2 3.7B only, routing 45 to 50% (`DOC-IMPL-010` §7). The designer chose an expert menu in a local web interface instead of automatic routing (ADR-005) |
-| Final selection and launch configuration (ADR-005), interface design | **ADR-005 accepted 2026-11-07:** steward K2 3.7B, specialist K2 MoVA, four experts chosen from a menu (Writing, Administration, Coding, Think), no automatic routing. **Interface:** **ADR-006 accepted 2026-11-07** (local web page, FastAPI and one HTML file); **ADR-007 accepted 2026-11-07** (storage and memory: one root with `LLTH/` and `user/`, readable settings, confirmation modes); **ADR-008 accepted 2026-11-07** (document intake: a drop onto the window, a layered free toolkit, a review before filing); **ADR-009 accepted 2026-11-07** (export: PDF, DOCX, ODT and HTML); nothing is built |
+| Final selection and launch configuration (ADR-005), interface design | **ADR-005 accepted 2026-11-07:** steward K2 3.7B, specialist K2 MoVA, six experts chosen from a menu (Default, Writing, Administration, Coding, Think, Job Search), no automatic routing. **Interface:** **ADR-006 accepted 2026-11-07** (local web page, FastAPI and one HTML file); **ADR-007 accepted 2026-11-07** (storage and memory: one root with `LLTH/` and `user/`, readable settings, confirmation modes); **ADR-008 accepted 2026-11-07** (document intake: a drop onto the window, a layered free toolkit, a review before filing); **ADR-009 accepted 2026-11-07** (export: PDF, DOCX, ODT and HTML); nothing is built |
 
 ## Folder map
 
@@ -132,7 +133,7 @@ Acer ConceptD 7 (CN715-71): i7-9750H (6 cores / 12 threads), RTX 2060 Mobile 6 G
 | `ADR-002` | Native user-space install, no Docker, localhost only, models inside the project | amended (v1.2) |
 | `ADR-003` | Exact build configuration; web UI pinned | amended (v1.3) |
 | `ADR-004` | First-round model selection and benchmark protocol, incl. the `q4_0` cache variant, the exploration phase, the steward test and model 6 (K2 Horizon 0.9B) | amended (v1.8) |
-| `ADR-005` | Fleet selection: K2 3.7B and K2 MoVA, four experts chosen by the user from a menu, no automatic routing | amended (v1.5) |
+| `ADR-005` | Fleet selection: K2 3.7B and K2 MoVA, six experts chosen by the user from a menu, no automatic routing | amended (v1.8) |
 | `ADR-006` | Interface: a local web page (FastAPI and one HTML file), localhost only; the Confirm setting from ADR-007; document intake from ADR-008; the export menu from ADR-009 | amended (v1.18) |
 | `ADR-007` | Storage and memory: one root with `LLTH/` and `user/`, a movable default location, readable settings, expert access by the user's commands (approved proposals and planning in a future version), manual and automatic confirmation | amended (v1.17) |
 | `ADR-008` | Document intake: dropping a file onto the window or `/open`; pypdfium2, Pandoc and charset-normalizer, provided inside LLTH's folder; a review before filing; originals kept; OCR with Tesseract for scans and photographs, English only | amended (v1.29) |

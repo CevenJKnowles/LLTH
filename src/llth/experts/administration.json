@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Administration",
+  "order": 2,
+  "server": "S1",
+  "effort": "medium",
+  "description": "Forms, dates, lists, tidy-ups",
+  "instructions": "",
+  "max_tokens": 6000
+}

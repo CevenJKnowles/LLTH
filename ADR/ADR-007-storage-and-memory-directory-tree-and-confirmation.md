@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.19
+version: v1.20
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-12-19"
+updated: "2026-12-29"
 tags:
   - llth
   - adr
@@ -30,13 +30,14 @@ provenance:
   - human
   - Claude Opus 5.5 (assist)
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation
 
 ## Status
 
-Amended (v1.19)
+Amended (v1.20)
 
 ---
 
@@ -75,8 +76,6 @@ The two parts and the four user folders are the designer's; the folders below th
 ```
 <root>/
 ├── LLTH/
-│   ├── instructions/    what the experts are told; empty by default (ADR-005's optional field)
-│   ├── experts/         one small file per expert (name, server, effort, reply limit, description)
 │   ├── memory/
 │   │   ├── index.md     one line per memory, like a table of contents
 │   │   └── ...          one file per memory, each with frontmatter
@@ -97,6 +96,9 @@ The two parts and the four user folders are the designer's; the folders below th
 
 - **A project** is a folder that holds everything for one piece of work. Inside it, `documents/` has the same three parts as the root `user/documents/` (`originals/`, `converted/`, `outputs/`). Any expert can open any project.
 - **The user may add their own folders** under `user/`, and LLTH can see them.
+- **The root holds only the user's settings and content.** The experts and what they are told are part of the program (ADR-005 §3).
+- **LLTH's code creates the root:** the folders of this tree, `app.json` and `servers.json`. The installer calls it. Run again, it adds what is missing and leaves existing files unchanged. Nothing that LLTH needs in order to start is made by hand.
+- **The preference files.** The same code creates `about-me.md`, `style.md` and `defaults.md` empty, so that the user finds them; an empty file adds nothing to the start block.
 - **`LLTH/run/server.json`** holds the process id and the exact command of the server that LLTH started (ADR-006 §6). LLTH writes it when it starts the server and removes it when it stops the server, in every Confirm setting; it is operational and not a change in the sense of §6. It carries `"version": 1` and is read strictly (§5).
 - **Where replaced or deleted files go:** `LLTH/trash/`, so that a replacement or a delete can be undone. The user can open and empty it like any folder.
 
@@ -126,7 +128,7 @@ The two parts and the four user folders are the designer's; the folders below th
 - **A session note** is `<YYYY-MM-DD>-<HHMM>-<slug>.md`, with the slug taken from a title that the model proposes. Its frontmatter is `title`, `date`, `expert` and `project` (empty with no project), and its body has the sections Asked, Done, Decided and Open.
 - **A handoff** is `HANDOFF.md` with the same frontmatter and the sections State, Next and Open.
 
-**What the model receives.** At the start of a conversation, and again when `/project` changes, LLTH builds one system message from the three preference files, the memory index, and the current project's `PROJECT.md` and `HANDOFF.md` (with no project, `LLTH/handoffs/HANDOFF.md`). Its size counts in the Context figure. The limit is 1,000 tokens (an estimate, about 3% of the 34,816-token window, to be confirmed by measurement). Above it, LLTH warns and names the file that is too large; it never cuts text. Full memory files and notes join a conversation only when the user attaches them with `/open` (ADR-008 §6a). When there is nothing to send, LLTH sends no system message, so the requests are those of ADR-005.
+**What the model receives.** At the start of a conversation, and again when `/project` changes, LLTH builds the start block from the three preference files, the memory index, and the current project's `PROJECT.md` and `HANDOFF.md` (with no project, `LLTH/handoffs/HANDOFF.md`). Its size counts in the Context figure. The limit is 1,000 tokens (an estimate, about 3% of the 34,816-token window, to be confirmed by measurement). Above it, LLTH warns and names the file that is too large; it never cuts text. Full memory files and notes join a conversation only when the user attaches them with `/open` (ADR-008 §6a). The start block is the last part of the system message of ADR-005 §3; when there is nothing to put in it, the message ends with the expert's instructions.
 
 ### §4 Documents
 
@@ -145,12 +147,14 @@ The two parts and the four user folders are the designer's; the folders below th
 | File | Written by | Keys |
 |---|---|---|
 | `servers.json` | the installer; the user may tune it | `port` of `llama-server`, `binary`, and the servers of ADR-005 §4 (`label`, `short`, `load_seconds`, `args`) |
-| `app.json` | the installer, from the answers of ADR-013 §7; the user may edit it | `port` of the page, `ocr_model` (`best` or `fast`), `confirm_reach` with `memory` and `documents`, each `new`, `change` or `all` |
+| `app.json` | the installer, from the answers of ADR-013 §7; the user may edit it | `port` of the page, `ocr_model` (`best` or `fast`), `spelling` (`british`, `american` or `both`), `confirm_reach` with `memory` and `documents`, each `new`, `change` or `all` |
 | `state.json` | LLTH, while it runs | `last_expert` (the file stem of an expert), `accessibility` (`always_highlight` and `high_contrast`, each `true` or `false`) |
 
+- **`spelling`** sets the spelling line of the system message (ADR-005 §3). The default is `british`. With `both`, LLTH follows the spelling of the user's text. Code is written in American English in every case.
+- **The file format version.** The key `spelling` is part of version 1: no installer has been released, so no older file exists to upgrade.
 - **`confirm_reach`** names how far automatic reaches (§6): `new` is kind 1, `change` is kinds 1 and 2, `all` is kinds 1 to 3. The default is `new`.
-- **A missing `state.json`** means the defaults: the first expert (Writing), no permanent highlight and the default colours.
-- **Every JSON file LLTH reads from the root,** the three settings files and the expert files of ADR-006 §4, **carries `"version": 1`** and is read strictly: broken JSON, an unknown key, a missing key or a wrong value stops LLTH with a message that names the file and the key. A later format gets a new version number, and the installer upgrades older files when it runs again (ADR-013 §11).
+- **A missing `state.json`** means the defaults: the first expert (Default), no permanent highlight and the default colours.
+- **Every settings file and every expert file** (ADR-005 §3) **carries `"version": 1`** and is read strictly: broken JSON, an unknown key, a missing key or a wrong value stops LLTH with a message that names the file and the key. A later format gets a new version number, and the installer upgrades older files when it runs again (ADR-013 §11).
 - The location of the root is not a setting: it is in the pointer file (§1).
 
 ### §6 Who changes what, and how
@@ -173,7 +177,7 @@ The two parts and the four user folders are the designer's; the folders below th
 
 **How LLTH's code carries out a change.** One module (`storage.py`, ADR-011 §1) does all the writing, appending, moving and deleting, so that the rules below hold in every command.
 
-- **The root guard.** Every path is given relative to the root. The module refuses an absolute path, a path that leaves the root (with `..` or through a link that points outside it), and the folders `LLTH/settings/`, `LLTH/experts/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/`: LLTH does not rewrite the first two (§5) and manages the other three itself. The user can still edit all of them by hand.
+- **The root guard.** Every path is given relative to the root. The module refuses an absolute path, a path that leaves the root (with `..` or through a link that points outside it), and the folders `LLTH/settings/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/`: the settings files are written as §5 describes, and LLTH manages the other three folders itself. The user can still edit all of them by hand.
 - **Writing.** A write creates the file if it does not exist (kind 1) and overwrites it if it does (kind 2). An append is kind 1. Every write goes through a temporary file, so that a file is never half written.
 - **Moving** is kind 2. If the destination exists, that file goes to the trash first.
 - **The trash.** What LLTH replaces or deletes is moved to `LLTH/trash/<YYYY-MM-DD-HHMMSS>/<its original path under the root>`, so that no two items clash and a file is put back by moving it back. The first version has no undo command: the trash is the undo, and the user may empty it like any folder.
@@ -202,6 +206,7 @@ The two parts and the four user folders are the designer's; the folders below th
 - Every expert works on the same files, so the next mode finds the same notes and handoff.
 - A model, or a document it reads, cannot change a file silently: LLTH's code does the work, the user sets how much runs unasked, and deletes are recoverable and logged.
 - The user chooses where the files live, and moving them needs only the pointer file to change.
+- The root is made by code, so a new installation has the same folders and settings as any other.
 - The ADR-006 settings (last-used expert, accessibility) have a place, so that part of the interface can be built once this ADR is accepted.
 
 ### Negative
@@ -222,7 +227,7 @@ The two parts and the four user folders are the designer's; the folders below th
 ### Related
 
 - ADR-002 — Native User-Space Install, No Docker, Localhost Only (one folder; Timeshift note)
-- ADR-005 — Fleet Selection, Roles and Category Profiles (experts as data; the optional instructions field)
+- ADR-005 — Fleet Selection, Roles and Category Profiles (the experts and the system message)
 - ADR-006 — Interface, a Local Web Page with an Expert Menu (the saved settings; the bottom line)
 - `DOC-OVW-019` — Interface and document handling requirements (document intake; DI-5 replaced by §4)
 - `DOC-OVW-020` — Storage and memory requirements (the brief for this ADR)
@@ -268,3 +273,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.17 | 2026-12-18 | §6: way B failed its probe on the K2 3.7B experts (`DOC-IMPL-018`) and is not part of the first version; planning is deferred with it. The first version has the Confirm settings `ask` and `auto`; the design of planning is kept for a future version. Consequences and implementation notes updated. |
 | v1.18 | 2026-12-18 | §2: the expert file lists the reply limit (`max_tokens`, ADR-005 §3). |
 | v1.19 | 2026-12-19 | §6: how the code carries out a change: the root guard and the protected folders, write and append as kinds 1 and 2, a move as kind 2, the layout of the trash, the log, the caller naming memory or documents, and no undo command in the first version (designer). |
+| v1.20 | 2026-12-29 | The experts and what they are told leave the root for the program; code creates the root; `app.json` gains `spelling`; the start block is part of the system message of ADR-005 §3. |

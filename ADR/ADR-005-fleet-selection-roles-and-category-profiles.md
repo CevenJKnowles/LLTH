@@ -3,7 +3,7 @@ id: ADR-005
 title: Fleet Selection, Roles and Category Profiles
 type: adr
 status: amended
-version: v1.7
+version: v1.8
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-05"
-updated: "2026-12-18"
+updated: "2026-12-29"
 tags:
   - llth
   - adr
@@ -32,13 +32,14 @@ relationships:
 provenance:
   - human
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # ADR-005 — Fleet Selection, Roles and Category Profiles
 
 ## Status
 
-Amended (v1.7)
+Amended (v1.8)
 
 ---
 
@@ -97,22 +98,28 @@ Qwen3.6-35B-A3B, Gemma 4 26B-A4B, K2 Horizon 7B and K2 Horizon 0.9B are not used
 
 ### §3 Experts (the menu entries)
 
-The user chooses an expert for each request, from a menu that the `/mode` command opens. An expert is a model plus a per-request `reasoning_effort`, with an optional instructions field (below). There is no automatic routing, and no model decides where a request goes. This ADR fixes the four experts below; the list is extensible, so experts are data and not code.
+The user chooses an expert for each request, from a menu that the `/mode` command opens. An expert is a model plus a per-request `reasoning_effort`, with an optional instructions field (below). There is no automatic routing, and no model decides where a request goes. This ADR fixes the six experts below; the list is extensible, so experts are data and not code.
 
 | Expert | Server (§4) | `reasoning_effort` | Intended for | Evidence |
 |---|---|---|---|---|
+| Default | S1 (3.7B) | `medium` | General questions and everyday tasks; the expert on first run | Same model and effort as Administration; not tested separately |
 | Writing | S1 (3.7B) | `low` | Writing, rewording, summaries, short replies | W1, W2, W4 correct in 1 to 2 s; wrong on D1, D4, P1 (`DOC-IMPL-015`) |
 | Administration | S1 (3.7B) | `medium` | Dates, amounts, forms, structured admin text | At medium: D1 and P1 right, **D4 wrong** (a wrong fix), R2 right; W2 and W4 not read (§18). Thin evidence; 89 °C over 20 consecutive medium prompts (`DOC-IMPL-010` §7.2) |
 | Coding | S2 (MoVA) | `medium` | Python, data, anything with numbers | Correct on all seven probe prompts and the most complete W4 (`DOC-IMPL-015`). Only P1 and D4 are code, one sample each; the round 1 Python score (4.60) was at high effort, and medium has no scored round. Thin evidence |
 | Think | S2 (MoVA) | `high` | Hard reasoning, planning, prompts that look easier than they are | Round 1 configuration: Python 4.60, deceptive 3.80 (`DOC-IMPL-010`) |
+| Job Search | S2 (MoVA) | `medium` | Career profile, applications, CVs and interviews; its features are decided in a separate ADR | Not tested |
 
-- **Extensible.** Adding an expert means adding one small text file (name, server, effort, a reply limit, a one-line description, optional instructions); no code changes. Whether a user-added expert may use any model on disk, or only the fleet, is open. The menu order and wording are decided later.
-- **Instructions are a provision only.** The optional field exists in case one is needed; it is empty by default, and no expert has instructions for now. If one is added, its effect on quality is unmeasured, because every score so far was produced without a system prompt.
+- **Extensible.** Each expert is one small text file (name, order, server, effort, a reply limit, a one-line description, instructions) in `src/llth/experts/`. The files are part of LLTH and change with its updates. Adding an expert adds a file; no code changes.
+- **Descriptions of the two added experts.** Default: "Everyday questions and general tasks". Job Search: "Career profile, CVs, applications, interviews".
+- **Menu order.** Default, Writing, Administration, Coding, Think, Job Search.
+- **Instructions.** The field holds what is specific to one expert and may be empty. Coding carries instructions on the form of an answer and notes on recent Python versions.
+- **Identity.** Every expert is told who it is, from one shared file, `src/llth/experts/identity.txt`: `You are LLTH. When asked who you are, answer: "I am LLTH, a Liberated Local Thinking Harness and your personal AI assistant, but you can call me Lilith."`
+- **System message.** LLTH sends one system message, in this order: the identity text, the spelling line, the expert's instructions, then the start block (ADR-007 §3). The spelling line follows the setting: "Write British English." (the default), "Write American English." or "Match the spelling of the user's text.", each followed by "Write code in American English."
 
-- **Sampling for all four:** temperature 1.0, top_p 0.95, top_k and min_p at the server defaults (the round 1 values, `DOC-IMPL-017` section 3). No fixed seed in use; a seed may be set for reproducing an answer.
-- **Reply limit:** each expert has a limit on the length of one reply, reasoning and answer together, set as `max_tokens` in its file: Writing 4,000, Administration 6,000, Coding 8,000 and Think 16,000 tokens. The values are rough, taken from the lengths of the recorded replies (`DOC-IMPL-021`), and are to be replaced after a proper test (`DOC-IMPL-001` KI-029). Round 1 and the probes used up to 32,768 tokens, the K2 card's recommendation.
-- **No system prompt** in any expert for now. The round 1 answers and the probes were produced without one; the steward routing prompt of `DOC-IMPL-017` section 5 is not used. LLTH's own start block (ADR-007 §3) is not part of an expert: it is sent only when the user has preferences, memories or a project, and with none no system message is sent.
-- **Guidance, not enforcement.** Each menu entry carries a one-line description of what it is for (wording decided later). Nothing stops a user from asking the Writing expert for code.
+- **Sampling for all experts:** temperature 1.0, top_p 0.95, top_k and min_p at the server defaults (the round 1 values, `DOC-IMPL-017` section 3). No fixed seed in use; a seed may be set for reproducing an answer.
+- **Reply limit:** each expert has a limit on the length of one reply, reasoning and answer together, set as `max_tokens` in its file: Default 6,000, Writing 4,000, Administration 6,000, Coding 8,000, Think 16,000 and Job Search 8,000 tokens. The values are rough, taken from the lengths of the recorded replies (`DOC-IMPL-021`), and are to be replaced after a proper test (`DOC-IMPL-001` KI-029). Round 1 and the probes used up to 32,768 tokens, the K2 card's recommendation.
+- **Evidence and the system message.** The round 1 answers and the probes were produced without a system message. The steward routing prompt of `DOC-IMPL-017` section 5 is not used.
+- **Guidance, not enforcement.** Each menu entry carries a one-line description of what it is for. Nothing stops a user from asking the Writing expert for code.
 - **Answer extraction.** The reply text is the content after the end-of-thinking marker `</ifm|think>` wherever it appears, in `content` or in `reasoning_content` (KI-026, handled as KI-R14 in `quality_blind.py`). At low effort on MoVA and medium on the 3.7B the answer arrives in the reasoning field.
 
 ### §4 Server configurations
@@ -142,18 +149,20 @@ Two configurations, exactly as scored in round 1 and as timed in `DOC-IMPL-016`.
 ### Positive
 
 - The fleet is two models from one fully open family.
-- Each expert rests on measurements made in exactly its configuration: the round 1 scores, the effort probes and the swap time.
+- Each server configuration rests on measurements made with it: the round 1 scores, the effort probes and the swap time.
 - No router means no extra model, no extra VRAM and no routing errors made by a model. The user's choice is visible and inspectable.
-- Coding and Think share one server, so the most frequent switch for technical work costs no swap.
+- Coding, Think and Job Search share one server, so the most frequent switch for technical work costs no swap.
 
 ### Negative
 
 - **A wrong choice gives a worse answer.** The Writing expert (low effort) is confidently wrong on numbers and code, and Administration (medium) is better but not reliable (D4 was wrong). The menu descriptions (§3) are the only mitigation.
+- **The first-run expert is the small model.** Default runs the 3.7B, so a new user's questions on numbers and code go to it until another expert is chosen.
+- **The effect of the system message on quality is not measured.** The identity text, the spelling line and the instructions were not part of any scored run.
 - **The specialist is slow:** about 10 tokens per second, and a median 264 s per answer at high effort. Medium effort helps (the probe total fell from 971 s to 459 s), but MoVA answers are never instant.
-- **Crossing between the 3.7B experts (Writing, Administration) and the MoVA experts (Coding, Think) costs 6 to 14 seconds** while the other server loads.
+- **Crossing between the 3.7B experts (Default, Writing, Administration) and the MoVA experts (Coding, Think, Job Search) costs 6 to 14 seconds** while the other server loads.
 - **Long answers run hot.** They run at 86 to 91 °C, and LLTH does not stop a run on temperature (ADR-006, Non-goals).
 - **MoVA cannot be fine-tuned on this machine** (PD-006); the 3.7B is the local fine-tuning candidate.
-- **The evidence is thin in places:** one scorer, one sample per prompt, and the Coding (MoVA at medium) and Administration (3.7B at medium) experts rest on seven probe prompts, not on a full scored round.
+- **The evidence is thin in places:** one scorer, one sample per prompt, and the Coding (MoVA at medium) and Administration (3.7B at medium) experts rest on seven probe prompts, not on a full scored round. Default rests on the same prompts, and Job Search is not tested.
 
 ### Implementation notes
 
@@ -218,3 +227,4 @@ Rejected: code would always wait for MoVA at high effort, the slowest setting, a
 | v1.5 | 2026-11-07 | Editorial revision for publication. |
 | v1.6 | 2026-12-18 | §3 "No system prompt" now names the start block of ADR-007 §3 as the one system message LLTH may send; the 92 °C stop is removed from §4 and its consequences (designer). |
 | v1.7 | 2026-12-18 | §3: each expert gets a limit on the length of one reply (Writing 4,000, Administration 6,000, Coding 8,000, Think 16,000 tokens), a rough first value to be replaced after a proper test (`DOC-IMPL-021`); the expert file gains the key `max_tokens`; the output budget of 32,768 tokens is no longer the limit in use. |
+| v1.8 | 2026-12-29 | §3 adds the Default and Job Search experts, places the expert files in the program, and adds the identity text and the system message that carries it. |
