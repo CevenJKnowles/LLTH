@@ -7,7 +7,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 ### Added
 
 - **`llth` creates what is missing in the data folder** when it starts and names each file it creates: the folders, three empty preference files, `app.json` and `servers.json` (`src/llth/data_root.py`, ADR-007 §2). Existing files stay unchanged.
-- **A system message for every expert** (ADR-005 §3): the identity text, the spelling line and the expert's instructions.
+- **A system message for every expert** (ADR-005 §3): the identity text, the spelling line and the expert's instructions. In a first test, Writing and Think brought up the identity text in some ordinary replies, and Writing, then at low effort, refused some tasks.
 - **The `spelling` setting in `app.json`** (`british`, `american` or `both`, ADR-007 §5). The key is required: an `app.json` without it stops LLTH with a message naming the key.
 - **The Default expert,** first in the menu and used on first run.
 - **The user's own experts** (ADR-005 §3): a file in `LLTH/experts/` under the data folder adds an expert, or replaces the one of LLTH's with the same name.
@@ -16,8 +16,8 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 ### Changed
 
 - **Writing runs at medium effort** instead of low (ADR-005 §3).
-- **The experts are part of the program** (`src/llth/experts/`, ADR-005 §3). They are no longer read from the data folder, so a clone of the repository has them and an update can change them.
-- **Decisions for the Default and Job Search experts, the identity text and the spelling setting** (ADR-005 v1.8, ADR-007 v1.20). The data folder is to hold only the user's settings and content, and to be created by code.
+- **LLTH's experts are part of the program** (`src/llth/experts/`, ADR-005 §3), so a clone of the repository has them and an update can change them. The data folder holds only the user's own experts.
+- **The decisions behind these changes** are ADR-005 v1.10, ADR-007 v1.21 and ADR-011 v1.6, which also set out the Job Search expert. It is not built yet.
 
 ## [0.0.4] - 2026-12-24
 
