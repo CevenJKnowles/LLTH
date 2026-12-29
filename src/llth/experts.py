@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from llth.paths import EXPERTS_DIR
+from llth.paths import EXPERTS_DIR, USER_EXPERTS_DIR
 from llth.settings import read_strict
 
 EFFORTS = ("default", "minimal", "low", "medium", "high", "xhigh", "max")
@@ -35,10 +35,11 @@ class Expert:
 
 
 def load_experts() -> dict[str, Expert]:
-    """Load the experts from the EXPERTS_DIR."""
+    """Load LLTH's experts and the user's; a user file replaces one of the same name."""
     experts = {}
-    for path in sorted(EXPERTS_DIR.glob("*.json")):
-        experts[path.stem] = Expert(**read_strict(path, SCHEMA))
+    for folder in (EXPERTS_DIR, USER_EXPERTS_DIR):
+        for path in sorted(folder.glob("*.json")):
+            experts[path.stem] = Expert(**read_strict(path, SCHEMA))
     return dict(sorted(experts.items(), key=lambda item: item[1].order))
 
 

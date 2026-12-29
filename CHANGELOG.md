@@ -9,6 +9,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 - **A system message for every expert** (ADR-005 §3): the identity text, the spelling line and the expert's instructions.
 - **The `spelling` setting in `app.json`** (`british`, `american` or `both`, ADR-007 §5). The key is required: an `app.json` without it stops LLTH with a message naming the key.
 - **The Default expert,** first in the menu and used on first run.
+- **The user's own experts** (ADR-005 §3): a file in `LLTH/experts/` under the data folder adds an expert, or replaces the one of LLTH's with the same name.
 - **A first probe of tool calling** on the four experts (`DOC-IMPL-022`), with its script and raw data. No expert met the bar; the record states why the scores do not measure performance in LLTH and sets criteria for later model tests.
 
 ### Changed
