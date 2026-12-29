@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Think",
+  "order": 4,
+  "server": "S2",
+  "effort": "high",
+  "description": "Slow, careful reasoning",
+  "instructions": "",
+  "max_tokens": 16000
+}

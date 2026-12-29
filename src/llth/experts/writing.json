@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Writing",
+  "order": 1,
+  "server": "S1",
+  "effort": "low",
+  "description": "Letters, drafts, rewording",
+  "instructions": "",
+  "max_tokens": 4000
+}
