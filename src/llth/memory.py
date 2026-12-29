@@ -32,6 +32,10 @@ class Memory:
     kind = 1  # of the change: a new file (ADR-007 §6)
 
     @property
+    def saved(self) -> str:
+        return self.path
+
+    @property
     def shown(self) -> dict:
         """What the user sees before approving."""
         return {"path": self.path, "fact": self.fact}

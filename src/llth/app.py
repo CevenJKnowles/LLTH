@@ -15,7 +15,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from llth import memory, notes, projects
+from llth import files, memory, notes, projects
 from llth.chat import count_tokens, stream_reply
 from llth.experts import Expert, load_experts, load_identity, system_message
 from llth.memory import TOKEN_LIMIT, Refused, StartBlock, start_block
@@ -245,8 +245,8 @@ def make_change(
     except Refused as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except (StorageError, OSError) as error:
-        raise HTTPException(status_code=500, detail=f"Not saved: {error}") from error
-    return {"saved": item.path}
+        raise HTTPException(status_code=500, detail=f"Not done: {error}") from error
+    return {"saved": item.saved}
 
 
 class Approval(BaseModel):
@@ -260,6 +260,11 @@ class Remember(Approval):
 
 class NewProject(Approval):
     name: str
+
+
+class ChangeFile(Approval):
+    path: str
+    folder: str | None = None  # where to move it; without one it is deleted
 
 
 class SaveNote(Approval):
@@ -318,6 +323,30 @@ def save_note(request: SaveNote) -> dict:
 
     return make_change(
         request, state.reach.memory, build, lambda item: notes.save(storage, item)
+    )
+
+
+@app.get("/api/files")
+def get_files(folder: str = "") -> dict:
+    try:
+        return files.listing(Storage(DATA_ROOT), folder)
+    except Refused as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@app.post("/api/file")
+def change_file(request: ChangeFile) -> dict:
+    """Delete or move a file, or first wait for approval."""
+    storage = Storage(DATA_ROOT)
+    try:
+        change = files.draft(storage, request.path, request.folder)
+    except Refused as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return make_change(
+        request,
+        getattr(current_state().reach, change.domain),
+        lambda: change,
+        lambda item: files.carry_out(storage, item),
     )
 
 

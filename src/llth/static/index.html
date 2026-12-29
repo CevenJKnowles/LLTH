@@ -177,6 +177,7 @@ let lastWarning = null;            // so that a repeated problem is shown once
 let confirmSetting = "ask";        // for this session: the open page (ADR-007 §6)
 let project = null;                // {key, name}, for this session
 let noted = 0;                     // how much of the conversation the last session note covers
+let back = null;                   // goes one folder up, while a file menu has a level above it
 let pending = null;                // a change being sent, or waiting for approval
 
 // ---- log ----
@@ -217,6 +218,8 @@ const COMMANDS = [
   { name: "/project",  desc: "Choose or start a project" },
   { name: "/note",     desc: "Save a note of this session" },
   { name: "/handoff",  desc: "Save what a new session reads first" },
+  { name: "/delete",   desc: "Put a file in the trash" },
+  { name: "/move",     desc: "Move a file to another folder" },
   { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
@@ -501,7 +504,7 @@ function setConfirm({ name, spoken }) {
   note("").replaceChildren(seen, span("sr-only", `Confirmation: ${spoken}`));     // heard once, in full words
   if (state) overview();
 }
-const cancelled = () => { release(); note("Cancelled. Nothing was saved."); };
+const cancelled = () => { release(); note("Cancelled. Nothing was changed."); };
 // the prompt takes no text until the change is settled: Enter and Esc answer it
 function hold(approve, cancel = cancelled, asks = "(Enter to approve, Esc to cancel)") {
   pending = { approve, cancel };
@@ -513,8 +516,9 @@ function release() {
   input.readOnly = Boolean(state?.loading);
   input.placeholder = PLACEHOLDER;
 }
-// creates a file: shows it first if approval is needed (ADR-006 §6)
-async function create(url, fields, line, done, approved = false) {
+// changes a file: shows the change first if approval is needed (ADR-006 §6)
+async function create(url, fields, shows, approved = false) {
+  const { line, done, saved = a => `Saved ${a.saved}` } = shows;
   hold(null);
   try {
     const response = await fetch(url, {
@@ -527,10 +531,10 @@ async function create(url, fields, line, done, approved = false) {
     if (answer.approve) {
       note(line(answer.approve));
       announce("Press Enter to approve, or Escape to cancel.");
-      hold(() => create(url, fields, line, done, true));
+      hold(() => create(url, fields, shows, true));
       return;
     }
-    note(`Saved ${answer.saved}`);
+    note(saved(answer));
     done?.(answer);
   } catch (error) {
     warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
@@ -538,9 +542,9 @@ async function create(url, fields, line, done, approved = false) {
   release();
 }
 
-const remember = fact => create("/api/remember", { fact }, a => `New memory ${a.path}: ${a.fact}`);
-const newProject = name => create("/api/project", { name }, a => `New project ${a.path}: ${a.name}`,
-  answer => setProject(answer.project));
+const remember = fact => create("/api/remember", { fact }, { line: a => `New memory ${a.path}: ${a.fact}` });
+const newProject = name => create("/api/project", { name },
+  { line: a => `New project ${a.path}: ${a.name}`, done: answer => setProject(answer.project) });
 // the current expert's draft, or null if it was stopped or failed
 async function draftText(kind) {
   const controller = new AbortController();
@@ -582,9 +586,10 @@ async function writeNote(kind, done) {
   log.scrollTop = log.scrollHeight;
   const covered = messages.length;
   const what = kind === "note" ? "session note" : "handoff";
-  await create("/api/note", { kind, text, project: project?.key ?? null },
-    a => a.replaces ? `Replaces the ${what} ${a.path}` : `New ${what} ${a.path}`,
-    answer => { if (kind === "note") noted = covered; done?.(answer); });
+  await create("/api/note", { kind, text, project: project?.key ?? null }, {
+    line: a => a.replaces ? `Replaces the ${what} ${a.path}` : `New ${what} ${a.path}`,
+    done: answer => { if (kind === "note") noted = covered; done?.(answer); },
+  });
 }
 function clearChat() {                          // offers a session note first (ADR-007 §3)
   if (messages.length <= noted) { start(); return; }
@@ -617,6 +622,43 @@ async function chooseProject() {
     release();
     warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
   }
+}
+
+// ---- /delete and /move: a menu that browses the data folder (ADR-006 §3) ----
+const deleteFile = path => create("/api/file", { path },
+  { line: a => `Delete ${a.path}`, saved: () => `Deleted ${path}. It is in LLTH/trash/.` });
+const moveFile = (path, folder) => create("/api/file", { path, folder },
+  { line: a => `Move ${a.path} to ${a.destination}${a.replaces ? ", replacing the file there" : ""}`,
+    saved: a => `Moved ${path} to ${a.saved}` });
+// with a source, the menu picks the folder to move it into; without, the file to act on
+async function browse(command, folder = "", source = null) {
+  hold(null);
+  let found;
+  try {
+    const response = await fetch("/api/files?folder=" + encodeURIComponent(folder));
+    if (!response.ok) throw new Error(await problem(response));
+    found = await response.json();
+  } catch (error) {
+    warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+    return;
+  } finally {
+    release();
+  }
+  const inside = name => folder ? `${folder}/${name}` : name;
+  const items = found.folders.map(name => ({ name: name + "/", act: () => browse(command, inside(name), source) }));
+  if (!source) for (const name of found.files) {
+    const path = inside(name);
+    items.push({ name, act: command === "/delete" ? () => deleteFile(path) : () => browse(command, "", path) });
+  }
+  else if (folder && folder !== source.slice(0, source.lastIndexOf("/")))
+    items.unshift({ name: "Move here", act: () => moveFile(source, folder) });
+  const up = folder ? () => browse(command, folder.split("/").slice(0, -1).join("/"), source) : null;
+  if (up) items.push({ name: "← Back", act: up });
+  if (!items.length) { note("There is nothing here."); return; }
+  HEADS.files = (source ? `Move ${source} to: ` : command === "/delete" ? "Delete from: " : "Move from: ") + (folder || "data");
+  sel = 0;
+  showMenu("files", items.map(item => ({ ...item, desc: "" })));
+  back = up;
 }
 
 // ---- the load line: "Loading Coding [bar] 9 s of about 14 s" ----
@@ -759,6 +801,7 @@ function start() {
 // ---- menu: a listbox driven from the prompt ----
 let menuMode = null, menuItems = [], sel = 0;
 function showMenu(mode, items) {
+  if (mode !== "files") back = null;
   menuMode = mode; menuItems = items; sel = Math.max(0, Math.min(sel, items.length - 1));
   if (!items.length) { hideMenu(); return; }
   menu.replaceChildren();
@@ -781,13 +824,14 @@ function showMenu(mode, items) {
   input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-activedescendant", "opt-" + sel);
 }
 function hideMenu() {
-  menu.style.display = "none"; menuMode = null; sel = 0;
+  menu.style.display = "none"; menuMode = null; sel = 0; back = null;
   input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
 }
 function choose() {
   const item = menuItems[sel];
   if (!item) return;
   if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
+  else if (menuMode === "files") { hideMenu(); input.value = ""; item.act(); }
   else if (menuMode === "project") {
     hideMenu();
     if (item.fresh) input.value = "/project ";               // the name is typed after it
@@ -816,6 +860,7 @@ function run(command) {
   }
   else if (command === "/project") chooseProject();
   else if (command === "/remember") input.value = "/remember ";     // the fact is typed after it
+  else if (command === "/delete" || command === "/move") browse(command);
   else if (command === "/note") writeNote("note");
   else if (command === "/handoff") writeNote("handoff");
   else if (command === "/clear") clearChat();
@@ -828,7 +873,7 @@ input.addEventListener("input", () => {
   const value = input.value;
   if (value.startsWith("/") && !value.includes(" ")) {
     sel = 0; showMenu("cmd", COMMANDS.filter(c => c.name.startsWith(value.toLowerCase())));
-  } else if (menuMode === "cmd") hideMenu();
+  } else if (menuMode === "cmd" || menuMode === "files") hideMenu();
 });
 input.addEventListener("keydown", e => {
   if (pending) {                                // only the answer to the approval, and Tab
@@ -846,6 +891,8 @@ input.addEventListener("keydown", e => {
     return;
   }
   if (menu.style.display === "block") {
+    if (e.key === "ArrowLeft" && back) { e.preventDefault(); back(); return; }
+    if (e.key === "Enter" && e.repeat) { e.preventDefault(); return; }
     if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % menuItems.length; showMenu(menuMode, menuItems); return; }
     if (e.key === "ArrowUp")   { e.preventDefault(); sel = (sel - 1 + menuItems.length) % menuItems.length; showMenu(menuMode, menuItems); return; }
     if (e.key === "Enter")     { e.preventDefault(); choose(); return; }

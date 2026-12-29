@@ -31,6 +31,10 @@ class Project:
         return f"{FOLDER}/{self.key}/PROJECT.md"
 
     @property
+    def saved(self) -> str:
+        return self.path
+
+    @property
     def shown(self) -> dict:
         """What the user sees before approving."""
         return {"path": f"{FOLDER}/{self.key}", "name": self.name}

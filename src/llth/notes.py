@@ -24,6 +24,10 @@ class Note:
     kind: int  # of the change (ADR-007 §6)
 
     @property
+    def saved(self) -> str:
+        return self.path
+
+    @property
     def shown(self) -> dict:
         """What the user sees before approving."""
         return {"path": self.path, "replaces": self.kind == 2}

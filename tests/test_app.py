@@ -407,7 +407,7 @@ def test_a_memory_that_cannot_be_written_is_reported(client):
     (app_module.DATA_ROOT / "LLTH" / "memory").write_text("not a folder")
     answer = remember(client, setting="auto")
     assert answer.status_code == 500
-    assert answer.json()["detail"].startswith("Not saved: ")
+    assert answer.json()["detail"].startswith("Not done: ")
 
 
 def test_another_web_page_cannot_save_a_memory(client):
@@ -523,3 +523,21 @@ def test_a_new_handoff_is_saved_in_auto_but_a_replacement_asks(client):
 def test_a_note_for_a_project_that_is_gone_is_refused(client):
     body = {"kind": "note", "text": "x", "setting": "auto", "project": "gone"}
     assert client.post("/api/note", json=body).status_code == 409
+
+
+def test_a_delete_asks_even_in_auto_and_a_memory_move_too(client):
+    remember(client, setting="auto")
+    path = "LLTH/memory/rent-is-due-on-the.md"
+    body = {"path": path, "setting": "auto"}
+    shown = {"path": path, "destination": None, "replaces": False}
+    assert client.post("/api/file", json=body).json() == {"approve": shown}
+    assert (app_module.DATA_ROOT / path).exists()
+    move = body | {"folder": "LLTH/memory"}
+    assert client.post("/api/file", json=move).status_code == 409
+    assert client.post("/api/file", json=body | {"approved": True}).json() == {
+        "saved": path
+    }
+    assert not (app_module.DATA_ROOT / path).exists()
+    listed = client.get("/api/files?folder=LLTH/memory").json()
+    assert listed == {"folders": [], "files": ["index.md"]}
+    assert client.get("/api/files?folder=LLTH/settings").status_code == 404
