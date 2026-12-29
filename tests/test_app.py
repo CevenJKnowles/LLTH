@@ -130,6 +130,7 @@ def test_state_lists_the_experts_in_order(client):
         "loading": None,
         "context": None,
         "error": None,
+        "accessibility": {"always_highlight": False, "high_contrast": False},
     }
 
 
@@ -280,6 +281,32 @@ def test_a_failed_save_still_switches_and_warns(
     assert state.current == "think"
     assert swap.started.wait(timeout=5)
     assert body["warning"] == "The choice could not be saved: Permission denied"
+
+
+def test_an_accessibility_choice_is_saved_and_reported(client, state):
+    state.saved = AppState("writing", Accessibility(high_contrast=True))
+    answer = client.post("/api/accessibility?key=always_highlight&on=true").json()
+    both = {"always_highlight": True, "high_contrast": True}
+    assert answer["accessibility"] == both
+    assert client.get("/api/state").json()["accessibility"] == both
+    assert load_state() == AppState("writing", Accessibility(True, True))
+    client.post("/api/accessibility?key=high_contrast&on=false")
+    assert load_state() == AppState("writing", Accessibility(always_highlight=True))
+
+
+@pytest.mark.parametrize("query", ["key=theme&on=true", "key=high_contrast&on=maybe"])
+def test_a_wrong_accessibility_request_is_refused(client, query):
+    assert client.post(f"/api/accessibility?{query}").status_code == 422
+    assert not (settings.SETTINGS_DIR / "state.json").exists()
+
+
+def test_a_choice_that_cannot_be_saved_warns_and_still_applies(
+    client, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(settings, "SETTINGS_DIR", tmp_path / "missing")
+    answer = client.post("/api/accessibility?key=high_contrast&on=true").json()
+    assert answer["warning"].startswith("The choice could not be saved")
+    assert answer["accessibility"]["high_contrast"] is True
 
 
 def test_saving_the_expert_keeps_the_accessibility_choices(client, state, server_alive):

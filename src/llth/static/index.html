@@ -48,6 +48,14 @@
     --ctx-model:var(--labradorite);        /* model name at the end of the line */
   }
 
+  /* high contrast: every text pairing on the window is at least 7:1, from the seven colours only */
+  :root[data-contrast=high] {
+    --header-bg: var(--red-jasper); --line: var(--red-jasper); --sel: var(--red-jasper);
+    --menu-name: var(--red-jasper); --heading: var(--red-jasper); --meter-fill: var(--red-jasper); --meter-high: var(--red-jasper);
+    --dim: var(--labradorite-green); --esc: var(--labradorite-green); --ctx-label: var(--labradorite-green);
+    --warn: var(--black-onyx);
+  }
+
   * { box-sizing: border-box; }
   html { font-size: 112.5%; }              /* 18 px, and it follows the browser's own text-size setting */
   html, body { height: 100%; margin: 0; background: var(--page); color: var(--text); }
@@ -107,7 +115,7 @@
   #inputrow { display: flex; align-items: center; gap: .6rem; padding: .4rem 1.25rem; min-height: 3.25rem; background: var(--input-bg); border-top: 1px solid var(--line); }
   #prompt { color: var(--prompt-c); font-weight: 700; }
   #input { flex: 1; min-height: 2.75rem; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--prompt-c); }
-  :root[data-a11y=on] #inputrow:focus-within { box-shadow: inset 0 0 0 1px var(--prompt-focus); }   /* shown only when needed (ADR-006 §7) */
+  :root[data-a11y=on] #inputrow:focus-within, :root[data-highlight=always] #inputrow:focus-within { box-shadow: inset 0 0 0 1px var(--prompt-focus); }   /* shown only when needed (ADR-006 §7) */
   #input::placeholder { color: var(--dim); opacity: 1; font-size: .875rem; }
 
   #menu { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 100%; display: none; margin-bottom: .4rem; padding: .3rem 0; background: var(--menu-bg); border: 1px solid var(--line); border-radius: .5rem; }
@@ -186,12 +194,17 @@ const stopped = text => add("! " + text, "warn");
 function announce(text) {                       // for screen readers only
   const d = document.createElement("div"); d.className = "sr-only"; d.textContent = text; log.appendChild(d);
 }
-const HEADS = { expert: "Choose an expert" };
+const HEADS = { expert: "Choose an expert", a11y: "Accessibility" };
+const A11Y = [
+  { key: "always_highlight", name: "Prompt box",    desc: "Always show the box round the prompt" },
+  { key: "high_contrast",    name: "High contrast", desc: "Use the high-contrast colours" },
+];
 
 const COMMANDS = [
   { name: "/mode",  desc: "Change expert" },
   { name: "/clear", desc: "Start a new conversation" },
   { name: "/help",  desc: "Show the commands" },
+  { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
 // ---- Markdown: LLTH's replies only (ADR-006 §2a) ----
@@ -437,6 +450,30 @@ async function selectExpert(key) {
   }
 }
 
+// ---- accessibility: saved by the server, applied here (ADR-006 §7) ----
+const root = document.documentElement;
+const moreContrast = matchMedia("(prefers-contrast: more)");
+function applyAccessibility() {
+  const saved = state?.accessibility;
+  root.dataset.highlight = saved?.always_highlight ? "always" : "";
+  root.dataset.contrast = saved?.high_contrast || moreContrast.matches ? "high" : "";
+}
+moreContrast.addEventListener("change", applyAccessibility);
+const accessibilityItems = () => A11Y.map(item => ({ ...item, note: state.accessibility[item.key] ? "(on)" : "(off)" }));
+async function toggleAccessibility({ key, name }) {
+  const on = !state.accessibility[key];
+  try {
+    const response = await fetch(`/api/accessibility?key=${key}&on=${on}`, { method: "POST" });
+    if (!response.ok) throw new Error(await problem(response));
+    state = await response.json();
+    if (state.warning) warn(state.warning);
+    applyAccessibility();
+    announce(`${name}: ${on ? "on" : "off"}.`);
+  } catch (error) {
+    warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  }
+}
+
 // ---- the load line: "Loading Coding [bar] 9 s of about 14 s" ----
 let load = null;                                // the line of the load in progress
 function drawLoad(name, fraction, seconds, total) {
@@ -477,6 +514,7 @@ async function refresh() {
     again();
     return;
   }
+  applyAccessibility();
   overview();
   showLoading();
   if (!busy) {                                  // the prompt waits while a model loads
@@ -604,6 +642,7 @@ function choose() {
   if (!item) return;
   if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
   else if (menuMode === "expert") { hideMenu(); input.value = ""; selectExpert(item.key); }
+  else if (menuMode === "a11y") { hideMenu(); input.value = ""; toggleAccessibility(item); }
 }
 
 // ---- commands ----
@@ -613,8 +652,13 @@ function run(command) {
     sel = state.experts.findIndex(e => e.key === state.current);
     showMenu("expert", expertItems());
   }
+  else if (command === "/accessibility") {
+    if (!state) { warn("LLTH has not reported its settings yet."); return; }
+    sel = 0;
+    showMenu("a11y", accessibilityItems());
+  }
   else if (command === "/clear") start();
-  else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(8)} ${c.desc}`).join("\n"));
+  else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(15)} ${c.desc}`).join("\n"));
   else warn(`Unknown command ${command}. Type / to see the list.`);
 }
 
@@ -646,12 +690,12 @@ input.addEventListener("keydown", e => {
 document.addEventListener("click", e => { if (!e.target.closest("#log")) input.focus(); });
 
 // ---- the highlight box round the prompt: shown only when it is likely needed (ADR-006 §7) ----
-const root = document.documentElement;
 const systemWantsIt = () => matchMedia("(prefers-contrast: more)").matches || matchMedia("(forced-colors: active)").matches;
 if (systemWantsIt()) root.dataset.a11y = "on";
 document.addEventListener("keydown", e => { if (e.key === "Tab") root.dataset.a11y = "on"; });
 document.addEventListener("pointerdown", () => { if (!systemWantsIt()) root.dataset.a11y = "off"; });
 
+applyAccessibility();
 start();
 refresh();
 </script>

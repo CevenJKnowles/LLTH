@@ -6,9 +6,9 @@ import threading
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from functools import cache
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
@@ -123,7 +123,17 @@ def get_state() -> dict:
         "loading": loading,
         "context": state.context if running else None,
         "error": state.load_error,
+        "accessibility": asdict(state.saved.accessibility),
     }
+
+
+def save_choices(state: State) -> dict:
+    """Write state.json; a failure comes back as a warning for the page."""
+    try:
+        save_state(state.saved)
+    except OSError as error:
+        return {"warning": f"The choice could not be saved: {error.strerror or error}"}
+    return {}
 
 
 def running_process() -> subprocess.Popen | None:
@@ -192,15 +202,23 @@ def set_mode(key: str) -> dict:
         raise HTTPException(status_code=409, detail="A server swap is already running.")
     state.current = key
     state.saved = replace(state.saved, last_expert=key)
-    warning = None
-    try:
-        save_state(state.saved)
-    except OSError as error:
-        warning = f"The choice could not be saved: {error.strerror or error}"
+    warning = save_choices(state)
     server_key = state.experts[key].server
     if not server_running() or state.running_key != server_key:
         begin_switch(server_key)
-    return get_state() | ({"warning": warning} if warning else {})
+    return get_state() | warning
+
+
+@app.post("/api/accessibility")
+def set_accessibility(
+    key: Literal["always_highlight", "high_contrast"], on: bool
+) -> dict:
+    """Turn one accessibility choice on or off and save it."""
+    state = current_state()
+    choices = replace(state.saved.accessibility, **{key: on})
+    state.saved = replace(state.saved, accessibility=choices)
+    warning = save_choices(state)
+    return get_state() | warning
 
 
 @app.post("/api/chat")
