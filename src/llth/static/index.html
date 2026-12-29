@@ -174,6 +174,8 @@ let stop = null;                   // stops that reply (Esc)
 const PLACEHOLDER = input.placeholder;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastWarning = null;            // so that a repeated problem is shown once
+let confirmSetting = "ask";        // for this session: the open page (ADR-007 §6)
+let pending = null;                // a change being sent, or waiting for approval
 
 // ---- log ----
 function add(text, cls, who) {
@@ -194,7 +196,11 @@ const stopped = text => add("! " + text, "warn");
 function announce(text) {                       // for screen readers only
   const d = document.createElement("div"); d.className = "sr-only"; d.textContent = text; log.appendChild(d);
 }
-const HEADS = { expert: "Choose an expert", a11y: "Accessibility" };
+const HEADS = { expert: "Choose an expert", a11y: "Accessibility", confirm: "Confirm" };
+const CONFIRM = [
+  { name: "ask",  desc: "Ask before every change",               spoken: "manual" },
+  { name: "auto", desc: "Change without asking, within your limits", spoken: "automatic" },
+];
 const A11Y = [
   { key: "always_highlight", name: "Prompt box",    desc: "Always show the box round the prompt" },
   { key: "high_contrast",    name: "High contrast", desc: "Use the high-contrast colours" },
@@ -204,6 +210,8 @@ const COMMANDS = [
   { name: "/mode",  desc: "Change expert" },
   { name: "/clear", desc: "Start a new conversation" },
   { name: "/help",  desc: "Show the commands" },
+  { name: "/remember", desc: "Save a fact: /remember <fact>" },
+  { name: "/confirm",  desc: "Ask before changes, or not" },
   { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
@@ -413,7 +421,7 @@ function overview() {
   const fill = document.createElement("i"); fill.style.width = Math.max(pct, 1) + "%"; bar.appendChild(fill);
   meter.append(bar, span("pct", pct + "%"));
   const end = document.createElement("span"); end.className = "end";
-  const confirm = document.createElement("span"); confirm.append(span("lab", "Confirm: "), span("model", "ask"));
+  const confirm = document.createElement("span"); confirm.append(span("lab", "Confirm: "), span("model", confirmSetting));
   const mode = document.createElement("span");
   mode.append(span("lab", "Mode: "), span("model", state.experts.find(e => e.key === state.current).name));
   end.append(confirm, mode);
@@ -474,6 +482,48 @@ async function toggleAccessibility({ key, name }) {
   }
 }
 
+// ---- changes to the user's files (ADR-006 §5 and §6) ----
+const confirmItems = () => CONFIRM.map(item => ({ ...item, note: item.name === confirmSetting ? "(current)" : "" }));
+function setConfirm({ name, spoken }) {
+  if (name === confirmSetting) return;
+  confirmSetting = name;
+  const seen = span("", `Confirm: ${name}`); seen.setAttribute("aria-hidden", "true");
+  note("").replaceChildren(seen, span("sr-only", `Confirmation: ${spoken}`));     // heard once, in full words
+  if (state) overview();
+}
+function hold(approve) {                        // the prompt takes no text until the change is settled
+  pending = { approve };
+  input.readOnly = true;
+  input.placeholder = approve ? "(Enter to approve, Esc to cancel)" : "";
+}
+function release() {
+  pending = null;
+  input.readOnly = Boolean(state?.loading);
+  input.placeholder = PLACEHOLDER;
+}
+async function remember(fact, approved = false) {
+  hold(null);
+  try {
+    const response = await fetch("/api/remember", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fact, setting: confirmSetting, approved }),
+    });
+    if (response.status === 409) { note(await problem(response)); release(); return; }
+    if (!response.ok) throw new Error(await problem(response));
+    const answer = await response.json();
+    if (answer.approve) {
+      note(`New memory ${answer.approve.path}: ${answer.approve.fact}`);
+      announce("Press Enter to approve, or Escape to cancel.");
+      hold(() => remember(fact, true));
+      return;
+    }
+    note(`Saved ${answer.saved}`);
+  } catch (error) {
+    warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  }
+  release();
+}
+
 // ---- the load line: "Loading Coding [bar] 9 s of about 14 s" ----
 let load = null;                                // the line of the load in progress
 function drawLoad(name, fraction, seconds, total) {
@@ -517,7 +567,7 @@ async function refresh() {
   applyAccessibility();
   overview();
   showLoading();
-  if (!busy) {                                  // the prompt waits while a model loads
+  if (!busy && !pending) {                      // the prompt waits while a model loads
     const wasWaiting = input.readOnly;
     input.readOnly = Boolean(state.loading);
     if (wasWaiting && !input.readOnly) input.focus();
@@ -641,6 +691,7 @@ function choose() {
   const item = menuItems[sel];
   if (!item) return;
   if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
+  else if (menuMode === "confirm") { hideMenu(); input.value = ""; setConfirm(item); }
   else if (menuMode === "expert") { hideMenu(); input.value = ""; selectExpert(item.key); }
   else if (menuMode === "a11y") { hideMenu(); input.value = ""; toggleAccessibility(item); }
 }
@@ -657,6 +708,11 @@ function run(command) {
     sel = 0;
     showMenu("a11y", accessibilityItems());
   }
+  else if (command === "/confirm") {
+    sel = CONFIRM.findIndex(item => item.name === confirmSetting);
+    showMenu("confirm", confirmItems());
+  }
+  else if (command === "/remember") input.value = "/remember ";     // the fact is typed after it
   else if (command === "/clear") start();
   else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(15)} ${c.desc}`).join("\n"));
   else warn(`Unknown command ${command}. Type / to see the list.`);
@@ -670,6 +726,15 @@ input.addEventListener("input", () => {
   } else if (menuMode === "cmd") hideMenu();
 });
 input.addEventListener("keydown", e => {
+  if (pending) {                                // only the answer to the approval, and Tab
+    if (e.key === "Tab") return;
+    e.preventDefault();
+    const { approve } = pending;
+    if (!approve || e.repeat) return;           // a held Enter must not approve
+    if (e.key === "Enter") approve();
+    else if (e.key === "Escape") { release(); note("Cancelled. Nothing was saved."); }
+    return;
+  }
   if (busy) {                                   // while a reply comes, only Esc (stop) and Tab work
     if (e.key === "Escape") { e.preventDefault(); stop(); }
     else if (e.key !== "Tab") e.preventDefault();
@@ -683,7 +748,9 @@ input.addEventListener("keydown", e => {
   }
   if (e.key === "Enter") {
     const value = input.value.trim();
-    if (value.startsWith("/")) { input.value = ""; run(value.toLowerCase()); }
+    const fact = value.match(/^\/remember\s+(.+)$/i)?.[1];       // the fact keeps its capitals
+    if (fact) { input.value = ""; hideMenu(); remember(fact); }
+    else if (value.startsWith("/")) { input.value = ""; run(value.toLowerCase()); }
     else if (value) { input.value = ""; send(value); }
   }
 });

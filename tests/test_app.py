@@ -370,3 +370,50 @@ def test_the_page_is_served(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "<title>LLTH</title>" in response.text
+
+
+def remember(client, **request):
+    body = {"fact": "Rent is due on the 3rd", "setting": "ask", **request}
+    return client.post("/api/remember", json=body)
+
+
+def memories():
+    return sorted(p.name for p in app_module.DATA_ROOT.glob("LLTH/memory/*.md"))
+
+
+def test_in_ask_nothing_is_written_before_approval(client):
+    answer = remember(client).json()
+    path = "LLTH/memory/rent-is-due-on-the.md"
+    assert answer == {"approve": {"path": path, "fact": "Rent is due on the 3rd"}}
+    assert memories() == []
+    assert remember(client, approved=True).json() == {"saved": path}
+    assert memories() == ["index.md", "rent-is-due-on-the.md"]
+
+
+def test_in_auto_a_new_memory_is_saved_at_once(client):
+    assert "saved" in remember(client, setting="auto").json()
+    assert memories() == ["index.md", "rent-is-due-on-the.md"]
+
+
+def test_a_repeated_memory_is_refused_with_the_reason(client):
+    remember(client, setting="auto")
+    answer = remember(client, setting="auto")
+    assert answer.status_code == 409
+    assert answer.json()["detail"].startswith("Already remembered")
+
+
+def test_a_memory_that_cannot_be_written_is_reported(client):
+    (app_module.DATA_ROOT / "LLTH").mkdir(parents=True)
+    (app_module.DATA_ROOT / "LLTH" / "memory").write_text("not a folder")
+    answer = remember(client, setting="auto")
+    assert answer.status_code == 500
+    assert answer.json()["detail"].startswith("The memory could not be saved")
+
+
+def test_another_web_page_cannot_save_a_memory(client):
+    """A page elsewhere can send text without asking the browser first, not JSON."""
+    body = '{"fact": "planted", "setting": "auto"}'
+    for headers in ({"Content-Type": "text/plain"}, {}):
+        answer = client.post("/api/remember", content=body, headers=headers)
+        assert answer.status_code == 422
+    assert memories() == []

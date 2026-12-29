@@ -7,15 +7,18 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field, replace
+from datetime import date
 from functools import cache
 from typing import Annotated, Literal
 
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import BaseModel
 
 from llth.chat import stream_reply
 from llth.experts import Expert, load_experts, load_identity, system_message
-from llth.paths import EXPERTS_DIR, STATIC_DIR
+from llth.memory import MemoryRefused, draft, save
+from llth.paths import DATA_ROOT, EXPERTS_DIR, STATIC_DIR
 from llth.servers import (
     ServerSettings,
     load_server_settings,
@@ -26,11 +29,13 @@ from llth.servers import (
 )
 from llth.settings import (
     AppState,
+    ConfirmReach,
     SettingsError,
     load_app_settings,
     load_state,
     save_state,
 )
+from llth.storage import Storage, StorageError, needs_approval
 
 
 @dataclass
@@ -46,6 +51,7 @@ class State:
     saved: AppState = field(default_factory=AppState)
     identity: str = ""
     spelling: str = "british"
+    reach: ConfirmReach = field(default_factory=lambda: ConfirmReach("new", "new"))
 
 
 @cache
@@ -65,6 +71,7 @@ def current_state() -> State:
                 f"{key}.json: server: no server {expert.server!r} in servers.json"
             )
     saved = load_state()
+    app_settings = load_app_settings()
     current = saved.last_expert if saved.last_expert in experts else next(iter(experts))
     return State(
         settings,
@@ -72,7 +79,8 @@ def current_state() -> State:
         current,
         saved=saved,
         identity=load_identity(),
-        spelling=load_app_settings().spelling,
+        spelling=app_settings.spelling,
+        reach=app_settings.confirm_reach,
     )
 
 
@@ -219,6 +227,32 @@ def set_accessibility(
     state.saved = replace(state.saved, accessibility=choices)
     warning = save_choices(state)
     return get_state() | warning
+
+
+class Remember(BaseModel):
+    fact: str
+    setting: Literal["ask", "auto"]
+    approved: bool = False
+
+
+@app.post("/api/remember")
+def remember(request: Remember) -> dict:
+    """Save a memory, or first say what would be saved and wait for approval."""
+    state = current_state()
+    storage = Storage(DATA_ROOT)
+    try:
+        memory = draft(storage, request.fact, date.today())
+        new_file = 1  # the kind of change (ADR-007 §6)
+        ask = needs_approval(request.setting, state.reach.memory, new_file)
+        if ask and not request.approved:
+            return {"approve": {"path": memory.path, "fact": memory.fact}}
+        save(storage, memory)
+    except MemoryRefused as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except (StorageError, OSError) as error:
+        detail = f"The memory could not be saved: {error}"
+        raise HTTPException(status_code=500, detail=detail) from error
+    return {"saved": memory.path}
 
 
 @app.post("/api/chat")
