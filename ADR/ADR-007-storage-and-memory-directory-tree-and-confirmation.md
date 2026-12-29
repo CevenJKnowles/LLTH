@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.23
+version: v1.24
 canonical: true
 scope: llth
 audience:
@@ -37,7 +37,7 @@ provenance:
 
 ## Status
 
-Amended (v1.23)
+Amended (v1.24)
 
 ---
 
@@ -187,7 +187,7 @@ The two parts and the four user folders are the designer's; the folders below th
 - **The log.** Every change adds one line to `LLTH/logs/changes-<YYYY-MM>.log`, in plain text: the date and time, the action (`create`, `append`, `overwrite`, `move` or `delete`), the path under the root and, for a replaced or deleted file, the path of its copy in the trash. The log is written in every Confirm setting.
 - **Which reach applies.** The command that asks for a change says whether it concerns `memory` or `documents` (`/remember` says memory, `/save` says documents); the module does not infer it from the path. `/delete` and `/move` go by the location of the file: under `LLTH/` it is memory, under `user/` it is documents. `ask` always asks. `auto` asks when the kind of change is beyond the reach that `app.json` sets for that domain.
 
-**The user decides, during a session, whether confirmations are manual or automatic.** The root rule, the log and the trash stay on in every setting: even when confirmations are automatic, a delete goes to the trash and leaves a line in the log. **The setting is shown clearly in the interface:** on the bottom line, with the label **"Confirm"** and the words `ask` and `auto`: `Confirm: ask`, `Confirm: auto`, beside `Mode:`. **A change of setting shows at once on the bottom line and adds a short line to the chat, `Confirm: auto`.** Screen readers are told the change in full words, "Confirmation: automatic", by that same chat line (a live region), so it is announced once and not twice. **While a change waits for approval, the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown:** `(Enter to approve, Esc to cancel)`.
+**The user decides, during a session, whether confirmations are manual or automatic.** The root rule, the log and the trash stay on in every setting: even when confirmations are automatic, a delete goes to the trash and leaves a line in the log. **The setting is shown clearly in the interface:** on the bottom line, with the label **"Confirm"** and the words `ask` and `auto`: `Confirm: ask`, `Confirm: auto`, beside `Mode:`. **A change of setting shows at once on the bottom line and adds a short line to the chat, `Confirm: auto`.** Screen readers are told the change in full words, "Confirmation: automatic", by that same chat line (a live region), so it is announced once and not twice. **While a change waits for approval, the prompt shows the instruction in Labradorite** (ADR-006 §6): `(Enter to approve, Esc to cancel)`.
 
 **Planning (a future version).** Planning needs the model to propose changes (way B), which did not pass its probe on the K2 3.7B experts (`DOC-IMPL-018`; `DOC-IMPL-001` KI-027). It is not part of the first version, which has the settings `ask` and `auto`. The design is kept for the version that brings it. LLTH works out what it would do and shows a plan, listing the files it would create, change or delete. It changes nothing until the user approves. **The user chooses whether to carry out the whole plan or to go through it step by step.** If a step fails during a plan, LLTH stops at that step, leaves the rest undone and tells the user; anything already changed is in the trash and the log. After a plan has run, the setting stays "plan", ready for the next plan. In that version the bottom line gains `Confirm: plan`, screen readers hear "Confirmation: planning", and the prompt shows `(Enter to run all, S to go step by step, Esc to cancel)` for a plan and `(Enter to do this step, S to skip it, Esc to stop)` for each step.
 
@@ -280,3 +280,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.21 | 2026-12-29 | `LLTH/experts/` returns to the tree for the user's added or replacement experts, and the storage module refuses it. |
 | v1.22 | 2026-12-30 | §3: how a memory file is named and how a repeated fact is treated. §6: a session is the open page (designer). |
 | v1.23 | 2026-12-30 | §3: the start block's headings and limit, how a project is named, how notes and handoffs are drafted, what `/move` may do and when an index line is removed. §6: the domain of `/delete` and `/move` (designer). |
+| v1.24 | 2026-12-30 | §6: the instruction shown while a change waits for approval is in Labradorite, so that it is easy to read (designer). |

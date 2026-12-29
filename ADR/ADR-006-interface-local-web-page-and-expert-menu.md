@@ -3,7 +3,7 @@ id: ADR-006
 title: Interface, a Local Web Page with an Expert Menu
 type: adr
 status: amended
-version: v1.23
+version: v1.24
 canonical: true
 scope: llth
 audience:
@@ -38,7 +38,7 @@ provenance:
 
 ## Status
 
-Amended (v1.23)
+Amended (v1.24)
 
 ---
 
@@ -126,7 +126,7 @@ The bottom line reads `Context: 9.4k of 34.8k [bar] 27% 62 tokens per second Con
 - **While the model is working, a waiting line shows in the chat**, for example `Thinking… 42 s (Esc to stop)`, counting up in whole seconds in the style of the loading line, and replaced by the reply when it arrives. The line, including "(Esc to stop)", is in Garnet and one size smaller than the chat text (15.75 px, the size of the placeholder). Replies can take minutes at high effort (the round 1 median for Think was 264 s, `DOC-IMPL-015`). Screen readers are told once when the wait starts and once when the reply is complete, not every second.
 - **Esc stops a reply.** When no menu is open, Esc cancels the request to `llama-server`; a stopped reply stays in the chat with the warning "! Stopped". `llama-server` stops generating when the connection is closed (verified in the first real run, `DOC-IMPL-020`).
 - **A reply stops at its limit.** When a reply reaches the expert's length limit (ADR-005 §3), what it has produced stays in the chat with the warning "! Stopped at the length limit". If the limit comes during the reasoning, there is no answer and the warning is all the user sees.
-- **While a change waits for approval** (ADR-007 §6), the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown: `(Enter to approve, Esc to cancel)`. The chat shows one line with what would change, for a memory `New memory LLTH/memory/<name>.md: <fact>`; one approval covers the file and its index line. The instructions for a plan come with planning, in a future version.
+- **While a change waits for approval** (ADR-007 §6), the prompt shows the instruction in Labradorite, lighter than "(Esc to stop)", so that it is easy to read: `(Enter to approve, Esc to cancel)`. The chat shows one line with what would change, for a memory `New memory LLTH/memory/<name>.md: <fact>`; one approval covers the file and its index line. The instructions for a plan come with planning, in a future version.
 - **Servers start with LLTH.** When LLTH starts, it starts the server for the last-used expert, so the first reply does not wait for a model load. The last-used expert is a saved setting kept in `LLTH/settings/`, as ADR-007 §5 decides. Closing the browser tab does nothing: the interface is the FastAPI program, and when that program quits it stops both servers. If no last-used expert is saved yet, it starts Writing, the first in the list. At start LLTH checks for a `llama-server` already running, for example one left by an earlier crash. If it is the right server for the expert, LLTH reuses it; if not, LLTH warns the user ("! Warning: another llama-server is running") and starts nothing and stops nothing. **LLTH tells by its own record.** When it starts a server it writes the process id and the exact command to `LLTH/run/server.json` (ADR-007 §2), and removes the file when it stops the server. At start, a running server is the right one when the record exists, the process with that id is running and its command line equals the recorded command. LLTH then treats it as a server it started: it is reused if it belongs to the expert, otherwise stopped and replaced as in a swap. Any other server on the port, including one started by hand, is not recognised: LLTH warns and touches nothing. The check of the command line reads `/proc`, so it works on Linux; other systems are left to contributions.
 
 ### §7 Accessibility baseline
@@ -145,7 +145,7 @@ The mockup built these in; the real interface keeps them:
 ADR-008 (accepted) decides how a document is read, converted and filed. The interface carries two parts of it:
 
 - **There are two ways in** (ADR-008 §3). **The whole window accepts a dropped file,** and a **command** (`/open`) **opens the browser's own file chooser,** which works from the keyboard and with a screen reader. There is no inbox folder and no `/intake` command. Either way starts intake, which follows the steps of ADR-008.
-- **The review screen** (ADR-008 §6) is part of the chat. It shows the text LLTH extracted. It asks whether the document belongs to a project or to `user/documents/`, and files it after the user confirms. The prompt shows the approval instruction in Garnet, as for any other change (§6).
+- **The review screen** (ADR-008 §6) is part of the chat. It shows the text LLTH extracted. It asks whether the document belongs to a project or to `user/documents/`, and files it after the user confirms. The prompt shows the approval instruction in Labradorite, as for any other change (§6).
 - **After a file is read, LLTH asks what to do with it,** in a menu of the kind `/mode` opens: "What would you like to do with *name*?" with **File it**, **Use it in this chat** and **Cancel** (ADR-008 §3). Esc cancels. The prompt stays usable while the menu is open.
 - **"Use it in this chat" attaches the document to the conversation** and counts it in the Context figure at once. It stays until `/clear` or until LLTH closes (ADR-008 §6a). **`/save`** files an attached document and starts the review; with nothing attached, `/save` says so.
 - The dropped file is held in memory while the user reviews it and is discarded if the user cancels (ADR-008 §7).
@@ -251,3 +251,4 @@ Not pursued: it talks to a single server and has no expert menu, no swapping bet
 | v1.21 | 2026-12-18 | §4 and §6: the expert file and the request carry a reply limit; a reply that reaches it shows the warning "! Stopped at the length limit"; the stop on a closed connection is recorded as verified (`DOC-IMPL-020`). |
 | v1.22 | 2026-12-29 | §2a added: replies are shown formatted from Markdown. §1 states six experts, §3 the menu order and §4 the fields of an expert file, as ADR-005 does (designer). |
 | v1.23 | 2026-12-30 | §2: a change to the user's files adds a line that names it. §3: `/confirm` opens a menu. §6: the chat shows what would change while approval is pending (designer). |
+| v1.24 | 2026-12-30 | §6 and §7a: the instruction shown while a change waits for approval is in Labradorite, so that it is easy to read (designer). |
