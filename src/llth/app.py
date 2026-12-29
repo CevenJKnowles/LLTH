@@ -14,7 +14,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 
 from llth.chat import stream_reply
-from llth.experts import Expert, load_experts
+from llth.experts import Expert, load_experts, load_identity, system_message
 from llth.paths import EXPERTS_DIR, STATIC_DIR
 from llth.servers import (
     ServerSettings,
@@ -24,7 +24,13 @@ from llth.servers import (
     stop_server,
     wait_until_ready,
 )
-from llth.settings import AppState, SettingsError, load_state, save_state
+from llth.settings import (
+    AppState,
+    SettingsError,
+    load_app_settings,
+    load_state,
+    save_state,
+)
 
 
 @dataclass
@@ -38,6 +44,8 @@ class State:
     load_error: str | None = None
     context: int | None = None
     saved: AppState = field(default_factory=AppState)
+    identity: str = ""
+    spelling: str = "british"
 
 
 @cache
@@ -58,7 +66,14 @@ def current_state() -> State:
             )
     saved = load_state()
     current = saved.last_expert if saved.last_expert in experts else next(iter(experts))
-    return State(settings, experts, current, saved=saved)
+    return State(
+        settings,
+        experts,
+        current,
+        saved=saved,
+        identity=load_identity(),
+        spelling=load_app_settings().spelling,
+    )
 
 
 @asynccontextmanager
@@ -199,7 +214,7 @@ def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse
     if not server_running():
         raise HTTPException(status_code=503, detail="No model server is running.")
     expert = state.experts[state.current]
-    if expert.instructions:
-        messages = [{"role": "system", "content": expert.instructions}, *messages]
+    system = system_message(state.identity, state.spelling, expert.instructions)
+    messages = [{"role": "system", "content": system}, *messages]
     events = stream_reply(state.settings, expert, messages)
     return StreamingResponse(to_lines(events), media_type="application/x-ndjson")

@@ -6,12 +6,15 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Added
 
+- **A system message for every expert** (ADR-005 §3): the identity text, the spelling line and the expert's instructions.
+- **The `spelling` setting in `app.json`** (`british`, `american` or `both`, ADR-007 §5). The key is required: an `app.json` without it stops LLTH with a message naming the key.
+- **The Default expert,** first in the menu and used on first run.
 - **A first probe of tool calling** on the four experts (`DOC-IMPL-022`), with its script and raw data. No expert met the bar; the record states why the scores do not measure performance in LLTH and sets criteria for later model tests.
 
 ### Changed
 
 - **The experts are part of the program** (`src/llth/experts/`, ADR-005 §3). They are no longer read from the data folder, so a clone of the repository has them and an update can change them.
-- **Decisions for the Default and Job Search experts, the identity text and the spelling setting** (ADR-005 v1.8, ADR-007 v1.20). The data folder is to hold only the user's settings and content, and to be created by code. Apart from the move of the experts, none of this is built yet.
+- **Decisions for the Default and Job Search experts, the identity text and the spelling setting** (ADR-005 v1.8, ADR-007 v1.20). The data folder is to hold only the user's settings and content, and to be created by code.
 
 ## [0.0.4] - 2026-12-24
 

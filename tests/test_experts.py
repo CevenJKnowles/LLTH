@@ -5,7 +5,7 @@ import json
 import pytest
 
 from llth import experts
-from llth.experts import Expert, load_experts
+from llth.experts import Expert, load_experts, system_message
 
 FIELDS = {
     "name": "Writing",
@@ -78,3 +78,16 @@ def test_a_file_without_a_version_is_refused(folder):
     write(folder, "old", FIELDS)
     with pytest.raises(ValueError, match=r"old\.json: version: missing key"):
         load_experts()
+
+
+@pytest.mark.parametrize(
+    ("spelling", "line"),
+    [
+        ("british", "Write British English."),
+        ("american", "Write American English."),
+        ("both", "Match the spelling of the user's text."),
+    ],
+)
+def test_each_spelling_has_its_line_and_code_stays_american(spelling, line):
+    message = system_message("Identity.", spelling, "")
+    assert message == f"Identity.\n\n{line} Write code in American English."

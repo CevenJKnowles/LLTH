@@ -5,7 +5,7 @@ import pytest
 from llth import __main__ as main_module
 from llth.settings import AppSettings, ConfirmReach, SettingsError
 
-APP = AppSettings(8765, "best", ConfirmReach("new", "new"))
+APP = AppSettings(8765, "best", "british", ConfirmReach("new", "new"))
 
 
 def refuse(message):
