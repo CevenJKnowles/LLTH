@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.87
+version: v1.90
 canonical: true
 scope: llth
 audience:
@@ -58,7 +58,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-005 — Fleet Selection, Roles and Category Profiles**
   Path: `$LLTH_HOME/ADR/ADR-005-fleet-selection-roles-and-category-profiles.md`
-  Status: amended (v1.8 — Default and Job Search experts, expert files in the program, identity text; K2 3.7B steward and K2 MoVA specialist, no automatic routing; command `/mode`)
+  Status: amended (v1.10 — Writing at medium effort; experts the user can add or replace; Default and Job Search experts, expert files in the program, identity text; K2 3.7B steward and K2 MoVA specialist, no automatic routing; command `/mode`)
 
 - **ADR-006 — Interface, a Local Web Page with an Expert Menu**
   Path: `$LLTH_HOME/ADR/ADR-006-interface-local-web-page-and-expert-menu.md`
@@ -66,7 +66,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation**
   Path: `$LLTH_HOME/ADR/ADR-007-storage-and-memory-directory-tree-and-confirmation.md`
-  Status: amended (v1.20 — experts in the program, the root created by code, a spelling setting; how the code carries out a change (root guard, trash, log); way B failed its probe, so planning is deferred to a future version; one root with `LLTH/` and `user/`, a movable default location, readable settings in three files with a version key, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
+  Status: amended (v1.21 — a folder for the user's added or replacement experts; LLTH's experts in the program, the root created by code, a spelling setting; how the code carries out a change (root guard, trash, log); way B failed its probe, so planning is deferred to a future version; one root with `LLTH/` and `user/`, a movable default location, readable settings in three files with a version key, expert access by the user's commands or approved proposals, manual, planning and automatic confirmation; depends on ADR-006)
 
 - **ADR-008 — Document Intake, Conversion and Filing**
   Path: `$LLTH_HOME/ADR/ADR-008-document-intake-conversion-and-filing.md`
@@ -82,7 +82,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-011 — Python Project Layout, Tooling and Dependencies**
   Path: `$LLTH_HOME/ADR/ADR-011-python-project-layout-tooling-and-dependencies.md`
-  Status: amended (v1.5 — `src/llth/` layout and the module table (`settings.py`, `thinking.py`, `storage.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
+  Status: amended (v1.6 — `src/llth/` layout and the module table (`settings.py`, `thinking.py`, `storage.py`, `data_root.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
 
 - **ADR-012 — Code Checks in Continuous Integration**
   Path: `$LLTH_HOME/ADR/ADR-012-code-checks-in-continuous-integration.md`

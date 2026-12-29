@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.20
+version: v1.21
 canonical: true
 scope: llth
 audience:
@@ -37,7 +37,7 @@ provenance:
 
 ## Status
 
-Amended (v1.20)
+Amended (v1.21)
 
 ---
 
@@ -76,6 +76,7 @@ The two parts and the four user folders are the designer's; the folders below th
 ```
 <root>/
 ├── LLTH/
+│   ├── experts/         the user's added or replacement experts; empty on installation
 │   ├── memory/
 │   │   ├── index.md     one line per memory, like a table of contents
 │   │   └── ...          one file per memory, each with frontmatter
@@ -96,7 +97,7 @@ The two parts and the four user folders are the designer's; the folders below th
 
 - **A project** is a folder that holds everything for one piece of work. Inside it, `documents/` has the same three parts as the root `user/documents/` (`originals/`, `converted/`, `outputs/`). Any expert can open any project.
 - **The user may add their own folders** under `user/`, and LLTH can see them.
-- **The root holds only the user's settings and content.** The experts and what they are told are part of the program (ADR-005 §3).
+- **The root holds only the user's settings and content.** LLTH's own experts and what they are told are part of the program; the user may add or replace experts in `LLTH/experts/` (ADR-005 §3).
 - **LLTH's code creates the root:** the folders of this tree, `app.json` and `servers.json`. The installer calls it. Run again, it adds what is missing and leaves existing files unchanged. Nothing that LLTH needs in order to start is made by hand.
 - **The preference files.** The same code creates `about-me.md`, `style.md` and `defaults.md` empty, so that the user finds them; an empty file adds nothing to the start block.
 - **`LLTH/run/server.json`** holds the process id and the exact command of the server that LLTH started (ADR-006 §6). LLTH writes it when it starts the server and removes it when it stops the server, in every Confirm setting; it is operational and not a change in the sense of §6. It carries `"version": 1` and is read strictly (§5).
@@ -177,7 +178,7 @@ The two parts and the four user folders are the designer's; the folders below th
 
 **How LLTH's code carries out a change.** One module (`storage.py`, ADR-011 §1) does all the writing, appending, moving and deleting, so that the rules below hold in every command.
 
-- **The root guard.** Every path is given relative to the root. The module refuses an absolute path, a path that leaves the root (with `..` or through a link that points outside it), and the folders `LLTH/settings/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/`: the settings files are written as §5 describes, and LLTH manages the other three folders itself. The user can still edit all of them by hand.
+- **The root guard.** Every path is given relative to the root. The module refuses an absolute path, a path that leaves the root (with `..` or through a link that points outside it), and the folders `LLTH/settings/`, `LLTH/experts/`, `LLTH/run/`, `LLTH/trash/` and `LLTH/logs/`: the settings files are written as §5 describes, the experts are the user's to write by hand, and LLTH manages the other three folders itself. The user can still edit all of them by hand.
 - **Writing.** A write creates the file if it does not exist (kind 1) and overwrites it if it does (kind 2). An append is kind 1. Every write goes through a temporary file, so that a file is never half written.
 - **Moving** is kind 2. If the destination exists, that file goes to the trash first.
 - **The trash.** What LLTH replaces or deletes is moved to `LLTH/trash/<YYYY-MM-DD-HHMMSS>/<its original path under the root>`, so that no two items clash and a file is put back by moving it back. The first version has no undo command: the trash is the undo, and the user may empty it like any folder.
@@ -274,3 +275,4 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.18 | 2026-12-18 | §2: the expert file lists the reply limit (`max_tokens`, ADR-005 §3). |
 | v1.19 | 2026-12-19 | §6: how the code carries out a change: the root guard and the protected folders, write and append as kinds 1 and 2, a move as kind 2, the layout of the trash, the log, the caller naming memory or documents, and no undo command in the first version (designer). |
 | v1.20 | 2026-12-29 | The experts and what they are told leave the root for the program; code creates the root; `app.json` gains `spelling`; the start block is part of the system message of ADR-005 §3. |
+| v1.21 | 2026-12-29 | `LLTH/experts/` returns to the tree for the user's added or replacement experts, and the storage module refuses it. |

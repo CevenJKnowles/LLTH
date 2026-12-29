@@ -12,7 +12,14 @@ from llth import settings
 from llth.app import State
 from llth.experts import Expert
 from llth.servers import Server, ServerSettings
-from llth.settings import Accessibility, AppState, SettingsError, load_state
+from llth.settings import (
+    Accessibility,
+    AppSettings,
+    AppState,
+    ConfirmReach,
+    SettingsError,
+    load_state,
+)
 
 QUESTION = [{"role": "user", "content": "Hello"}]
 
@@ -208,17 +215,30 @@ def test_chat_streams_one_json_object_per_line(client, state, server_alive, repl
     assert replies[0][0] is state.experts["writing"]
 
 
-def test_instructions_go_first_as_a_system_message(
+def test_the_system_message_goes_first_in_its_order(
     client, state, server_alive, replies
 ):
+    state.identity = "You are a test."
+    state.spelling = "american"
     state.experts["writing"] = expert("Writing", 1, "S1", "Be brief.")
     client.post("/api/chat", json={"messages": QUESTION})
-    assert replies[0][1] == [{"role": "system", "content": "Be brief."}, *QUESTION]
+    content = (
+        "You are a test.\n\n"
+        "Write American English. Write code in American English.\n\n"
+        "Be brief."
+    )
+    assert replies[0][1] == [{"role": "system", "content": content}, *QUESTION]
 
 
-def test_without_instructions_the_messages_are_unchanged(client, server_alive, replies):
+def test_without_instructions_the_message_ends_with_the_spelling(
+    client, state, server_alive, replies
+):
+    state.identity = "You are a test."
     client.post("/api/chat", json={"messages": QUESTION})
-    assert replies[0][1] == QUESTION
+    content = (
+        "You are a test.\n\nWrite British English. Write code in American English."
+    )
+    assert replies[0][1] == [{"role": "system", "content": content}, *QUESTION]
 
 
 def test_the_lifespan_starts_the_current_experts_server(state, swap):
@@ -284,6 +304,8 @@ def build_state(monkeypatch, experts, saved=None):
     )
     monkeypatch.setattr(app_module, "load_experts", lambda: experts)
     monkeypatch.setattr(app_module, "load_state", lambda: saved)
+    app_settings = AppSettings(8765, "best", "both", ConfirmReach("new", "new"))
+    monkeypatch.setattr(app_module, "load_app_settings", lambda: app_settings)
     return app_module.current_state.__wrapped__()
 
 
@@ -297,6 +319,13 @@ def test_the_app_starts_with_the_last_used_expert(monkeypatch):
 @pytest.mark.parametrize("saved", [AppState(), AppState("deleted")])
 def test_without_a_usable_saved_expert_it_starts_with_the_first(monkeypatch, saved):
     assert build_state(monkeypatch, TWO, saved).current == "writing"
+
+
+def test_the_app_reads_the_identity_and_the_spelling(monkeypatch):
+    built = build_state(monkeypatch, TWO)
+    assert built.identity.startswith("You are LLTH.")
+    assert "Lilith" in built.identity
+    assert built.spelling == "both"
 
 
 def test_an_expert_naming_an_unknown_server_is_refused(monkeypatch):

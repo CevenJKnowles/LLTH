@@ -3,7 +3,7 @@ id: ADR-011
 title: Python Project Layout, Tooling and Dependencies
 type: adr
 status: amended
-version: v1.5
+version: v1.6
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-08"
-updated: "2026-12-19"
+updated: "2026-12-29"
 tags:
   - llth
   - adr
@@ -28,13 +28,14 @@ relationships:
 provenance:
   - human
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # ADR-011 — Python Project Layout, Tooling and Dependencies
 
 ## Status
 
-Amended (v1.5)
+Amended (v1.6)
 
 ---
 
@@ -67,13 +68,16 @@ A `src/` layout keeps the package out of the working directory's import path, so
 |--------|-----|
 | `paths.py` | Builds every location. The only module that builds paths; other modules import names from it. |
 | `settings.py` | Reads `app.json` and `state.json` and writes `state.json`; holds the strict reader that every settings and expert file goes through (ADR-007 §5). |
-| `experts.py` | Reads the expert files (ADR-005 §3). |
+| `experts.py` | Reads LLTH's experts and the user's, and builds the system message (ADR-005 §3). |
 | `servers.py` | Reads the server settings; starts, stops and waits for `llama-server` (ADR-005 §4). |
 | `chat.py` | Streams a reply from `llama-server`. |
 | `storage.py` | Carries out every change of the user's files under the root: the root guard, the trash, the log and the decision whether to ask (ADR-007 §6). |
+| `data_root.py` | Creates what is missing in the data folder: the folders, the preference files, `app.json` and `servers.json`, with the default contents of both (ADR-007 §2). Existing files stay unchanged. |
 | `thinking.py` | Separates the reasoning of a reply from its answer at the end-of-thinking marker (ADR-005 §3). |
 | `app.py` | The web app: routes and the state it keeps. |
 | `__main__.py` | Starts the app on the configured port. |
+
+- **When the data folder is created.** `llth` creates what is missing in it when it starts and names each file it creates; the installer calls the same code (ADR-013).
 
 ### §2 Tooling
 
@@ -178,3 +182,4 @@ The package declares a console script, `llth`, in `[project.scripts]` of `pyproj
 | v1.3 | 2026-11-08 | Drafted and reviewed, accepted by the designer. |
 | v1.4 | 2026-12-19 | §1: the module table gains `settings.py` (settings files and their strict reading, ADR-007 §5) and `thinking.py` (the answer after the end-of-thinking marker, ADR-005 §3) (designer). |
 | v1.5 | 2026-12-19 | §1: the module table gains `storage.py` (changes to the user's files, ADR-007 §6) (designer). |
+| v1.6 | 2026-12-29 | §1: the module table gains `data_root.py` (creates the data folder, ADR-007 §2), which `llth` runs when it starts, and the row of `experts.py` states its present job. |

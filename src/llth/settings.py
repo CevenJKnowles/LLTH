@@ -10,6 +10,7 @@ from llth.paths import SETTINGS_DIR
 
 VERSION = 1
 REACH = ("new", "change", "all")
+SPELLINGS = ("british", "american", "both")
 
 
 class SettingsError(ValueError):
@@ -33,6 +34,7 @@ class ConfirmReach:
 class AppSettings:
     port: int
     ocr_model: str
+    spelling: str
     confirm_reach: ConfirmReach
 
 
@@ -51,6 +53,7 @@ class AppState:
 APP_SCHEMA = {
     "port": int,
     "ocr_model": ("best", "fast"),
+    "spelling": SPELLINGS,
     "confirm_reach": {"memory": REACH, "documents": REACH},
 }
 STATE_SCHEMA = {
@@ -145,6 +148,7 @@ def load_app_settings() -> AppSettings:
     return AppSettings(
         port=data["port"],
         ocr_model=data["ocr_model"],
+        spelling=data["spelling"],
         confirm_reach=ConfirmReach(**data["confirm_reach"]),
     )
 

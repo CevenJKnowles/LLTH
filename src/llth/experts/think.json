@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Think",
-  "order": 4,
+  "order": 5,
   "server": "S2",
   "effort": "high",
   "description": "Slow, careful reasoning",

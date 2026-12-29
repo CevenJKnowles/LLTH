@@ -39,6 +39,7 @@ APP = {
     "version": 1,
     "port": 8765,
     "ocr_model": "best",
+    "spelling": "british",
     "confirm_reach": {"memory": "new", "documents": "change"},
 }
 
@@ -110,7 +111,10 @@ def test_a_missing_key_names_the_file_and_the_key(folder, key):
 def test_the_app_settings_load(folder):
     write(folder, "app.json", APP)
     assert load_app_settings() == AppSettings(
-        port=8765, ocr_model="best", confirm_reach=ConfirmReach("new", "change")
+        port=8765,
+        ocr_model="best",
+        spelling="british",
+        confirm_reach=ConfirmReach("new", "change"),
     )
 
 
@@ -144,3 +148,9 @@ def test_a_broken_state_file_is_refused(folder):
     write(folder, "state.json", {"version": 1, "last_expert": 5})
     with pytest.raises(SettingsError, match=r"state\.json: last_expert: must be str"):
         load_state()
+
+
+def test_an_unknown_spelling_names_the_file_and_the_key(folder):
+    write(folder, "app.json", {**APP, "spelling": "australian"})
+    with pytest.raises(SettingsError, match=r"app\.json: spelling: must be one of"):
+        load_app_settings()
