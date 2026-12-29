@@ -50,6 +50,10 @@ class FakeSwap:
         self.release.wait(timeout=5)
 
 
+# the address the page is opened at; the app refuses other host names
+URL = "http://127.0.0.1"
+
+
 @pytest.fixture
 def state(monkeypatch):
     """A state with three experts on two servers, in place of the real one."""
@@ -67,7 +71,7 @@ def state(monkeypatch):
 @pytest.fixture
 def client(state):
     """A client that does not run the lifespan, so no model server starts."""
-    return TestClient(app_module.app)
+    return TestClient(app_module.app, base_url=URL)
 
 
 @pytest.fixture
@@ -244,7 +248,7 @@ def test_without_instructions_the_message_ends_with_the_spelling(
 
 
 def test_the_lifespan_starts_the_current_experts_server(state, swap):
-    with TestClient(app_module.app):
+    with TestClient(app_module.app, base_url=URL):
         assert swap.started.wait(timeout=5)
         assert swap.keys == ["S1"]
 
@@ -254,7 +258,7 @@ def test_the_lifespan_stops_a_running_server_at_exit(
 ):
     stopped = []
     monkeypatch.setattr(app_module, "stop_server", stopped.append)
-    with TestClient(app_module.app):
+    with TestClient(app_module.app, base_url=URL):
         assert stopped == []
     assert len(stopped) == 1
 
@@ -568,6 +572,20 @@ def test_another_website_cannot_run_code(client, monkeypatch):
     for headers in ({"Content-Type": "text/plain"}, {}):
         answer = client.post("/api/run", content='{"code": "1"}', headers=headers)
         assert answer.status_code == 422
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1:8765", "localhost:8765"])
+def test_the_app_answers_to_its_own_address(client, host):
+    assert client.get("/", headers={"host": host}).status_code == 200
+
+
+def test_another_host_name_is_refused(client):
+    headers = {"host": "attacker.example:8765"}
+    assert client.get("/", headers=headers).status_code == 400
+    body = {"fact": "planted", "setting": "auto"}
+    answer = client.post("/api/remember", json=body, headers=headers)
+    assert answer.status_code == 400
+    assert memories() == []
 
 
 def test_the_browser_must_ask_again_for_the_page(client):
