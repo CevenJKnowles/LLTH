@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Administration",
-  "order": 2,
+  "order": 3,
   "server": "S1",
   "effort": "medium",
   "description": "Forms, dates, lists, tidy-ups",

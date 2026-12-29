@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Default",
+  "order": 1,
+  "server": "S1",
+  "effort": "medium",
+  "description": "Everyday questions and general tasks",
+  "instructions": "",
+  "max_tokens": 6000
+}
