@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.90
+version: v1.91
 canonical: true
 scope: llth
 audience:
@@ -62,7 +62,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-006 — Interface, a Local Web Page with an Expert Menu**
   Path: `$LLTH_HOME/ADR/ADR-006-interface-local-web-page-and-expert-menu.md`
-  Status: amended (v1.21 — a reply that reaches its limit shows a warning; local web page; Confirm has ask and auto in the first version, FastAPI and one HTML file, localhost only; the Confirm setting from ADR-007; document intake from ADR-008, with a drop or a file chooser; the export menu from ADR-009; depends on ADR-005)
+  Status: amended (v1.22 — replies shown formatted from Markdown; a reply that reaches its limit shows a warning; local web page; Confirm has ask and auto in the first version, FastAPI and one HTML file, localhost only; the Confirm setting from ADR-007; document intake from ADR-008, with a drop or a file chooser; the export menu from ADR-009; depends on ADR-005)
 
 - **ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation**
   Path: `$LLTH_HOME/ADR/ADR-007-storage-and-memory-directory-tree-and-confirmation.md`

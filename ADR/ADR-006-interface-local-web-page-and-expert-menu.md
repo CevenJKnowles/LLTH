@@ -3,7 +3,7 @@ id: ADR-006
 title: Interface, a Local Web Page with an Expert Menu
 type: adr
 status: amended
-version: v1.21
+version: v1.22
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-12-18"
+updated: "2026-12-29"
 tags:
   - llth
   - adr
@@ -31,19 +31,20 @@ relationships:
 provenance:
   - human
   - Claude Sonnet 5.5 (assist)
+  - Claude Sonnet 5.6 (assist)
 ---
 
 # ADR-006 — Interface, a Local Web Page with an Expert Menu
 
 ## Status
 
-Amended (v1.21)
+Amended (v1.22)
 
 ---
 
 ## 1. Context
 
-ADR-005 (accepted 2026-11-07) fixes two models, two server configurations and four experts, and says that the user chooses an expert from a menu. It builds nothing: "the interface, its server manager and its dependencies need ADR-006". This ADR is that decision.
+ADR-005 (accepted 2026-11-07) fixes two models, two server configurations and six experts, and says that the user chooses an expert from a menu. It builds nothing: "the interface, its server manager and its dependencies need ADR-006". This ADR is that decision.
 
 The designer wrote the requirements on 2026-11-05 (`DOC-OVW-019` sections 1 to 5), then built and approved a mockup on 2026-11-07: `llth-mockup-v6-redesign.html`. It is plain HTML with no backend and fake replies. This ADR turns the approved mockup into decisions for the real interface.
 
@@ -82,6 +83,18 @@ The window fills the whole tab, with no page background around it. From top to b
 
 There is no hint bar of commands and no success or "ready" messages. Warnings appear in the chat as a labelled box ("! Warning: …").
 
+### §2a Formatted replies
+
+- **A reply is shown formatted.** The page renders these Markdown elements: headings, lists, nested lists, emphasis, inline code, code blocks and tables.
+- **Only LLTH's replies are formatted.** The user's messages, warnings and system notes are shown as written.
+- **All other syntax is shown as written,** including links, images, block quotes, horizontal rules and HTML. A link is text and cannot be clicked, and no image is loaded.
+- **No outside library.** The renderer is part of `index.html` (§1).
+- **Model text is never inserted as raw HTML.** The page builds each element itself and places the model's text in it as text.
+- **A reply is formatted while it streams.** A code block shows as a code block from its opening line. Any other unfinished element shows as written until it is complete. With reduced motion, the complete reply is shown once (§7).
+- **The text stays Markdown.** Formatting affects the display only. The conversation sent to the model, and anything stored or exported, keeps the reply as written.
+- **Formatting adds no colours.** Headings are bold, in the reply colour and slightly larger than the text. Code blocks and tables have a border in the line colour. Code is not syntax-highlighted.
+- **A wide code block or table scrolls sideways** inside its own block and can be scrolled from the keyboard. Code lines are not wrapped.
+
 ### §3 Commands and menus
 
 - Typing `/` lists the commands and narrows the list as more is typed. Arrow keys choose, Enter selects, Esc closes. Every popup says "Press Esc to close". Esc also stops a reply (§6).
@@ -89,11 +102,11 @@ There is no hint bar of commands and no success or "ready" messages. Warnings ap
 - **A menu with a level above it ends with a `← Back` row, and the Left arrow also goes back one level.** This applies to the sub-menus of `/export` and to the folder levels of the `/delete` and `/move` menus.
 - Commands are data in one table, so that others (`/export`, `/files` and the like) can be added by the ADRs that need them. They are not part of this ADR.
 - `/palette` exists in the mockup as a design aid (it lists every colour pairing with its live contrast ratio). It is not part of the product.
-- The expert menu lists the experts of ADR-005 §3 in plain words with a one-line description, and says "(current)" or "(loads MoVA, about 14 s)" where the choice needs the other server. The order and wording of the entries are placeholders until the designer decides them.
+- The expert menu lists the experts of ADR-005 §3 in plain words with a one-line description, and says "(current)" or "(loads MoVA, about 14 s)" where the choice needs the other server. The menu sorts the experts by their `order`, as ADR-005 §3 sets it.
 
 ### §4 Experts as data
 
-The interface reads the experts from small text files, one per expert, as ADR-005 §3 says (name, server, reasoning effort, reply limit, one-line description, optional empty instructions). Adding an expert changes no code. The interface sends the expert's `reasoning_effort` and its reply limit (`max_tokens`) with every request.
+The interface reads the experts from small text files, one per expert, as ADR-005 §3 says (name, order, server, reasoning effort, reply limit, one-line description and instructions, which may be empty). Adding an expert changes no code. The interface sends the expert's `reasoning_effort` and its reply limit (`max_tokens`) with every request.
 
 ### §5 Overview line
 
@@ -160,6 +173,7 @@ ADR-009 (accepted) decides how text becomes a file in another format. The interf
 
 ### Negative
 
+- **The renderer is LLTH's own code** and covers a subset of Markdown. Syntax outside the subset appears as written.
 - **The colour pairings do not meet WCAG** (§7). The dim text, labels and menu names will be hard to read for some users. The colours are CSS variables in one block.
 - **Two new Python dependencies** (FastAPI and an ASGI server), small but not zero.
 - **Starting the last-used expert needs a saved setting,** kept in `LLTH/settings/` (ADR-007), so the settings folder has to exist before that part of the build.
@@ -235,3 +249,4 @@ Not pursued: it talks to a single server and has no expert menu, no swapping bet
 | v1.19 | 2026-12-18 | §3 gains `/remember`, `/note`, `/handoff`, `/project`, `/delete` and `/move`, and the offer at `/clear`; §5 gains the `Project:` segment, shown only while a project is set; the non-goals gain the stop on GPU temperature; §6 states how a running server is recognised, by LLTH's own record; §7 states the two entries of `/accessibility`; §3 states the `← Back` row; §7a states the menu shown after a file is read and `/save` (designer). |
 | v1.20 | 2026-12-18 | §5 and §6: `Confirm: plan` and the prompt instructions for a plan are planned for a future version, because way B failed its probe (ADR-007 §6, `DOC-IMPL-018`). The first version has `Confirm: ask` and `Confirm: auto`. |
 | v1.21 | 2026-12-18 | §4 and §6: the expert file and the request carry a reply limit; a reply that reaches it shows the warning "! Stopped at the length limit"; the stop on a closed connection is recorded as verified (`DOC-IMPL-020`). |
+| v1.22 | 2026-12-29 | §2a added: replies are shown formatted from Markdown. §1 states six experts, §3 the menu order and §4 the fields of an expert file, as ADR-005 does (designer). |
