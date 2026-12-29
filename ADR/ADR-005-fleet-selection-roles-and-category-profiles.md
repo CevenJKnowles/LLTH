@@ -3,7 +3,7 @@ id: ADR-005
 title: Fleet Selection, Roles and Category Profiles
 type: adr
 status: amended
-version: v1.8
+version: v1.9
 canonical: true
 scope: llth
 audience:
@@ -39,7 +39,7 @@ provenance:
 
 ## Status
 
-Amended (v1.8)
+Amended (v1.9)
 
 ---
 
@@ -110,6 +110,8 @@ The user chooses an expert for each request, from a menu that the `/mode` comman
 | Job Search | S2 (MoVA) | `medium` | Career profile, applications, CVs and interviews; its features are decided in a separate ADR | Not tested |
 
 - **Extensible.** Each expert is one small text file (name, order, server, effort, a reply limit, a one-line description, instructions) in `src/llth/experts/`. The files are part of LLTH and change with its updates. Adding an expert adds a file; no code changes.
+- **The user's own experts.** A user adds experts as files of the same form in `LLTH/experts/` under the root (ADR-007 §2). They use the servers of §4 and receive the same system message. A file there with the same name as one of LLTH's experts replaces it, and LLTH's updates to that expert then have no effect.
+- **Menu position of a user's expert.** The menu sorts all experts by `order`.
 - **Descriptions of the two added experts.** Default: "Everyday questions and general tasks". Job Search: "Career profile, CVs, applications, interviews".
 - **Menu order.** Default, Writing, Administration, Coding, Think, Job Search.
 - **Instructions.** The field holds what is specific to one expert and may be empty. Coding carries instructions on the form of an answer and notes on recent Python versions.
@@ -228,3 +230,4 @@ Rejected: code would always wait for MoVA at high effort, the slowest setting, a
 | v1.6 | 2026-12-18 | §3 "No system prompt" now names the start block of ADR-007 §3 as the one system message LLTH may send; the 92 °C stop is removed from §4 and its consequences (designer). |
 | v1.7 | 2026-12-18 | §3: each expert gets a limit on the length of one reply (Writing 4,000, Administration 6,000, Coding 8,000, Think 16,000 tokens), a rough first value to be replaced after a proper test (`DOC-IMPL-021`); the expert file gains the key `max_tokens`; the output budget of 32,768 tokens is no longer the limit in use. |
 | v1.8 | 2026-12-29 | §3 adds the Default and Job Search experts, places the expert files in the program, and adds the identity text and the system message that carries it. |
+| v1.9 | 2026-12-29 | §3 lets the user add experts under the root, or replace one of LLTH's with a file of the same name. |
