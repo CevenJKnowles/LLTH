@@ -102,8 +102,9 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 def index() -> FileResponse:
-    """Serve the interface page."""
-    return FileResponse(STATIC_DIR / "index.html")
+    """Serve the interface page; the browser asks again, so an update shows."""
+    headers = {"Cache-Control": "no-cache"}
+    return FileResponse(STATIC_DIR / "index.html", headers=headers)
 
 
 @app.get("/api/state")

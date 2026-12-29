@@ -26,6 +26,12 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 - **LLTH's experts are part of the program** (`src/llth/experts/`, ADR-005 §3), so a clone of the repository has them and an update can change them. The data folder holds only the user's own experts.
 - **The decisions behind these changes** are ADR-005 v1.10, ADR-007 v1.21 and ADR-011 v1.6, which also set out the Job Search expert. It is not built yet.
 
+### Fixed
+
+- **The instruction to approve a change was hard to read;** it is now in the lighter Labradorite (ADR-006 §6).
+- **Enter and Esc did nothing after a click in the conversation** while a change waited for approval or a reply was coming.
+- **The browser could show an old copy of the page** after an update; it now asks for the page again each time.
+
 ## [0.0.4] - 2026-12-24
 
 Fourth tagged version. LLTH has its interface page: chat with the experts in the browser. The backend gains the settings and storage modules, and the test suite has 171 tests.

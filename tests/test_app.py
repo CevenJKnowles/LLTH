@@ -541,3 +541,7 @@ def test_a_delete_asks_even_in_auto_and_a_memory_move_too(client):
     listed = client.get("/api/files?folder=LLTH/memory").json()
     assert listed == {"folders": [], "files": ["index.md"]}
     assert client.get("/api/files?folder=LLTH/settings").status_code == 404
+
+
+def test_the_browser_must_ask_again_for_the_page(client):
+    assert client.get("/").headers["cache-control"] == "no-cache"
