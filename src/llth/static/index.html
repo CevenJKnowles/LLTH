@@ -68,6 +68,20 @@
   .msg { max-width: 80ch; margin: 0 0 1.25rem; overflow-wrap: anywhere; white-space: pre-wrap; }
   .msg.you { color: var(--user); width: fit-content; margin-left: auto; text-align: right; }   /* your messages sit on the right, as in a web chat */
   .msg.llth { color: var(--llth); }
+  /* a formatted reply (ADR-006 §2a); paragraphs keep their line breaks through .msg */
+  .md > *, .md li > * { margin: 0 0 .75rem; }
+  .md > :last-child, .md li > :last-child, .md li > p { margin-bottom: 0; }
+  .md li > p:not(:last-child), .md li > pre:last-child, .md li > .table:last-child { margin-bottom: .35rem; }
+  .md h2, .md h3, .md h4, .md h5, .md h6 { font-size: 1.05rem; line-height: 1.4; }
+  .md h2 { font-size: 1.25rem; }
+  .md h3 { font-size: 1.15rem; }
+  .md ul, .md ol { padding-left: 4ch; }
+  .md code { font: inherit; }
+  .md :not(pre) > code { padding: 0 .25ch; border: 1px solid var(--line); border-radius: .2rem; }
+  .md pre, .md .table { overflow-x: auto; scrollbar-color: var(--line) var(--chat-bg); }
+  .md pre { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .3rem; white-space: pre; overflow-wrap: normal; }
+  .md table { border-collapse: collapse; overflow-wrap: normal; }
+  .md th, .md td { padding: .2rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
   .msg.sys { color: var(--dim); }
   .msg.load { color: var(--heading); }
   .msg.wait { color: var(--dim); font-size: .875rem; }   /* "Thinking… 42 s (Esc to stop)": Garnet, one size smaller */
@@ -110,6 +124,7 @@
   @media (forced-colors: active) {
     #app, header, #inputrow, footer, #menu { border-color: CanvasText; }
     .msg.warn, #menu [aria-selected=true] { border: 2px solid CanvasText; }
+    .md pre, .md :not(pre) > code, .md th, .md td { border-color: CanvasText; }
   }
   @media (max-width: 40rem) {
     #menu .desc { display: none; }
@@ -156,7 +171,7 @@ let lastWarning = null;            // so that a repeated problem is shown once
 function add(text, cls, who) {
   const d = document.createElement("div"); d.className = "msg " + (cls || "");
   if (who) { const w = document.createElement("span"); w.className = "who sr-only"; w.textContent = who; d.appendChild(w); }
-  const body = document.createElement("span"); body.className = "body"; body.textContent = text; d.appendChild(body);
+  const body = document.createElement(cls && cls.includes("md") ? "div" : "span"); body.className = "body"; body.textContent = text; d.appendChild(body);
   log.appendChild(d); log.scrollTop = log.scrollHeight;
   return body;
 }
@@ -178,6 +193,197 @@ const COMMANDS = [
   { name: "/clear", desc: "Start a new conversation" },
   { name: "/help",  desc: "Show the commands" },
 ];
+
+// ---- Markdown: LLTH's replies only (ADR-006 §2a) ----
+// Every element is built here and the model's text goes in as text, never as HTML. What is not listed in §2a stays as written.
+const FENCE = /^([ \t]*)(`{3,}|~{3,})[^`]*$/;
+const HEADING = /^ {0,3}(#{1,6})[ \t]+(?=\S)(.*?)(?:[ \t]+#+)?[ \t]*$/;
+const ITEM = /^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+(?=\S)/;
+const RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;     // "* * *" is not a list
+const PUNCT = /[\p{P}\p{S}]/u;
+const indent = line => line.length - line.trimStart().length;
+const dedent = (line, n) => line.slice(Math.min(n, indent(line)));
+const itemStart = line => line !== undefined && !RULE.test(line) ? line.match(ITEM) : null;
+function element(tag, ...children) { const e = document.createElement(tag); e.append(...children); return e; }
+
+function openFence(line) { const m = line.match(FENCE); return m ? { pad: m[1].length, mark: m[2] } : null; }
+function closesFence(line, fence) {
+  const text = line.trim();
+  return indent(line) <= fence.pad + 3 && text.length >= fence.mark.length && text === fence.mark[0].repeat(text.length);
+}
+function scrolls(e, label) {                     // wide content scrolls in its own box, also from the keyboard
+  e.tabIndex = 0; e.setAttribute("role", "group"); e.setAttribute("aria-label", label);
+  return e;
+}
+const codeBlock = lines => scrolls(element("pre", element("code", lines.join("\n"))), "Code block");
+
+// emphasis, inline code and the few escapes; the matching of * and _ follows CommonMark
+function inline(parent, text) {
+  const token = /\\([*_`#|])|(`+)|https?:\/\/[^\s<>`]*[^\s<>`*_.,)]|(\*+|_+)/g;
+  const items = [];                              // finished nodes, and runs of * or _ still to be matched
+  const plain = s => { if (s) items.push({ node: document.createTextNode(s) }); };
+  let last = 0, m;
+  while ((m = token.exec(text))) {
+    const [all, escaped, ticks, run] = m;
+    plain(text.slice(last, m.index));
+    last = token.lastIndex;
+    if (ticks) {
+      const close = new RegExp(`(?<!\`)${ticks}(?!\`)`, "g"); close.lastIndex = last;
+      const end = close.exec(text);
+      if (!end) { plain(ticks); continue; }
+      let code = text.slice(last, end.index).replace(/\n/g, " ");
+      if (/^ .*[^ ].* $/.test(code)) code = code.slice(1, -1);
+      items.push({ node: element("code", code) });
+      last = token.lastIndex = close.lastIndex;
+    } else if (run) {
+      const before = text[m.index - 1] || " ", after = text[last] || " ";
+      const left = !/\s/.test(after) && (!PUNCT.test(after) || /\s/.test(before) || PUNCT.test(before));
+      const right = !/\s/.test(before) && (!PUNCT.test(before) || /\s/.test(after) || PUNCT.test(after));
+      items.push({ mark: run[0], n: run.length, size: run.length,
+        open: left && (run[0] === "*" || !right || PUNCT.test(before)),      // no emphasis inside snake_case
+        close: right && (run[0] === "*" || !left || PUNCT.test(after)) });
+    } else plain(escaped || all);
+  }
+  plain(text.slice(last));
+  const node = item => item.node || document.createTextNode(item.mark.repeat(item.n));
+  const pairs = (a, b) => a.open && a.n > 0 && a.mark === b.mark &&
+    !((a.close || b.open) && (a.size + b.size) % 3 === 0 && (a.size % 3 || b.size % 3));
+  for (let i = 0; i < items.length; i++) {
+    const end = items[i];
+    while (end.close && end.n > 0) {
+      let j = i - 1;
+      while (j >= 0 && !pairs(items[j], end)) j--;
+      if (j < 0) break;
+      const use = items[j].n > 1 && end.n > 1 ? 2 : 1;
+      const wrap = element(use === 2 ? "strong" : "em", ...items.slice(j + 1, i).map(node));
+      items[j].n -= use; end.n -= use;
+      items.splice(j + 1, i - j - 1, { node: wrap });
+      i = j + 2;
+    }
+  }
+  parent.append(...items.map(node));
+  return parent;
+}
+
+const cells = line => line.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"));
+function tableStart(lines, i) {                  // a header line, then a divider with as many columns
+  const head = lines[i], divider = lines[i + 1];
+  if (!head.includes("|") || !divider || !divider.includes("|")) return false;
+  const columns = cells(divider);
+  return columns.every(c => /^:?-+:?$/.test(c)) && columns.length === cells(head).length;
+}
+function table(lines) {
+  const aligns = cells(lines[1]).map(c => c.endsWith(":") ? (c.startsWith(":") ? "center" : "right") : "");
+  const row = (line, tag) => {
+    const values = cells(line);
+    return element("tr", ...aligns.map((align, k) => {
+      const cell = inline(element(tag), values[k] || "");
+      if (align) cell.style.textAlign = align;
+      return cell;
+    }));
+  };
+  const box = element("div", element("table", element("thead", row(lines[0], "th")),
+                                     element("tbody", ...lines.slice(2).map(line => row(line, "td")))));
+  box.className = "table";
+  return scrolls(box, "Table");
+}
+
+// a list from line i: its items, each with its own lines (parsed again, so lists and code nest), and where it ends
+function listAt(lines, i) {
+  const [, pad, marker] = lines[i].match(ITEM);
+  const base = pad.length, ordered = /\d/.test(marker), items = [];
+  const sibling = m => m && m[1].length < base + 2 && /\d/.test(m[2]) === ordered;
+  const skipBlank = j => { while (j < lines.length && !lines[j].trim()) j++; return j; };
+  let m;
+  while (sibling(m = itemStart(lines[i]))) {
+    const column = m[0].length, body = [lines[i].slice(column)];
+    let fence = openFence(body[0]);
+    for (i++; i < lines.length; i++) {
+      const line = lines[i];
+      if (!fence) {                              // inside a code block every line belongs to the item
+        if (!line.trim()) {
+          const next = lines[skipBlank(i)];
+          if (next !== undefined && indent(next) >= base + 2) { body.push(""); continue; }
+          break;
+        }
+        if (indent(line) < base + 2) break;
+      }
+      const part = dedent(line, column);
+      fence = fence ? (closesFence(part, fence) ? null : fence) : openFence(part);
+      body.push(part);
+    }
+    items.push(body);
+    const next = skipBlank(i);                   // blank lines between items do not end the list
+    if (sibling(itemStart(lines[next]))) i = next;
+  }
+  return { ordered, start: parseInt(marker, 10), items, end: i };
+}
+
+const interrupts = (lines, i) => {               // does this line end a paragraph?
+  const item = itemStart(lines[i]);
+  return Boolean(FENCE.test(lines[i]) || HEADING.test(lines[i]) || tableStart(lines, i) ||
+    (item && (!/\d/.test(item[2]) || parseInt(item[2], 10) === 1)));
+};
+// the blocks of a text: what each was made from, and how to build it
+function blocks(lines) {
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    if (!lines[i].trim()) { i++; continue; }
+    const from = i;
+    let make, fence, m;
+    if ((fence = openFence(lines[i]))) {          // a code block from its opening line, closed or not
+      for (i++; i < lines.length && !closesFence(lines[i], fence); i++);
+      const body = lines.slice(from + 1, i).map(line => dedent(line, fence.pad));
+      i++;
+      make = () => codeBlock(body);
+    } else if ((m = lines[i].match(HEADING))) {
+      const [, hashes, title] = m;               // h1 is the page title
+      make = () => inline(element("h" + Math.min(hashes.length + 1, 6)), title);
+      i++;
+    } else if (tableStart(lines, i)) {
+      for (i += 2; i < lines.length && lines[i].includes("|"); i++);
+      const rows = lines.slice(from, i);
+      make = () => table(rows);
+    } else if (itemStart(lines[i])) {
+      const list = listAt(lines, i);
+      i = list.end;
+      make = () => {
+        const e = element(list.ordered ? "ol" : "ul", ...list.items.map(body => element("li", ...blocks(body).map(b => b.make()))));
+        if (list.ordered) e.start = list.start;
+        return e;
+      };
+    } else if (/^ {4}/.test(lines[i])) {          // an indented code block
+      let end = i;
+      for (; i < lines.length && (/^ {4}/.test(lines[i]) || !lines[i].trim()); i++) if (lines[i].trim()) end = i + 1;
+      const body = lines.slice(from, i = end).map(line => line.slice(4));
+      make = () => codeBlock(body);
+    } else {
+      for (i++; i < lines.length && lines[i].trim() && !interrupts(lines, i); i++);
+      const content = lines.slice(from, i).join("\n");
+      make = () => inline(element("p"), content);
+    }
+    out.push({ source: lines.slice(from, i).join("\n"), make });
+  }
+  return out;
+}
+// shows text in el; while a reply streams, only the blocks that changed are built again
+function render(el, text) {
+  if (!el.dataset.md) { el.replaceChildren(); el.dataset.md = "on"; }
+  const next = blocks(text.split(/\r?\n/));
+  next.forEach((block, i) => {
+    const old = el.children[i];
+    if (old && old.source === block.source) return;
+    const fresh = block.make();
+    fresh.source = block.source;
+    if (!old) { el.appendChild(fresh); return; }
+    const left = old.scrollLeft, focused = document.activeElement === old;
+    old.replaceWith(fresh);
+    fresh.scrollLeft = left;
+    if (focused) fresh.focus();
+  });
+  while (el.children.length > next.length) el.lastChild.remove();
+}
 
 // ---- overview line ----
 // tokens in k (thousands) and M (millions), one decimal: 9,400 -> 9.4k, 34,816 -> 34.8k
@@ -314,9 +520,11 @@ async function send(text) {
   log.setAttribute("aria-busy", "true");        // screen readers wait until the reply is complete
   const waiting = startWaiting();
   let reply = null, answer = "", finish = null, aborted = false, failed = false;
+  let frame = 0;                                // at most one drawing per screen frame
+  const paint = () => { cancelAnimationFrame(frame); frame = 0; render(reply, answer); log.scrollTop = log.scrollHeight; };
   const show = () => {
-    if (!reply) reply = add("", "llth", "LLTH");
-    reply.textContent = answer; log.scrollTop = log.scrollHeight;
+    if (!reply) reply = add("", "llth md", "LLTH");
+    if (!frame) frame = requestAnimationFrame(paint);
   };
   try {
     const response = await fetch("/api/chat", {
@@ -343,6 +551,7 @@ async function send(text) {
   } finally {
     waiting.stop();
     if (REDUCED && answer) show();              // a reduced-motion reply is shown once, complete
+    if (reply) paint();                         // the last words, before any line that follows them
     if (aborted) stopped("Stopped");
     else if (finish === "length") stopped("Stopped at the length limit");
     if (answer) messages.push({ role: "assistant", content: answer }); else messages.pop();

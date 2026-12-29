@@ -6,6 +6,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Added
 
+- **Replies are shown formatted** (ADR-006 §2a): headings, lists, emphasis, inline code, code blocks and tables, also while a reply streams. Other syntax and the user's own messages are shown as written.
 - **`llth` creates what is missing in the data folder** when it starts and names each file it creates: the folders, three empty preference files, `app.json` and `servers.json` (`src/llth/data_root.py`, ADR-007 §2). Existing files stay unchanged.
 - **A system message for every expert** (ADR-005 §3): the identity text, the spelling line and the expert's instructions. In a first test, Writing and Think brought up the identity text in some ordinary replies, and Writing, then at low effort, refused some tasks.
 - **The `spelling` setting in `app.json`** (`british`, `american` or `both`, ADR-007 §5). The key is required: an `app.json` without it stops LLTH with a message naming the key.
