@@ -543,5 +543,12 @@ def test_a_delete_asks_even_in_auto_and_a_memory_move_too(client):
     assert client.get("/api/files?folder=LLTH/settings").status_code == 404
 
 
+def test_each_block_gets_a_syntax_line(client):
+    answer = client.post("/api/syntax", json={"blocks": ["x = 1", "x ="]})
+    ok, error = answer.json()
+    assert ok == "Syntax: OK"
+    assert error.startswith("Syntax: line 1: ")
+
+
 def test_the_browser_must_ask_again_for_the_page(client):
     assert client.get("/").headers["cache-control"] == "no-cache"

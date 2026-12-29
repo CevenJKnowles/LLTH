@@ -20,6 +20,7 @@ from llth.chat import count_tokens, stream_reply
 from llth.experts import Expert, load_experts, load_identity, system_message
 from llth.memory import TOKEN_LIMIT, Refused, StartBlock, start_block
 from llth.paths import DATA_ROOT, EXPERTS_DIR, STATIC_DIR
+from llth.sandbox import check_syntax
 from llth.servers import (
     ServerSettings,
     load_server_settings,
@@ -404,6 +405,12 @@ async def warn_if_long(
         }
     async for event in events:
         yield event
+
+
+@app.post("/api/syntax")
+def syntax(blocks: Annotated[list[str], Body(embed=True)]) -> list[str]:
+    """A line on each Python block of a reply: whether it parses."""
+    return [check_syntax(block) for block in blocks]
 
 
 @app.post("/api/chat")

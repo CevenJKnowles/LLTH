@@ -90,6 +90,8 @@
   .md pre { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .3rem; white-space: pre; overflow-wrap: normal; }
   .md table { border-collapse: collapse; overflow-wrap: normal; }
   .md th, .md td { padding: .2rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .md pre:has(+ .syntax) { margin-bottom: .2rem; }
+  .md .syntax { font-size: .875rem; color: var(--dim); }
   .msg.sys { color: var(--dim); }
   .msg.load { color: var(--heading); }
   .msg.wait { color: var(--dim); font-size: .875rem; }   /* "Thinking… 42 s (Esc to stop)": Garnet, one size smaller */
@@ -226,7 +228,7 @@ const COMMANDS = [
 
 // ---- Markdown: LLTH's replies only (ADR-006 §2a) ----
 // Every element is built here and the model's text goes in as text, never as HTML. What is not listed in §2a stays as written.
-const FENCE = /^([ \t]*)(`{3,}|~{3,})[^`]*$/;
+const FENCE = /^([ \t]*)(`{3,}|~{3,})([^`]*)$/;
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(?=\S)(.*?)(?:[ \t]+#+)?[ \t]*$/;
 const ITEM = /^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+(?=\S)/;
 const RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;     // "* * *" is not a list
@@ -236,7 +238,7 @@ const dedent = (line, n) => line.slice(Math.min(n, indent(line)));
 const itemStart = line => line !== undefined && !RULE.test(line) ? line.match(ITEM) : null;
 function element(tag, ...children) { const e = document.createElement(tag); e.append(...children); return e; }
 
-function openFence(line) { const m = line.match(FENCE); return m ? { pad: m[1].length, mark: m[2] } : null; }
+function openFence(line) { const m = line.match(FENCE); return m ? { pad: m[1].length, mark: m[2], python: /^\s*(python|py)(\s|$)/i.test(m[3]) } : null; }
 function closesFence(line, fence) {
   const text = line.trim();
   return indent(line) <= fence.pad + 3 && text.length >= fence.mark.length && text === fence.mark[0].repeat(text.length);
@@ -366,7 +368,11 @@ function blocks(lines) {
       for (i++; i < lines.length && !closesFence(lines[i], fence); i++);
       const body = lines.slice(from + 1, i).map(line => dedent(line, fence.pad));
       i++;
-      make = () => codeBlock(body);
+      make = () => {
+        const pre = codeBlock(body);
+        if (fence.python) pre.dataset.python = "on";
+        return pre;
+      };
     } else if ((m = lines[i].match(HEADING))) {
       const [, hashes, title] = m;               // h1 is the page title
       make = () => inline(element("h" + Math.min(hashes.length + 1, 6)), title);
@@ -740,6 +746,22 @@ function startWaiting(doing = "Thinking") {     // "Thinking… 42 s (Esc to sto
   const timer = setInterval(() => { seconds++; draw(); }, 1000);
   return { stop() { clearInterval(timer); line.remove(); } };
 }
+// a line under each Python block of a finished reply (ADR-015 §2)
+async function checkSyntax(reply) {
+  const code = [...reply.querySelectorAll("pre[data-python]")];
+  if (!code.length) return;
+  try {
+    const response = await fetch("/api/syntax", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ blocks: code.map(pre => pre.textContent) }),
+    });
+    if (!response.ok) throw new Error();
+    const results = await response.json();
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 4;
+    code.forEach((pre, i) => { const line = element("div", results[i]); line.className = "syntax"; pre.after(line); });
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  } catch { warn("The syntax of the code could not be checked."); }
+}
 async function send(text) {
   add(text, "you", "You");
   messages.push({ role: "user", content: text });
@@ -781,7 +803,7 @@ async function send(text) {
   } finally {
     waiting.stop();
     if (REDUCED && answer) show();              // a reduced-motion reply is shown once, complete
-    if (reply) paint();                         // the last words, before any line that follows them
+    if (reply) { paint(); checkSyntax(reply); } // the last words, before any line that follows them
     if (aborted) stopped("Stopped");
     else if (finish === "length") stopped("Stopped at the length limit");
     if (answer) messages.push({ role: "assistant", content: answer }); else messages.pop();
