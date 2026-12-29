@@ -7,7 +7,7 @@ import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field, replace
-from datetime import date
+from datetime import date, datetime
 from functools import cache
 from typing import Annotated, Literal
 
@@ -15,7 +15,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from llth import memory, projects
+from llth import memory, notes, projects
 from llth.chat import count_tokens, stream_reply
 from llth.experts import Expert, load_experts, load_identity, system_message
 from llth.memory import TOKEN_LIMIT, Refused, StartBlock, start_block
@@ -232,14 +232,13 @@ def set_accessibility(
     return get_state() | warning
 
 
-def make_new_file(
+def make_change(
     request: "Approval", reach: str, draft: Callable, save: Callable
 ) -> dict:
-    """Create what draft describes, or first show it and wait for approval."""
+    """Save what draft describes, or first show it and wait for approval."""
     try:
         item = draft()
-        new_file = 1  # the kind of change (ADR-007 §6)
-        ask = needs_approval(request.setting, reach, new_file)
+        ask = needs_approval(request.setting, reach, item.kind)
         if ask and not request.approved:
             return {"approve": item.shown}
         save(item)
@@ -263,11 +262,17 @@ class NewProject(Approval):
     name: str
 
 
+class SaveNote(Approval):
+    kind: Literal["note", "handoff"]
+    text: str
+    project: str | None = None
+
+
 @app.post("/api/remember")
 def remember(request: Remember) -> dict:
     """Save a memory, or first say what would be saved and wait for approval."""
     storage = Storage(DATA_ROOT)
-    return make_new_file(
+    return make_change(
         request,
         current_state().reach.memory,
         lambda: memory.draft(storage, request.fact, date.today()),
@@ -284,7 +289,7 @@ def get_projects() -> list[dict]:
 def new_project(request: NewProject) -> dict:
     """Create a project, or first say what would be created and wait for approval."""
     storage = Storage(DATA_ROOT)
-    answer = make_new_file(
+    answer = make_change(
         request,
         current_state().reach.documents,
         lambda: projects.draft(storage, request.name),
@@ -294,6 +299,66 @@ def new_project(request: NewProject) -> dict:
         key = answer["saved"].split("/")[-2]
         answer["project"] = {"key": key, "name": " ".join(request.name.split())}
     return answer
+
+
+@app.post("/api/note")
+def save_note(request: SaveNote) -> dict:
+    """Save a drafted note or handoff, or first wait for approval."""
+    state = current_state()
+    storage = Storage(DATA_ROOT)
+
+    def build() -> notes.Note:
+        if request.project:
+            projects.check_project(storage, request.project)
+        expert = state.experts[state.current].name
+        now = datetime.now()
+        return notes.draft(
+            storage, request.kind, request.text, expert, request.project, now
+        )
+
+    return make_change(
+        request, state.reach.memory, build, lambda item: notes.save(storage, item)
+    )
+
+
+def ready_expert(state: State) -> Expert:
+    """The current expert, if its model can answer now."""
+    if state.loading_since is not None:
+        raise HTTPException(status_code=503, detail="The model is loading.")
+    if not server_running():
+        raise HTTPException(status_code=503, detail="No model server is running.")
+    return state.experts[state.current]
+
+
+def with_system(state: State, expert: Expert, messages: list[dict]) -> list[dict]:
+    """The conversation behind the expert's system message."""
+    block = state.start_block.text if state.start_block else ""
+    system = system_message(state.identity, state.spelling, expert.instructions, block)
+    return [{"role": "system", "content": system}, *messages]
+
+
+@app.post("/api/draft")
+def draft_note(
+    kind: Annotated[Literal["note", "handoff"], Body()],
+    messages: Annotated[list[dict], Body(min_length=1)],
+    project: Annotated[str | None, Body()] = None,
+) -> StreamingResponse:
+    """Stream the current expert's draft of a note or handoff, at low effort."""
+    state = current_state()
+    expert = replace(ready_expert(state), effort="low")
+    storage = Storage(DATA_ROOT)
+    try:
+        if project:
+            projects.check_project(storage, project)
+        request = notes.instruction(storage, kind, project)
+    except Refused as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except (StorageError, OSError) as error:
+        detail = f"The saved files could not be read: {error}"
+        raise HTTPException(status_code=500, detail=detail) from error
+    messages = [*messages, {"role": "user", "content": request}]
+    events = stream_reply(state.settings, expert, with_system(state, expert, messages))
+    return StreamingResponse(to_lines(events), media_type="application/x-ndjson")
 
 
 async def warn_if_long(
@@ -320,11 +385,7 @@ def chat(
     state = current_state()
     if not messages:
         raise HTTPException(status_code=422, detail="There is no message to answer.")
-    if state.loading_since is not None:
-        raise HTTPException(status_code=503, detail="The model is loading.")
-    if not server_running():
-        raise HTTPException(status_code=503, detail="No model server is running.")
-    expert = state.experts[state.current]
+    expert = ready_expert(state)
     # built for the first message of a conversation, and again for another project
     new = len(messages) == 1
     block = state.start_block
@@ -342,11 +403,7 @@ def chat(
             raise HTTPException(status_code=500, detail=detail) from error
     if new:
         state.warned = False
-    system = system_message(
-        state.identity, state.spelling, expert.instructions, block.text
-    )
-    messages = [{"role": "system", "content": system}, *messages]
-    events = stream_reply(state.settings, expert, messages)
+    events = stream_reply(state.settings, expert, with_system(state, expert, messages))
     if build and block.text and not state.warned:
         events = warn_if_long(state, block, events)
     return StreamingResponse(to_lines(events), media_type="application/x-ndjson")

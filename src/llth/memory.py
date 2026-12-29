@@ -29,6 +29,7 @@ class Memory:
     fact: str  # on one line
     text: str  # the file
     index_line: str
+    kind = 1  # of the change: a new file (ADR-007 §6)
 
     @property
     def shown(self) -> dict:

@@ -176,6 +176,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastWarning = null;            // so that a repeated problem is shown once
 let confirmSetting = "ask";        // for this session: the open page (ADR-007 §6)
 let project = null;                // {key, name}, for this session
+let noted = 0;                     // how much of the conversation the last session note covers
 let pending = null;                // a change being sent, or waiting for approval
 
 // ---- log ----
@@ -214,6 +215,8 @@ const COMMANDS = [
   { name: "/remember", desc: "Save a fact: /remember <fact>" },
   { name: "/confirm",  desc: "Ask before changes, or not" },
   { name: "/project",  desc: "Choose or start a project" },
+  { name: "/note",     desc: "Save a note of this session" },
+  { name: "/handoff",  desc: "Save what a new session reads first" },
   { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
@@ -498,10 +501,12 @@ function setConfirm({ name, spoken }) {
   note("").replaceChildren(seen, span("sr-only", `Confirmation: ${spoken}`));     // heard once, in full words
   if (state) overview();
 }
-function hold(approve) {                        // the prompt takes no text until the change is settled
-  pending = { approve };
+const cancelled = () => { release(); note("Cancelled. Nothing was saved."); };
+// the prompt takes no text until the change is settled: Enter and Esc answer it
+function hold(approve, cancel = cancelled, asks = "(Enter to approve, Esc to cancel)") {
+  pending = { approve, cancel };
   input.readOnly = true;
-  input.placeholder = approve ? "(Enter to approve, Esc to cancel)" : "";
+  input.placeholder = approve ? asks : "";
 }
 function release() {
   pending = null;
@@ -536,6 +541,61 @@ async function create(url, fields, line, done, approved = false) {
 const remember = fact => create("/api/remember", { fact }, a => `New memory ${a.path}: ${a.fact}`);
 const newProject = name => create("/api/project", { name }, a => `New project ${a.path}: ${a.name}`,
   answer => setProject(answer.project));
+// the current expert's draft, or null if it was stopped or failed
+async function draftText(kind) {
+  const controller = new AbortController();
+  busy = true; stop = () => controller.abort();
+  input.readOnly = true; input.placeholder = "(Esc to stop)";
+  const waiting = startWaiting("Drafting");
+  let text = "", finish = null, failed = false;
+  try {
+    const response = await fetch("/api/draft", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind, messages, project: project?.key ?? null }), signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(await problem(response));
+    for await (const event of readLines(response)) {
+      if (event.text) text += event.text;
+      if (event.finish) finish = event.finish;
+      if (event.error) { warn(event.error); failed = true; }
+    }
+    if (!failed && finish === "length") { stopped("Stopped at the length limit"); failed = true; }
+    else if (!failed && !text.trim()) { warn("The expert wrote nothing."); failed = true; }
+  } catch (error) {
+    failed = true;
+    if (error.name === "AbortError") stopped("Stopped");
+    else warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  } finally {
+    waiting.stop();
+    busy = false; stop = null;
+    release();
+    input.focus();
+  }
+  return failed ? null : text;
+}
+// a session note or handoff: drafted, shown, then saved
+async function writeNote(kind, done) {
+  if (!messages.length) { note("There is nothing in this chat to write down yet."); return; }
+  const text = await draftText(kind);
+  if (text === null) return;
+  render(add("", "llth md", "LLTH"), text);
+  log.scrollTop = log.scrollHeight;
+  const covered = messages.length;
+  const what = kind === "note" ? "session note" : "handoff";
+  await create("/api/note", { kind, text, project: project?.key ?? null },
+    a => a.replaces ? `Replaces the ${what} ${a.path}` : `New ${what} ${a.path}`,
+    answer => { if (kind === "note") noted = covered; done?.(answer); });
+}
+function clearChat() {                          // offers a session note first (ADR-007 §3)
+  if (messages.length <= noted) { start(); return; }
+  const write = () => {
+    release();
+    writeNote("note", answer => { start(); note(`Saved ${answer.saved}`); });
+  };
+  if (confirmSetting === "auto") { write(); return; }
+  hold(write, () => { release(); start(); }, "(Enter to save a note first, Esc to skip)");
+  announce("Press Enter to save a note first, or Escape to skip.");
+}
 function setProject(chosen) {
   if (chosen?.key === project?.key) return;
   project = chosen;
@@ -624,12 +684,12 @@ async function* readLines(response) {
     for (const line of lines) if (line) yield JSON.parse(line);
   }
 }
-function startWaiting() {                       // "Thinking… 42 s (Esc to stop)", until the answer starts
+function startWaiting(doing = "Thinking") {     // "Thinking… 42 s (Esc to stop)", until the answer starts
   const body = add("", "wait"), line = body.parentElement;
   line.setAttribute("aria-hidden", "true");
-  const told = document.createElement("div"); told.className = "sr-only"; told.textContent = "Thinking."; log.appendChild(told);
+  const told = document.createElement("div"); told.className = "sr-only"; told.textContent = `${doing}.`; log.appendChild(told);
   let seconds = 0;
-  const draw = () => { body.textContent = `Thinking… ${seconds} s (Esc to stop)`; log.scrollTop = log.scrollHeight; };
+  const draw = () => { body.textContent = `${doing}… ${seconds} s (Esc to stop)`; log.scrollTop = log.scrollHeight; };
   draw();
   const timer = setInterval(() => { seconds++; draw(); }, 1000);
   return { stop() { clearInterval(timer); line.remove(); } };
@@ -691,7 +751,7 @@ async function send(text) {
 // ---- a new conversation ----
 function start() {
   log.replaceChildren();
-  used = 0; tps = null; messages = [];
+  used = 0; tps = null; messages = []; noted = 0;
   add("What would you like to do today?", "llth", "LLTH");
   if (state) overview();
 }
@@ -756,7 +816,9 @@ function run(command) {
   }
   else if (command === "/project") chooseProject();
   else if (command === "/remember") input.value = "/remember ";     // the fact is typed after it
-  else if (command === "/clear") start();
+  else if (command === "/note") writeNote("note");
+  else if (command === "/handoff") writeNote("handoff");
+  else if (command === "/clear") clearChat();
   else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(15)} ${c.desc}`).join("\n"));
   else warn(`Unknown command ${command}. Type / to see the list.`);
 }
@@ -772,10 +834,10 @@ input.addEventListener("keydown", e => {
   if (pending) {                                // only the answer to the approval, and Tab
     if (e.key === "Tab") return;
     e.preventDefault();
-    const { approve } = pending;
+    const { approve, cancel } = pending;
     if (!approve || e.repeat) return;           // a held Enter must not approve
     if (e.key === "Enter") approve();
-    else if (e.key === "Escape") { release(); note("Cancelled. Nothing was saved."); }
+    else if (e.key === "Escape") cancel();
     return;
   }
   if (busy) {                                   // while a reply comes, only Esc (stop) and Tab work

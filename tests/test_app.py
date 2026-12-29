@@ -493,3 +493,33 @@ def test_another_project_rebuilds_the_start_block(
     assert ["About the flat." in s for s in systems] == [False, True, False]
     gone = client.post("/api/chat", json={"messages": [one], "project": "gone"})
     assert gone.status_code == 404
+
+
+def test_a_draft_uses_the_current_expert_at_low_effort(client, server_alive, replies):
+    said = [{"role": "user", "content": "hello"}]
+    body = {"kind": "note", "messages": said}
+    assert client.post("/api/draft", json=body).status_code == 200
+    expert, messages = replies[0]
+    assert (expert.name, expert.effort) == ("Writing", "low")
+    assert [m["role"] for m in messages] == ["system", "user", "user"]
+    assert messages[-1]["content"].startswith("Write a session note")
+    empty = client.post("/api/draft", json={"kind": "note", "messages": []})
+    assert empty.status_code == 422
+
+
+def test_a_new_handoff_is_saved_in_auto_but_a_replacement_asks(client):
+    body = {"kind": "handoff", "text": "# One\n\nText", "setting": "auto"}
+    path = "LLTH/handoffs/HANDOFF.md"
+    assert client.post("/api/note", json=body).json() == {"saved": path}
+    second = body | {"text": "# Two\n\nOther"}
+    answer = client.post("/api/note", json=second).json()
+    assert answer == {"approve": {"path": path, "replaces": True}}
+    assert "Text" in (app_module.DATA_ROOT / path).read_text(encoding="utf-8")
+    client.post("/api/note", json=second | {"approved": True})
+    assert "Other" in (app_module.DATA_ROOT / path).read_text(encoding="utf-8")
+    assert list(app_module.DATA_ROOT.glob("LLTH/trash/*/LLTH/handoffs/HANDOFF.md"))
+
+
+def test_a_note_for_a_project_that_is_gone_is_refused(client):
+    body = {"kind": "note", "text": "x", "setting": "auto", "project": "gone"}
+    assert client.post("/api/note", json=body).status_code == 409

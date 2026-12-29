@@ -24,6 +24,7 @@ SUBFOLDERS = (
 class Project:
     key: str  # the folder's name
     name: str  # as the user typed it
+    kind = 1  # of the change: a new file (ADR-007 §6)
 
     @property
     def path(self) -> str:
