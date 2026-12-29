@@ -118,12 +118,12 @@
   :root[data-a11y=on] #inputrow:focus-within, :root[data-highlight=always] #inputrow:focus-within { box-shadow: inset 0 0 0 1px var(--prompt-focus); }   /* shown only when needed (ADR-006 §7) */
   #input::placeholder { color: var(--dim); opacity: 1; font-size: .875rem; }
 
-  #menu { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 100%; display: none; margin-bottom: .4rem; padding: .3rem 0; background: var(--menu-bg); border: 1px solid var(--line); border-radius: .5rem; }
+  #menu { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 100%; display: none; margin-bottom: .4rem; max-height: 60vh; overflow-y: auto; padding: .3rem 0; background: var(--menu-bg); border: 1px solid var(--line); border-radius: .5rem; }
   #menu .head { padding: .3rem 1rem; color: var(--heading); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
   #menu [role=option] { display: flex; align-items: center; gap: 1rem; min-height: 2.75rem; padding: .25rem 1rem; cursor: pointer; }
   #menu .esc { padding: .4rem 1rem .15rem; color: var(--esc); font-size: .8rem; }
   #menu .mark { width: 1ch; flex: none; }
-  #menu .name { width: 10rem; flex: none; color: var(--menu-name); font-weight: 700; }
+  #menu .name { min-width: 10rem; flex: none; color: var(--menu-name); font-weight: 700; }
   #menu .desc { color: var(--dim); }
   #menu [aria-selected=true] { background: var(--sel); }
   #menu [aria-selected=true] .name, #menu [aria-selected=true] .desc, #menu [aria-selected=true] .mark { color: var(--sel-text); }
@@ -175,6 +175,7 @@ const PLACEHOLDER = input.placeholder;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastWarning = null;            // so that a repeated problem is shown once
 let confirmSetting = "ask";        // for this session: the open page (ADR-007 §6)
+let project = null;                // {key, name}, for this session
 let pending = null;                // a change being sent, or waiting for approval
 
 // ---- log ----
@@ -196,7 +197,7 @@ const stopped = text => add("! " + text, "warn");
 function announce(text) {                       // for screen readers only
   const d = document.createElement("div"); d.className = "sr-only"; d.textContent = text; log.appendChild(d);
 }
-const HEADS = { expert: "Choose an expert", a11y: "Accessibility", confirm: "Confirm" };
+const HEADS = { expert: "Choose an expert", a11y: "Accessibility", confirm: "Confirm", project: "Project" };
 const CONFIRM = [
   { name: "ask",  desc: "Ask before every change",               spoken: "manual" },
   { name: "auto", desc: "Change without asking, within your limits", spoken: "automatic" },
@@ -212,6 +213,7 @@ const COMMANDS = [
   { name: "/help",  desc: "Show the commands" },
   { name: "/remember", desc: "Save a fact: /remember <fact>" },
   { name: "/confirm",  desc: "Ask before changes, or not" },
+  { name: "/project",  desc: "Choose or start a project" },
   { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
@@ -424,6 +426,11 @@ function overview() {
   const confirm = document.createElement("span"); confirm.append(span("lab", "Confirm: "), span("model", confirmSetting));
   const mode = document.createElement("span");
   mode.append(span("lab", "Mode: "), span("model", state.experts.find(e => e.key === state.current).name));
+  if (project) {
+    const named = document.createElement("span");
+    named.append(span("lab", "Project: "), span("model", project.name));
+    end.append(named);
+  }
   end.append(confirm, mode);
   const parts = [context, meter];
   if (tps) parts.push(span("tps", `${Math.round(tps)} tokens per second`));
@@ -501,27 +508,55 @@ function release() {
   input.readOnly = Boolean(state?.loading);
   input.placeholder = PLACEHOLDER;
 }
-async function remember(fact, approved = false) {
+// creates a file: shows it first if approval is needed (ADR-006 §6)
+async function create(url, fields, line, done, approved = false) {
   hold(null);
   try {
-    const response = await fetch("/api/remember", {
+    const response = await fetch(url, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fact, setting: confirmSetting, approved }),
+      body: JSON.stringify({ ...fields, setting: confirmSetting, approved }),
     });
     if (response.status === 409) { note(await problem(response)); release(); return; }
     if (!response.ok) throw new Error(await problem(response));
     const answer = await response.json();
     if (answer.approve) {
-      note(`New memory ${answer.approve.path}: ${answer.approve.fact}`);
+      note(line(answer.approve));
       announce("Press Enter to approve, or Escape to cancel.");
-      hold(() => remember(fact, true));
+      hold(() => create(url, fields, line, done, true));
       return;
     }
     note(`Saved ${answer.saved}`);
+    done?.(answer);
   } catch (error) {
     warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
   }
   release();
+}
+
+const remember = fact => create("/api/remember", { fact }, a => `New memory ${a.path}: ${a.fact}`);
+const newProject = name => create("/api/project", { name }, a => `New project ${a.path}: ${a.name}`,
+  answer => setProject(answer.project));
+function setProject(chosen) {
+  if (chosen?.key === project?.key) return;
+  project = chosen;
+  announce(project ? `Project: ${project.name}.` : "No project.");
+  if (state) overview();
+}
+async function chooseProject() {
+  hold(null);
+  try {
+    const response = await fetch("/api/projects");
+    if (!response.ok) throw new Error(await problem(response));
+    const items = (await response.json()).map(p => ({ ...p, desc: "", chosen: p }));
+    items.push({ name: "No project", desc: "", chosen: null }, { name: "New project", desc: "Type its name", fresh: true });
+    for (const item of items) item.note = !item.fresh && item.chosen?.key === project?.key ? "(current)" : "";
+    release();
+    sel = items.findIndex(item => item.note);
+    showMenu("project", items);
+  } catch (error) {
+    release();
+    warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  }
 }
 
 // ---- the load line: "Loading Coding [bar] 9 s of about 14 s" ----
@@ -617,7 +652,7 @@ async function send(text) {
   try {
     const response = await fetch("/api/chat", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages }), signal: controller.signal,
+      body: JSON.stringify({ messages, project: project?.key ?? null }), signal: controller.signal,
     });
     if (!response.ok) throw new Error(await problem(response));
     for await (const event of readLines(response)) {
@@ -682,6 +717,7 @@ function showMenu(mode, items) {
   const esc = span("esc", "Press Esc to close"); esc.setAttribute("aria-hidden", "true"); menu.appendChild(esc);
   menu.setAttribute("aria-description", "Press Escape to close");
   menu.style.display = "block";
+  $("opt-" + sel).scrollIntoView({ block: "nearest" });
   input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-activedescendant", "opt-" + sel);
 }
 function hideMenu() {
@@ -692,6 +728,11 @@ function choose() {
   const item = menuItems[sel];
   if (!item) return;
   if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
+  else if (menuMode === "project") {
+    hideMenu();
+    if (item.fresh) input.value = "/project ";               // the name is typed after it
+    else { input.value = ""; setProject(item.chosen); }
+  }
   else if (menuMode === "confirm") { hideMenu(); input.value = ""; setConfirm(item); }
   else if (menuMode === "expert") { hideMenu(); input.value = ""; selectExpert(item.key); }
   else if (menuMode === "a11y") { hideMenu(); input.value = ""; toggleAccessibility(item); }
@@ -713,6 +754,7 @@ function run(command) {
     sel = CONFIRM.findIndex(item => item.name === confirmSetting);
     showMenu("confirm", confirmItems());
   }
+  else if (command === "/project") chooseProject();
   else if (command === "/remember") input.value = "/remember ";     // the fact is typed after it
   else if (command === "/clear") start();
   else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(15)} ${c.desc}`).join("\n"));
@@ -749,8 +791,8 @@ input.addEventListener("keydown", e => {
   }
   if (e.key === "Enter") {
     const value = input.value.trim();
-    const fact = value.match(/^\/remember\s+(.+)$/i)?.[1];       // the fact keeps its capitals
-    if (fact) { input.value = ""; hideMenu(); remember(fact); }
+    const [, command, words] = value.match(/^\/(remember|project)\s+(.+)$/i) || [];    // words keep their capitals
+    if (words) { input.value = ""; hideMenu(); (command.toLowerCase() === "remember" ? remember : newProject)(words); }
     else if (value.startsWith("/")) { input.value = ""; run(value.toLowerCase()); }
     else if (value) { input.value = ""; send(value); }
   }

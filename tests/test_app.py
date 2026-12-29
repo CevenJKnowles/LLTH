@@ -407,7 +407,7 @@ def test_a_memory_that_cannot_be_written_is_reported(client):
     (app_module.DATA_ROOT / "LLTH" / "memory").write_text("not a folder")
     answer = remember(client, setting="auto")
     assert answer.status_code == 500
-    assert answer.json()["detail"].startswith("The memory could not be saved")
+    assert answer.json()["detail"].startswith("Not saved: ")
 
 
 def test_another_web_page_cannot_save_a_memory(client):
@@ -459,3 +459,37 @@ def test_a_long_start_block_is_warned_about_once_and_sent_whole(
     if warned:
         assert "1001 tokens" in first[0]["warning"]
         assert "LLTH/memory/index.md" in first[0]["warning"]
+
+
+def test_a_project_is_created_after_approval_and_listed(client):
+    body = {"name": "Rent dispute", "setting": "ask"}
+    path = "user/projects/rent-dispute"
+    answer = client.post("/api/project", json=body).json()
+    assert answer == {"approve": {"path": path, "name": "Rent dispute"}}
+    assert client.get("/api/projects").json() == []
+    assert client.post("/api/project", json=body | {"approved": True}).json() == {
+        "saved": f"{path}/PROJECT.md",
+        "project": {"key": "rent-dispute", "name": "Rent dispute"},
+    }
+    listed = [{"key": "rent-dispute", "name": "Rent dispute"}]
+    assert client.get("/api/projects").json() == listed
+    assert client.post("/api/project", json=body).status_code == 409
+
+
+def test_another_project_rebuilds_the_start_block(
+    client, server_alive, replies, monkeypatch
+):
+    async def short(_settings, _text):
+        return 5
+
+    monkeypatch.setattr(app_module, "count_tokens", short)
+    client.post("/api/project", json={"name": "flat", "setting": "auto"})
+    about = app_module.DATA_ROOT / "user" / "projects" / "flat" / "PROJECT.md"
+    about.write_text("About the flat.")
+    one = {"role": "user", "content": "hello"}
+    for project, messages in ((None, [one]), ("flat", [one, one]), (None, [one, one])):
+        client.post("/api/chat", json={"messages": messages, "project": project})
+    systems = [sent[0]["content"] for _, sent in replies]
+    assert ["About the flat." in s for s in systems] == [False, True, False]
+    gone = client.post("/api/chat", json={"messages": [one], "project": "gone"})
+    assert gone.status_code == 404

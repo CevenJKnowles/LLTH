@@ -4,7 +4,7 @@ import json
 import subprocess
 import threading
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date
@@ -15,16 +15,10 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
+from llth import memory, projects
 from llth.chat import count_tokens, stream_reply
 from llth.experts import Expert, load_experts, load_identity, system_message
-from llth.memory import (
-    TOKEN_LIMIT,
-    MemoryRefused,
-    StartBlock,
-    draft,
-    save,
-    start_block,
-)
+from llth.memory import TOKEN_LIMIT, Refused, StartBlock, start_block
 from llth.paths import DATA_ROOT, EXPERTS_DIR, STATIC_DIR
 from llth.servers import (
     ServerSettings,
@@ -60,6 +54,7 @@ class State:
     spelling: str = "british"
     reach: ConfirmReach = field(default_factory=lambda: ConfirmReach("new", "new"))
     start_block: StartBlock | None = None  # of the conversation in progress
+    warned: bool = False  # that the start block is long, in this conversation
 
 
 @cache
@@ -237,38 +232,77 @@ def set_accessibility(
     return get_state() | warning
 
 
-class Remember(BaseModel):
-    fact: str
+def make_new_file(
+    request: "Approval", reach: str, draft: Callable, save: Callable
+) -> dict:
+    """Create what draft describes, or first show it and wait for approval."""
+    try:
+        item = draft()
+        new_file = 1  # the kind of change (ADR-007 §6)
+        ask = needs_approval(request.setting, reach, new_file)
+        if ask and not request.approved:
+            return {"approve": item.shown}
+        save(item)
+    except Refused as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except (StorageError, OSError) as error:
+        raise HTTPException(status_code=500, detail=f"Not saved: {error}") from error
+    return {"saved": item.path}
+
+
+class Approval(BaseModel):
     setting: Literal["ask", "auto"]
     approved: bool = False
+
+
+class Remember(Approval):
+    fact: str
+
+
+class NewProject(Approval):
+    name: str
 
 
 @app.post("/api/remember")
 def remember(request: Remember) -> dict:
     """Save a memory, or first say what would be saved and wait for approval."""
-    state = current_state()
     storage = Storage(DATA_ROOT)
-    try:
-        memory = draft(storage, request.fact, date.today())
-        new_file = 1  # the kind of change (ADR-007 §6)
-        ask = needs_approval(request.setting, state.reach.memory, new_file)
-        if ask and not request.approved:
-            return {"approve": {"path": memory.path, "fact": memory.fact}}
-        save(storage, memory)
-    except MemoryRefused as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
-    except (StorageError, OSError) as error:
-        detail = f"The memory could not be saved: {error}"
-        raise HTTPException(status_code=500, detail=detail) from error
-    return {"saved": memory.path}
+    return make_new_file(
+        request,
+        current_state().reach.memory,
+        lambda: memory.draft(storage, request.fact, date.today()),
+        lambda item: memory.save(storage, item),
+    )
+
+
+@app.get("/api/projects")
+def get_projects() -> list[dict]:
+    return [asdict(p) for p in projects.list_projects(Storage(DATA_ROOT))]
+
+
+@app.post("/api/project")
+def new_project(request: NewProject) -> dict:
+    """Create a project, or first say what would be created and wait for approval."""
+    storage = Storage(DATA_ROOT)
+    answer = make_new_file(
+        request,
+        current_state().reach.documents,
+        lambda: projects.draft(storage, request.name),
+        lambda item: projects.create(storage, item, date.today()),
+    )
+    if "saved" in answer:
+        key = answer["saved"].split("/")[-2]
+        answer["project"] = {"key": key, "name": " ".join(request.name.split())}
+    return answer
 
 
 async def warn_if_long(
-    settings: ServerSettings, block: StartBlock, events: AsyncIterator[dict]
+    state: State, block: StartBlock, events: AsyncIterator[dict]
 ) -> AsyncIterator[dict]:
     """The reply's events, after a warning if the start block is over its limit."""
-    size = await count_tokens(settings, block.text)
+    size = await count_tokens(state.settings, block.text)
     if size and size > TOKEN_LIMIT:
+        state.warned = True
         yield {
             "warning": f"What LLTH reads at the start is {size} tokens, over the "
             f"limit of {TOKEN_LIMIT}. The longest part is {block.largest}."
@@ -278,7 +312,10 @@ async def warn_if_long(
 
 
 @app.post("/api/chat")
-def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse:
+def chat(
+    messages: Annotated[list[dict], Body(embed=True)],
+    project: Annotated[str | None, Body()] = None,
+) -> StreamingResponse:
     """Stream the reply to the conversation, one JSON object per line."""
     state = current_state()
     if not messages:
@@ -288,20 +325,28 @@ def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse
     if not server_running():
         raise HTTPException(status_code=503, detail="No model server is running.")
     expert = state.experts[state.current]
-    # built for the first message of a conversation and kept for the rest of it
+    # built for the first message of a conversation, and again for another project
     new = len(messages) == 1
-    if new or state.start_block is None:
+    block = state.start_block
+    build = new or block is None or block.project != project
+    if build:
         try:
-            state.start_block = start_block(Storage(DATA_ROOT))
+            storage = Storage(DATA_ROOT)
+            if project:
+                projects.check_project(storage, project)
+            block = state.start_block = start_block(storage, project)
+        except Refused as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
         except (StorageError, OSError) as error:
             detail = f"The saved files could not be read: {error}"
             raise HTTPException(status_code=500, detail=detail) from error
-    block = state.start_block
+    if new:
+        state.warned = False
     system = system_message(
         state.identity, state.spelling, expert.instructions, block.text
     )
     messages = [{"role": "system", "content": system}, *messages]
     events = stream_reply(state.settings, expert, messages)
-    if new and block.text:
-        events = warn_if_long(state.settings, block, events)
+    if build and block.text and not state.warned:
+        events = warn_if_long(state, block, events)
     return StreamingResponse(to_lines(events), media_type="application/x-ndjson")

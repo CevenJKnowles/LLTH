@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from llth.memory import INDEX, MemoryRefused, draft, save, start_block
+from llth.memory import INDEX, Refused, draft, save, start_block
 from llth.storage import Storage
 
 TODAY = date(2026, 12, 30)
@@ -70,14 +70,14 @@ def test_a_name_stays_a_safe_file_name(storage, fact, name):
 
 def test_the_same_fact_is_refused_but_a_part_of_it_is_not(storage):
     remember(storage, "Tea without milk")
-    with pytest.raises(MemoryRefused, match="Already remembered: .*tea-without"):
+    with pytest.raises(Refused, match="Already remembered: .*tea-without"):
         draft(storage, " Tea  without milk ", TODAY)
     assert remember(storage, "Tea").endswith("/tea.md")
 
 
 @pytest.mark.parametrize("fact", ["", "   \n "])
 def test_an_empty_fact_is_refused(storage, fact):
-    with pytest.raises(MemoryRefused, match="nothing"):
+    with pytest.raises(Refused, match="nothing"):
         draft(storage, fact, TODAY)
 
 

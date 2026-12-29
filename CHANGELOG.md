@@ -7,6 +7,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 ### Added
 
 - **`/remember` and `/confirm`** (ADR-007 §3 and §6): `/remember <fact>` saves a memory and its index line without calling a model, after your approval in `ask`, the setting of every new session. `/confirm` switches to `auto`.
+- **`/project`** (ADR-007 §3): choose a project, or start one by typing `/project <name>`, after your approval in `ask`. With a project chosen, the experts read its `PROJECT.md` and handoff, and the bottom line names it.
 - **The experts read what is saved** (ADR-007 §3): at the start of a conversation they get the preference files, the memory index and the handoff, when these have content. Over 1,000 tokens LLTH warns, names the longest file and still sends everything.
 - **`/accessibility`** (ADR-006 §7): always show the box round the prompt, and high-contrast colours from the same palette, which also apply when the system asks for more contrast. Both are kept in `state.json`. No accessibility conformance is claimed.
 - **Replies are shown formatted** (ADR-006 §2a): headings, lists, emphasis, inline code, code blocks and tables, also while a reply streams. Other syntax and the user's own messages are shown as written.
