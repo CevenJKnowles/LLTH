@@ -48,9 +48,11 @@ def load_identity() -> str:
     return (EXPERTS_DIR / "identity.txt").read_text(encoding="utf-8").strip()
 
 
-def system_message(identity: str, spelling: str, instructions: str) -> str:
-    """The identity text, the spelling lines and the expert's instructions."""
+def system_message(
+    identity: str, spelling: str, instructions: str, start_block: str = ""
+) -> str:
+    """The identity text, the spelling lines, the instructions and the start block."""
     spelling_lines = f"{SPELLING_LINES[spelling]} {CODE_SPELLING_LINE}"
     return "\n\n".join(
-        part for part in (identity, spelling_lines, instructions) if part
+        part for part in (identity, spelling_lines, instructions, start_block) if part
     )

@@ -1,4 +1,4 @@
-"""Builds a memory from the user's words and saves it (ADR-007 §3); no model."""
+"""Saves memories and builds the start block (ADR-007 §3); no model is called."""
 
 import json
 import re
@@ -9,6 +9,15 @@ from llth.storage import Storage
 
 FOLDER = "LLTH/memory"
 INDEX = f"{FOLDER}/index.md"
+TOKEN_LIMIT = 1000  # of the start block
+# the start block: each file and the heading over it, in order
+START_FILES = (
+    ("user/preferences/about-me.md", "About the user"),
+    ("user/preferences/style.md", "The user's style"),
+    ("user/preferences/defaults.md", "The user's defaults"),
+    (INDEX, "Memories"),
+    ("LLTH/handoffs/HANDOFF.md", "Handoff from earlier work"),
+)
 
 
 class MemoryRefused(ValueError):
@@ -61,3 +70,27 @@ def save(storage: Storage, memory: Memory) -> None:
     before = index.read_bytes() if index.is_file() else b""
     gap = "\n" if before and not before.endswith(b"\n") else ""  # edited by hand
     storage.append(INDEX, gap + memory.index_line)
+
+
+@dataclass(frozen=True)
+class StartBlock:
+    text: str  # empty when no file has anything to say
+    largest: str  # the path of the longest part
+
+
+def body(text: str) -> str:
+    """A file without its frontmatter."""
+    return re.sub(r"\A---\n.*?^---$", "", text, flags=re.DOTALL | re.MULTILINE).strip()
+
+
+def start_block(storage: Storage) -> StartBlock:
+    """What every expert reads at the start of a conversation."""
+    parts = {}
+    for name, heading in START_FILES:
+        path = storage.resolve(name)
+        if not path.is_file():
+            continue
+        if text := body(path.read_text(encoding="utf-8-sig", errors="replace")):
+            parts[name] = f"## {heading}\n\n{text}"
+    largest = max(parts, key=lambda name: len(parts[name]), default="")
+    return StartBlock("\n\n".join(parts.values()), largest)

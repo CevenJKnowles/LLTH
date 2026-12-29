@@ -626,6 +626,7 @@ async function send(text) {
         if (!REDUCED) { waiting.stop(); show(); }
       }
       if (event.finish) finish = event.finish;
+      if (event.warning) warn(event.warning);
       if (event.error) { warn(event.error); failed = true; }
       if (event.usage) {
         used = event.usage.prompt_tokens + event.usage.completion_tokens;

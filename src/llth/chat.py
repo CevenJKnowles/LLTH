@@ -12,6 +12,18 @@ from llth.thinking import Splitter
 USAGE_KEYS = ("prompt_tokens", "completion_tokens")
 
 
+async def count_tokens(settings: ServerSettings, text: str) -> int | None:
+    """The length of text in the running model's tokens; None if it cannot say."""
+    url = f"http://127.0.0.1:{settings.port}/tokenize"
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.post(url, json={"content": text})
+            response.raise_for_status()
+            return len(response.json()["tokens"])
+    except (httpx.HTTPError, ValueError, KeyError):
+        return None
+
+
 async def stream_reply(
     settings: ServerSettings, expert: Expert, messages: list[dict]
 ) -> AsyncIterator[dict]:

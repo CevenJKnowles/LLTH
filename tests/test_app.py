@@ -417,3 +417,45 @@ def test_another_web_page_cannot_save_a_memory(client):
         answer = client.post("/api/remember", content=body, headers=headers)
         assert answer.status_code == 422
     assert memories() == []
+
+
+def ask(client, *contents):
+    messages = [{"role": "user", "content": content} for content in contents]
+    answer = client.post("/api/chat", json={"messages": messages})
+    return [json.loads(line) for line in answer.text.splitlines()]
+
+
+def test_the_start_block_is_built_once_for_a_conversation(
+    client, server_alive, replies, monkeypatch
+):
+    async def short(_settings, _text):
+        return 5
+
+    monkeypatch.setattr(app_module, "count_tokens", short)
+    remember(client, fact="first fact", setting="auto")
+    ask(client, "hello")
+    remember(client, fact="second fact", setting="auto")
+    ask(client, "hello", "again")
+    ask(client, "a new chat")
+    systems = [messages[0]["content"] for _, messages in replies]
+    assert systems[0].endswith("- [first-fact](first-fact.md): first fact")
+    assert systems[1] == systems[0]
+    assert systems[2].endswith("- [second-fact](second-fact.md): second fact")
+
+
+@pytest.mark.parametrize("size, warned", [(1000, False), (1001, True), (None, False)])
+def test_a_long_start_block_is_warned_about_once_and_sent_whole(
+    client, server_alive, replies, monkeypatch, size, warned
+):
+    async def count(_settings, _text):
+        return size
+
+    monkeypatch.setattr(app_module, "count_tokens", count)
+    remember(client, setting="auto")
+    first, second = ask(client, "hello"), ask(client, "hello", "again")
+    assert ("warning" in first[0]) is warned
+    assert not any("warning" in event for event in second)
+    assert "Rent is due" in replies[0][1][0]["content"]
+    if warned:
+        assert "1001 tokens" in first[0]["warning"]
+        assert "LLTH/memory/index.md" in first[0]["warning"]

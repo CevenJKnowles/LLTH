@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from llth.memory import INDEX, MemoryRefused, draft, save
+from llth.memory import INDEX, MemoryRefused, draft, save, start_block
 from llth.storage import Storage
 
 TODAY = date(2026, 12, 30)
@@ -87,3 +87,31 @@ def test_an_index_edited_by_hand_keeps_its_lines_apart(storage):
     index.write_text("my own line", encoding="utf-8")
     remember(storage, "a fact")
     assert read(storage, INDEX) == "my own line\n- [a-fact](a-fact.md): a fact\n"
+
+
+def write(storage, path, text, encoding="utf-8"):
+    target = storage.root / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding=encoding)
+
+
+def test_with_nothing_saved_the_start_block_is_empty(storage):
+    assert start_block(storage).text == ""
+    write(storage, "user/preferences/about-me.md", "  \n")
+    write(storage, "user/preferences/style.md", "---\nname: x\n---\n")
+    assert start_block(storage).text == ""
+
+
+def test_the_start_block_has_each_file_under_its_heading_in_order(storage):
+    write(storage, "LLTH/handoffs/HANDOFF.md", "---\ntitle: t\n---\n\nNext: x")
+    remember(storage, "a fact")
+    write(storage, "user/preferences/defaults.md", "Euros.\n\n---\n\nKilometres.")
+    write(storage, "user/preferences/about-me.md", "I am a designer.", "utf-8-sig")
+    block = start_block(storage)
+    assert block.text == (
+        "## About the user\n\nI am a designer.\n\n"
+        "## The user's defaults\n\nEuros.\n\n---\n\nKilometres.\n\n"
+        "## Memories\n\n- [a-fact](a-fact.md): a fact\n\n"
+        "## Handoff from earlier work\n\nNext: x"
+    )
+    assert block.largest == "user/preferences/defaults.md"

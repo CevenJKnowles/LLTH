@@ -15,9 +15,16 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from llth.chat import stream_reply
+from llth.chat import count_tokens, stream_reply
 from llth.experts import Expert, load_experts, load_identity, system_message
-from llth.memory import MemoryRefused, draft, save
+from llth.memory import (
+    TOKEN_LIMIT,
+    MemoryRefused,
+    StartBlock,
+    draft,
+    save,
+    start_block,
+)
 from llth.paths import DATA_ROOT, EXPERTS_DIR, STATIC_DIR
 from llth.servers import (
     ServerSettings,
@@ -52,6 +59,7 @@ class State:
     identity: str = ""
     spelling: str = "british"
     reach: ConfirmReach = field(default_factory=lambda: ConfirmReach("new", "new"))
+    start_block: StartBlock | None = None  # of the conversation in progress
 
 
 @cache
@@ -255,6 +263,20 @@ def remember(request: Remember) -> dict:
     return {"saved": memory.path}
 
 
+async def warn_if_long(
+    settings: ServerSettings, block: StartBlock, events: AsyncIterator[dict]
+) -> AsyncIterator[dict]:
+    """The reply's events, after a warning if the start block is over its limit."""
+    size = await count_tokens(settings, block.text)
+    if size and size > TOKEN_LIMIT:
+        yield {
+            "warning": f"What LLTH reads at the start is {size} tokens, over the "
+            f"limit of {TOKEN_LIMIT}. The longest part is {block.largest}."
+        }
+    async for event in events:
+        yield event
+
+
 @app.post("/api/chat")
 def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse:
     """Stream the reply to the conversation, one JSON object per line."""
@@ -266,7 +288,20 @@ def chat(messages: Annotated[list[dict], Body(embed=True)]) -> StreamingResponse
     if not server_running():
         raise HTTPException(status_code=503, detail="No model server is running.")
     expert = state.experts[state.current]
-    system = system_message(state.identity, state.spelling, expert.instructions)
+    # built for the first message of a conversation and kept for the rest of it
+    new = len(messages) == 1
+    if new or state.start_block is None:
+        try:
+            state.start_block = start_block(Storage(DATA_ROOT))
+        except (StorageError, OSError) as error:
+            detail = f"The saved files could not be read: {error}"
+            raise HTTPException(status_code=500, detail=detail) from error
+    block = state.start_block
+    system = system_message(
+        state.identity, state.spelling, expert.instructions, block.text
+    )
     messages = [{"role": "system", "content": system}, *messages]
     events = stream_reply(state.settings, expert, messages)
+    if new and block.text:
+        events = warn_if_long(state.settings, block, events)
     return StreamingResponse(to_lines(events), media_type="application/x-ndjson")
