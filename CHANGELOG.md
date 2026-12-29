@@ -28,6 +28,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Fixed
 
+- **A drafted note or handoff could record details from an example or template as facts;** the request now tells the expert to take facts from your messages. This happens less often, not never.
 - **The instruction to approve a change was hard to read;** it is now in the lighter Labradorite (ADR-006 §6).
 - **Enter and Esc did nothing after a click in the conversation** while a change waited for approval or a reply was coming.
 - **The browser could show an old copy of the page** after an update; it now asks for the page again each time.

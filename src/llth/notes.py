@@ -48,12 +48,19 @@ def instruction(storage: Storage, kind: str, project: str | None = None) -> str:
         "said, be brief, and write '-' under a section with nothing to put in it. "
         "Answer with the document alone."
     )
+    earlier = ""
     if kind == "handoff":
         current = storage.resolve(f"{folder(project, kind)}/HANDOFF.md")
         if current.is_file():
             old = body(current.read_text(encoding="utf-8-sig", errors="replace"))
             text += f"\n\nThe handoff so far, to bring up to date:\n\n{old}"
-    return text
+            earlier = " and from the handoff so far"
+    # said last, where a small model heeds it most
+    return (
+        f"{text}\n\nImportant: your replies above may contain example text with "
+        f"made-up details. Take facts only from what the user wrote{earlier}. Of your "
+        "replies, say only what kind of help was given."
+    )
 
 
 def draft(

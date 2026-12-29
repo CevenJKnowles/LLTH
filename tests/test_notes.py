@@ -50,7 +50,8 @@ def test_a_second_handoff_replaces_the_first_and_builds_on_it(storage):
     notes.save(storage, draft(storage, "handoff"))
     assert draft(storage, "handoff").kind == 2
     asked = notes.instruction(storage, "handoff")
-    assert asked.endswith("to bring up to date:\n\n## Asked\n\nA letter.")
+    assert "to bring up to date:\n\n## Asked\n\nA letter.\n\nImportant:" in asked
+    assert "and from the handoff so far" in asked
     assert "## State, ## Next, ## Open" in asked
     assert "A letter." not in notes.instruction(storage, "note")
 
