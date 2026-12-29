@@ -3,7 +3,7 @@ id: ADR-011
 title: Python Project Layout, Tooling and Dependencies
 type: adr
 status: amended
-version: v1.8
+version: v1.9
 canonical: true
 scope: llth
 audience:
@@ -35,7 +35,7 @@ provenance:
 
 ## Status
 
-Amended (v1.8)
+Amended (v1.9)
 
 ---
 
@@ -73,6 +73,7 @@ A `src/` layout keeps the package out of the working directory's import path, so
 | `chat.py` | Streams a reply from `llama-server`. |
 | `storage.py` | Carries out every change of the user's files under the root: the root guard, the trash, the log and the decision whether to ask (ADR-007 §6). |
 | `memory.py` | Builds a memory from the user's words and saves it through the storage layer, and builds the start block from the saved files (ADR-007 §3). No model is called. |
+| `projects.py` | Lists the projects and creates a new one through the storage layer (ADR-007 §2 and §3). |
 | `data_root.py` | Creates what is missing in the data folder: the folders, the preference files, `app.json` and `servers.json`, with the default contents of both (ADR-007 §2). Existing files stay unchanged. |
 | `thinking.py` | Separates the reasoning of a reply from its answer at the end-of-thinking marker (ADR-005 §3). |
 | `app.py` | The web app: routes and the state it keeps. |
@@ -186,3 +187,4 @@ The package declares a console script, `llth`, in `[project.scripts]` of `pyproj
 | v1.6 | 2026-12-29 | §1: the module table gains `data_root.py` (creates the data folder, ADR-007 §2), which `llth` runs when it starts, and the row of `experts.py` states its present job. |
 | v1.7 | 2026-12-30 | §1: the module table gains `memory.py` (memories, ADR-007 §3) (designer). |
 | v1.8 | 2026-12-30 | §1: `memory.py` also builds the start block (designer). |
+| v1.9 | 2026-12-30 | §1: the module table gains `projects.py` (ADR-007 §3) (designer). |
