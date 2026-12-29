@@ -130,6 +130,7 @@ def test_state_lists_the_experts_in_order(client):
         "loading": None,
         "context": None,
         "error": None,
+        "accessibility": {"always_highlight": False, "high_contrast": False},
     }
 
 
@@ -282,6 +283,32 @@ def test_a_failed_save_still_switches_and_warns(
     assert body["warning"] == "The choice could not be saved: Permission denied"
 
 
+def test_an_accessibility_choice_is_saved_and_reported(client, state):
+    state.saved = AppState("writing", Accessibility(high_contrast=True))
+    answer = client.post("/api/accessibility?key=always_highlight&on=true").json()
+    both = {"always_highlight": True, "high_contrast": True}
+    assert answer["accessibility"] == both
+    assert client.get("/api/state").json()["accessibility"] == both
+    assert load_state() == AppState("writing", Accessibility(True, True))
+    client.post("/api/accessibility?key=high_contrast&on=false")
+    assert load_state() == AppState("writing", Accessibility(always_highlight=True))
+
+
+@pytest.mark.parametrize("query", ["key=theme&on=true", "key=high_contrast&on=maybe"])
+def test_a_wrong_accessibility_request_is_refused(client, query):
+    assert client.post(f"/api/accessibility?{query}").status_code == 422
+    assert not (settings.SETTINGS_DIR / "state.json").exists()
+
+
+def test_a_choice_that_cannot_be_saved_warns_and_still_applies(
+    client, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(settings, "SETTINGS_DIR", tmp_path / "missing")
+    answer = client.post("/api/accessibility?key=high_contrast&on=true").json()
+    assert answer["warning"].startswith("The choice could not be saved")
+    assert answer["accessibility"]["high_contrast"] is True
+
+
 def test_saving_the_expert_keeps_the_accessibility_choices(client, state, server_alive):
     state.saved = AppState("writing", Accessibility(always_highlight=True))
     client.post("/api/mode", params={"key": "admin"})
@@ -343,3 +370,178 @@ def test_the_page_is_served(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "<title>LLTH</title>" in response.text
+
+
+def remember(client, **request):
+    body = {"fact": "Rent is due on the 3rd", "setting": "ask", **request}
+    return client.post("/api/remember", json=body)
+
+
+def memories():
+    return sorted(p.name for p in app_module.DATA_ROOT.glob("LLTH/memory/*.md"))
+
+
+def test_in_ask_nothing_is_written_before_approval(client):
+    answer = remember(client).json()
+    path = "LLTH/memory/rent-is-due-on-the.md"
+    assert answer == {"approve": {"path": path, "fact": "Rent is due on the 3rd"}}
+    assert memories() == []
+    assert remember(client, approved=True).json() == {"saved": path}
+    assert memories() == ["index.md", "rent-is-due-on-the.md"]
+
+
+def test_in_auto_a_new_memory_is_saved_at_once(client):
+    assert "saved" in remember(client, setting="auto").json()
+    assert memories() == ["index.md", "rent-is-due-on-the.md"]
+
+
+def test_a_repeated_memory_is_refused_with_the_reason(client):
+    remember(client, setting="auto")
+    answer = remember(client, setting="auto")
+    assert answer.status_code == 409
+    assert answer.json()["detail"].startswith("Already remembered")
+
+
+def test_a_memory_that_cannot_be_written_is_reported(client):
+    (app_module.DATA_ROOT / "LLTH").mkdir(parents=True)
+    (app_module.DATA_ROOT / "LLTH" / "memory").write_text("not a folder")
+    answer = remember(client, setting="auto")
+    assert answer.status_code == 500
+    assert answer.json()["detail"].startswith("Not done: ")
+
+
+def test_another_web_page_cannot_save_a_memory(client):
+    """A page elsewhere can send text without asking the browser first, not JSON."""
+    body = '{"fact": "planted", "setting": "auto"}'
+    for headers in ({"Content-Type": "text/plain"}, {}):
+        answer = client.post("/api/remember", content=body, headers=headers)
+        assert answer.status_code == 422
+    assert memories() == []
+
+
+def ask(client, *contents):
+    messages = [{"role": "user", "content": content} for content in contents]
+    answer = client.post("/api/chat", json={"messages": messages})
+    return [json.loads(line) for line in answer.text.splitlines()]
+
+
+def test_the_start_block_is_built_once_for_a_conversation(
+    client, server_alive, replies, monkeypatch
+):
+    async def short(_settings, _text):
+        return 5
+
+    monkeypatch.setattr(app_module, "count_tokens", short)
+    remember(client, fact="first fact", setting="auto")
+    ask(client, "hello")
+    remember(client, fact="second fact", setting="auto")
+    ask(client, "hello", "again")
+    ask(client, "a new chat")
+    systems = [messages[0]["content"] for _, messages in replies]
+    assert systems[0].endswith("- [first-fact](first-fact.md): first fact")
+    assert systems[1] == systems[0]
+    assert systems[2].endswith("- [second-fact](second-fact.md): second fact")
+
+
+@pytest.mark.parametrize("size, warned", [(1000, False), (1001, True), (None, False)])
+def test_a_long_start_block_is_warned_about_once_and_sent_whole(
+    client, server_alive, replies, monkeypatch, size, warned
+):
+    async def count(_settings, _text):
+        return size
+
+    monkeypatch.setattr(app_module, "count_tokens", count)
+    remember(client, setting="auto")
+    first, second = ask(client, "hello"), ask(client, "hello", "again")
+    assert ("warning" in first[0]) is warned
+    assert not any("warning" in event for event in second)
+    assert "Rent is due" in replies[0][1][0]["content"]
+    if warned:
+        assert "1001 tokens" in first[0]["warning"]
+        assert "LLTH/memory/index.md" in first[0]["warning"]
+
+
+def test_a_project_is_created_after_approval_and_listed(client):
+    body = {"name": "Rent dispute", "setting": "ask"}
+    path = "user/projects/rent-dispute"
+    answer = client.post("/api/project", json=body).json()
+    assert answer == {"approve": {"path": path, "name": "Rent dispute"}}
+    assert client.get("/api/projects").json() == []
+    assert client.post("/api/project", json=body | {"approved": True}).json() == {
+        "saved": f"{path}/PROJECT.md",
+        "project": {"key": "rent-dispute", "name": "Rent dispute"},
+    }
+    listed = [{"key": "rent-dispute", "name": "Rent dispute"}]
+    assert client.get("/api/projects").json() == listed
+    assert client.post("/api/project", json=body).status_code == 409
+
+
+def test_another_project_rebuilds_the_start_block(
+    client, server_alive, replies, monkeypatch
+):
+    async def short(_settings, _text):
+        return 5
+
+    monkeypatch.setattr(app_module, "count_tokens", short)
+    client.post("/api/project", json={"name": "flat", "setting": "auto"})
+    about = app_module.DATA_ROOT / "user" / "projects" / "flat" / "PROJECT.md"
+    about.write_text("About the flat.")
+    one = {"role": "user", "content": "hello"}
+    for project, messages in ((None, [one]), ("flat", [one, one]), (None, [one, one])):
+        client.post("/api/chat", json={"messages": messages, "project": project})
+    systems = [sent[0]["content"] for _, sent in replies]
+    assert ["About the flat." in s for s in systems] == [False, True, False]
+    gone = client.post("/api/chat", json={"messages": [one], "project": "gone"})
+    assert gone.status_code == 404
+
+
+def test_a_draft_uses_the_current_expert_at_low_effort(client, server_alive, replies):
+    said = [{"role": "user", "content": "hello"}]
+    body = {"kind": "note", "messages": said}
+    assert client.post("/api/draft", json=body).status_code == 200
+    expert, messages = replies[0]
+    assert (expert.name, expert.effort) == ("Writing", "low")
+    assert [m["role"] for m in messages] == ["system", "user", "user"]
+    assert messages[-1]["content"].startswith("Write a session note")
+    empty = client.post("/api/draft", json={"kind": "note", "messages": []})
+    assert empty.status_code == 422
+
+
+def test_a_new_handoff_is_saved_in_auto_but_a_replacement_asks(client):
+    body = {"kind": "handoff", "text": "# One\n\nText", "setting": "auto"}
+    path = "LLTH/handoffs/HANDOFF.md"
+    assert client.post("/api/note", json=body).json() == {"saved": path}
+    second = body | {"text": "# Two\n\nOther"}
+    answer = client.post("/api/note", json=second).json()
+    assert answer == {"approve": {"path": path, "replaces": True}}
+    assert "Text" in (app_module.DATA_ROOT / path).read_text(encoding="utf-8")
+    client.post("/api/note", json=second | {"approved": True})
+    assert "Other" in (app_module.DATA_ROOT / path).read_text(encoding="utf-8")
+    assert list(app_module.DATA_ROOT.glob("LLTH/trash/*/LLTH/handoffs/HANDOFF.md"))
+
+
+def test_a_note_for_a_project_that_is_gone_is_refused(client):
+    body = {"kind": "note", "text": "x", "setting": "auto", "project": "gone"}
+    assert client.post("/api/note", json=body).status_code == 409
+
+
+def test_a_delete_asks_even_in_auto_and_a_memory_move_too(client):
+    remember(client, setting="auto")
+    path = "LLTH/memory/rent-is-due-on-the.md"
+    body = {"path": path, "setting": "auto"}
+    shown = {"path": path, "destination": None, "replaces": False}
+    assert client.post("/api/file", json=body).json() == {"approve": shown}
+    assert (app_module.DATA_ROOT / path).exists()
+    move = body | {"folder": "LLTH/memory"}
+    assert client.post("/api/file", json=move).status_code == 409
+    assert client.post("/api/file", json=body | {"approved": True}).json() == {
+        "saved": path
+    }
+    assert not (app_module.DATA_ROOT / path).exists()
+    listed = client.get("/api/files?folder=LLTH/memory").json()
+    assert listed == {"folders": [], "files": ["index.md"]}
+    assert client.get("/api/files?folder=LLTH/settings").status_code == 404
+
+
+def test_the_browser_must_ask_again_for_the_page(client):
+    assert client.get("/").headers["cache-control"] == "no-cache"

@@ -67,6 +67,10 @@ class Storage:
         except KeyError:
             raise ValueError(f"unknown action: {action}") from None
 
+    def make_folder(self, relative: str) -> None:
+        """Create a folder if it is missing; the log records files, not folders."""
+        self.resolve(relative).mkdir(parents=True, exist_ok=True)
+
     def write(self, relative: str, text: str) -> Change:
         """Create the file, or overwrite it after copying the old one to the trash."""
         target = self.resolve(relative)

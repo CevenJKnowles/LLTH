@@ -3,7 +3,7 @@ id: ADR-007
 title: Storage and Memory, Directory Tree, Locations and Confirmation
 type: adr
 status: amended
-version: v1.21
+version: v1.24
 canonical: true
 scope: llth
 audience:
@@ -11,7 +11,7 @@ audience:
   - maintainer
   - operator
 created: "2026-11-07"
-updated: "2026-12-29"
+updated: "2026-12-30"
 tags:
   - llth
   - adr
@@ -37,7 +37,7 @@ provenance:
 
 ## Status
 
-Amended (v1.21)
+Amended (v1.24)
 
 ---
 
@@ -109,7 +109,7 @@ The two parts and the four user folders are the designer's; the folders below th
 - `user/preferences/` is what the user wrote about themselves (three plain files that every expert reads at the start of a session and the user can edit). `LLTH/memory/` is what LLTH noted on its own.
 - Notes and handoffs exist at two levels: inside a project (`notes/` and `HANDOFF.md`) and, for work outside any project, in `LLTH/sessions/` and `LLTH/handoffs/`.
 
-**Projects.** `/project` opens a menu of the projects under `user/projects/`, `No project` and `New project`. The choice holds for the session, and every session starts with no project. `New project` asks for a name and creates the project folder with its subfolders and a `PROJECT.md` (frontmatter `name` and `created`; the user writes the body); it is a change of kind 1 (§6). With a project set, notes, filed documents and exports go to that project; with none, they go to `LLTH/sessions/`, `LLTH/handoffs/` and `user/documents/`.
+**Projects.** `/project` opens a menu of the projects under `user/projects/`, `No project` and `New project`. The choice holds for the session, and every session starts with no project. `New project` asks for a name and creates the project folder with its subfolders and a `PROJECT.md` (frontmatter `name` and `created`; the user writes the body); it is a change of kind 1 (§6). The name is typed after `/project`; the folder is named by a slug of it, `PROJECT.md` keeps the name as typed, and a name already taken is refused. With a project set, notes, filed documents and exports go to that project; with none, they go to `LLTH/sessions/`, `LLTH/handoffs/` and `user/documents/`.
 
 **When they are written.** Only on the user's command, plus one offer at `/clear`:
 
@@ -121,15 +121,17 @@ The two parts and the four user folders are the designer's; the folders below th
 
 - `/clear` on a conversation that has no session note offers one first; the prompt shows `(Enter to save a note first, Esc to skip)`. Nothing is written when LLTH quits or when the browser tab closes.
 - The confirmation rules of §6 apply to each command. In `confirm_reach` (§5) the key `memory` covers memories, session notes and handoffs: with `new`, `/remember`, `/note` and the offer at `/clear` are written without asking and `/handoff` asks; with `change` or `all`, `/handoff` is written without asking as well.
-- `/delete` and `/move` (§6, way A) open a keyboard menu that browses the root and picks the file; `/move` then asks for the destination folder. A memory is removed with `/delete` on its file, and its line in `index.md` is removed in the same action.
+- `/delete` and `/move` (§6, way A) open a keyboard menu that browses the root and picks the file; `/move` then asks for the destination folder. A memory is removed with `/delete` on its file, and its line in `index.md` is removed in the same action; the line is also removed when `/move` takes a memory out of `LLTH/memory/`. `/move` puts a file only into an existing folder and does not rename it.
+
+**Drafts.** The current expert drafts a note or handoff at low reasoning effort. The draft cannot be edited before it is saved: Enter saves it and Esc discards it, and the file can be edited afterwards. Esc while the note of `/clear` is being drafted stops the draft and keeps the conversation. After a note is saved, `/clear` offers another only if the conversation has continued.
 
 **Formats.** These are the user's files, not documents of the repository, so they do not follow the documentation standard.
 
-- **A memory** is `LLTH/memory/<name>.md`, where `<name>` is a short slug of the text. Its frontmatter is `name`, `description` (the text as one line) and `created`, and its body is the fact. `index.md` has one line per memory: a list item with the `name` as a Markdown link to the file, then a colon and the `description`.
+- **A memory** is `LLTH/memory/<name>.md`, where `<name>` is a slug of the first five words of the text. A name already taken gets `-2`, `-3` and so on, so that no memory is overwritten; a fact already saved with the same text is refused with a note. Its frontmatter is `name`, `description` (the text as one line) and `created`, and its body is the fact. `index.md` has one line per memory: a list item with the `name` as a Markdown link to the file, then a colon and the `description`.
 - **A session note** is `<YYYY-MM-DD>-<HHMM>-<slug>.md`, with the slug taken from a title that the model proposes. Its frontmatter is `title`, `date`, `expert` and `project` (empty with no project), and its body has the sections Asked, Done, Decided and Open.
 - **A handoff** is `HANDOFF.md` with the same frontmatter and the sections State, Next and Open.
 
-**What the model receives.** At the start of a conversation, and again when `/project` changes, LLTH builds the start block from the three preference files, the memory index, and the current project's `PROJECT.md` and `HANDOFF.md` (with no project, `LLTH/handoffs/HANDOFF.md`). Its size counts in the Context figure. The limit is 1,000 tokens (an estimate, about 3% of the 34,816-token window, to be confirmed by measurement). Above it, LLTH warns and names the file that is too large; it never cuts text. Full memory files and notes join a conversation only when the user attaches them with `/open` (ADR-008 §6a). The start block is the last part of the system message of ADR-005 §3; when there is nothing to put in it, the message ends with the expert's instructions.
+**What the model receives.** At the start of a conversation, and again when `/project` changes, LLTH builds the start block from the three preference files, the memory index, and the current project's `PROJECT.md` and `HANDOFF.md` (with no project, `LLTH/handoffs/HANDOFF.md`). Its size counts in the Context figure. The limit is 1,000 tokens (an estimate, about 3% of the 34,816-token window, to be confirmed by measurement). The limit is fixed in the code, not a setting, and `llama-server`'s tokenizer counts the block. Above it, LLTH warns once in the conversation, names the largest file and sends the whole block; it never cuts text. Each file in the block has a short heading over it and is sent without its frontmatter. Full memory files and notes join a conversation only when the user attaches them with `/open` (ADR-008 §6a). The start block is the last part of the system message of ADR-005 §3; when there is nothing to put in it, the message ends with the expert's instructions.
 
 ### §4 Documents
 
@@ -183,13 +185,13 @@ The two parts and the four user folders are the designer's; the folders below th
 - **Moving** is kind 2. If the destination exists, that file goes to the trash first.
 - **The trash.** What LLTH replaces or deletes is moved to `LLTH/trash/<YYYY-MM-DD-HHMMSS>/<its original path under the root>`, so that no two items clash and a file is put back by moving it back. The first version has no undo command: the trash is the undo, and the user may empty it like any folder.
 - **The log.** Every change adds one line to `LLTH/logs/changes-<YYYY-MM>.log`, in plain text: the date and time, the action (`create`, `append`, `overwrite`, `move` or `delete`), the path under the root and, for a replaced or deleted file, the path of its copy in the trash. The log is written in every Confirm setting.
-- **Which reach applies.** The command that asks for a change says whether it concerns `memory` or `documents` (`/remember` says memory, `/save` says documents); the module does not infer it from the path. `ask` always asks. `auto` asks when the kind of change is beyond the reach that `app.json` sets for that domain.
+- **Which reach applies.** The command that asks for a change says whether it concerns `memory` or `documents` (`/remember` says memory, `/save` says documents); the module does not infer it from the path. `/delete` and `/move` go by the location of the file: under `LLTH/` it is memory, under `user/` it is documents. `ask` always asks. `auto` asks when the kind of change is beyond the reach that `app.json` sets for that domain.
 
-**The user decides, during a session, whether confirmations are manual or automatic.** The root rule, the log and the trash stay on in every setting: even when confirmations are automatic, a delete goes to the trash and leaves a line in the log. **The setting is shown clearly in the interface:** on the bottom line, with the label **"Confirm"** and the words `ask` and `auto`: `Confirm: ask`, `Confirm: auto`, beside `Mode:`. **A change of setting shows at once on the bottom line and adds a short line to the chat, `Confirm: auto`.** Screen readers are told the change in full words, "Confirmation: automatic", by that same chat line (a live region), so it is announced once and not twice. **While a change waits for approval, the prompt shows the instruction in Garnet, in the way "(Esc to stop)" is shown:** `(Enter to approve, Esc to cancel)`.
+**The user decides, during a session, whether confirmations are manual or automatic.** The root rule, the log and the trash stay on in every setting: even when confirmations are automatic, a delete goes to the trash and leaves a line in the log. **The setting is shown clearly in the interface:** on the bottom line, with the label **"Confirm"** and the words `ask` and `auto`: `Confirm: ask`, `Confirm: auto`, beside `Mode:`. **A change of setting shows at once on the bottom line and adds a short line to the chat, `Confirm: auto`.** Screen readers are told the change in full words, "Confirmation: automatic", by that same chat line (a live region), so it is announced once and not twice. **While a change waits for approval, the prompt shows the instruction in Labradorite** (ADR-006 §6): `(Enter to approve, Esc to cancel)`.
 
 **Planning (a future version).** Planning needs the model to propose changes (way B), which did not pass its probe on the K2 3.7B experts (`DOC-IMPL-018`; `DOC-IMPL-001` KI-027). It is not part of the first version, which has the settings `ask` and `auto`. The design is kept for the version that brings it. LLTH works out what it would do and shows a plan, listing the files it would create, change or delete. It changes nothing until the user approves. **The user chooses whether to carry out the whole plan or to go through it step by step.** If a step fails during a plan, LLTH stops at that step, leaves the rest undone and tells the user; anything already changed is in the trash and the log. After a plan has run, the setting stays "plan", ready for the next plan. In that version the bottom line gains `Confirm: plan`, screen readers hear "Confirmation: planning", and the prompt shows `(Enter to run all, S to go step by step, Esc to cancel)` for a plan and `(Enter to do this step, S to skip it, Esc to stop)` for each step.
 
-**Every session starts in manual, whatever was chosen at installation.** The user switches to automatic, and back to manual, from the prompt during the session (for example with a `/confirm` command), and a switch lasts only for that session. The installation choice does not set the starting setting; it sets how far automatic reaches.
+**Every session starts in manual, whatever was chosen at installation.** The user switches to automatic, and back to manual, from the prompt during the session (for example with a `/confirm` command), and a switch lasts only for that session. A session is the open page: a reload returns to manual, and `/clear` keeps the setting. The installation choice does not set the starting setting; it sets how far automatic reaches.
 
 ### §7 Backups and snapshots
 
@@ -276,3 +278,6 @@ Not pursued: the designer asked for a directory tree and readable files, and a d
 | v1.19 | 2026-12-19 | §6: how the code carries out a change: the root guard and the protected folders, write and append as kinds 1 and 2, a move as kind 2, the layout of the trash, the log, the caller naming memory or documents, and no undo command in the first version (designer). |
 | v1.20 | 2026-12-29 | The experts and what they are told leave the root for the program; code creates the root; `app.json` gains `spelling`; the start block is part of the system message of ADR-005 §3. |
 | v1.21 | 2026-12-29 | `LLTH/experts/` returns to the tree for the user's added or replacement experts, and the storage module refuses it. |
+| v1.22 | 2026-12-30 | §3: how a memory file is named and how a repeated fact is treated. §6: a session is the open page (designer). |
+| v1.23 | 2026-12-30 | §3: the start block's headings and limit, how a project is named, how notes and handoffs are drafted, what `/move` may do and when an index line is removed. §6: the domain of `/delete` and `/move` (designer). |
+| v1.24 | 2026-12-30 | §6: the instruction shown while a change waits for approval is in Labradorite, so that it is easy to read (designer). |

@@ -6,6 +6,13 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Added
 
+- **`/remember` and `/confirm`** (ADR-007 §3 and §6): `/remember <fact>` saves a memory and its index line without calling a model, after your approval in `ask`, the setting of every new session. `/confirm` switches to `auto`.
+- **`/project`** (ADR-007 §3): choose a project, or start one by typing `/project <name>`, after your approval in `ask`. With a project chosen, the experts read its `PROJECT.md` and handoff, and the bottom line names it.
+- **`/note` and `/handoff`** (ADR-007 §3): the current expert drafts a session note or handoff at low effort; it is shown, then saved after your approval or, in `auto`, within your limits. `/clear` offers a note first.
+- **`/delete` and `/move`** (ADR-007 §3): a keyboard menu browses the data folder. A deleted or replaced file goes to the trash, and a memory that is deleted or moved away leaves the index. Settings, experts, trash and logs are not listed.
+- **The experts read what is saved** (ADR-007 §3): at the start of a conversation they get the preference files, the memory index and the handoff, when these have content. Over 1,000 tokens LLTH warns, names the longest file and still sends everything.
+- **`/accessibility`** (ADR-006 §7): always show the box round the prompt, and high-contrast colours from the same palette, which also apply when the system asks for more contrast. Both are kept in `state.json`. No accessibility conformance is claimed.
+- **Replies are shown formatted** (ADR-006 §2a): headings, lists, emphasis, inline code, code blocks and tables, also while a reply streams. Other syntax and the user's own messages are shown as written.
 - **`llth` creates what is missing in the data folder** when it starts and names each file it creates: the folders, three empty preference files, `app.json` and `servers.json` (`src/llth/data_root.py`, ADR-007 §2). Existing files stay unchanged.
 - **A system message for every expert** (ADR-005 §3): the identity text, the spelling line and the expert's instructions. In a first test, Writing and Think brought up the identity text in some ordinary replies, and Writing, then at low effort, refused some tasks.
 - **The `spelling` setting in `app.json`** (`british`, `american` or `both`, ADR-007 §5). The key is required: an `app.json` without it stops LLTH with a message naming the key.
@@ -18,6 +25,13 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 - **Writing runs at medium effort** instead of low (ADR-005 §3).
 - **LLTH's experts are part of the program** (`src/llth/experts/`, ADR-005 §3), so a clone of the repository has them and an update can change them. The data folder holds only the user's own experts.
 - **The decisions behind these changes** are ADR-005 v1.10, ADR-007 v1.21 and ADR-011 v1.6, which also set out the Job Search expert. It is not built yet.
+
+### Fixed
+
+- **A drafted note or handoff could record details from an example or template as facts;** the request now tells the expert to take facts from your messages. This happens less often, not never.
+- **The instruction to approve a change was hard to read;** it is now in the lighter Labradorite (ADR-006 §6).
+- **Enter and Esc did nothing after a click in the conversation** while a change waited for approval or a reply was coming.
+- **The browser could show an old copy of the page** after an update; it now asks for the page again each time.
 
 ## [0.0.4] - 2026-12-24
 
