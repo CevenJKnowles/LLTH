@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.88
+version: v1.89
 canonical: true
 scope: llth
 audience:
@@ -82,7 +82,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-011 — Python Project Layout, Tooling and Dependencies**
   Path: `$LLTH_HOME/ADR/ADR-011-python-project-layout-tooling-and-dependencies.md`
-  Status: amended (v1.5 — `src/llth/` layout and the module table (`settings.py`, `thinking.py`, `storage.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
+  Status: amended (v1.6 — `src/llth/` layout and the module table (`settings.py`, `thinking.py`, `storage.py`, `data_root.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
 
 - **ADR-012 — Code Checks in Continuous Integration**
   Path: `$LLTH_HOME/ADR/ADR-012-code-checks-in-continuous-integration.md`
