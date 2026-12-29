@@ -3,7 +3,7 @@
   "name": "Writing",
   "order": 2,
   "server": "S1",
-  "effort": "low",
+  "effort": "medium",
   "description": "Letters, drafts, rewording",
   "instructions": "",
   "max_tokens": 4000

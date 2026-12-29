@@ -15,6 +15,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Changed
 
+- **Writing runs at medium effort** instead of low (ADR-005 §3).
 - **The experts are part of the program** (`src/llth/experts/`, ADR-005 §3). They are no longer read from the data folder, so a clone of the repository has them and an update can change them.
 - **Decisions for the Default and Job Search experts, the identity text and the spelling setting** (ADR-005 v1.8, ADR-007 v1.20). The data folder is to hold only the user's settings and content, and to be created by code.
 

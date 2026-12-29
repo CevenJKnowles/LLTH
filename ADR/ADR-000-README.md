@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.89
+version: v1.90
 canonical: true
 scope: llth
 audience:
@@ -58,7 +58,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-005 — Fleet Selection, Roles and Category Profiles**
   Path: `$LLTH_HOME/ADR/ADR-005-fleet-selection-roles-and-category-profiles.md`
-  Status: amended (v1.9 — experts the user can add or replace; Default and Job Search experts, expert files in the program, identity text; K2 3.7B steward and K2 MoVA specialist, no automatic routing; command `/mode`)
+  Status: amended (v1.10 — Writing at medium effort; experts the user can add or replace; Default and Job Search experts, expert files in the program, identity text; K2 3.7B steward and K2 MoVA specialist, no automatic routing; command `/mode`)
 
 - **ADR-006 — Interface, a Local Web Page with an Expert Menu**
   Path: `$LLTH_HOME/ADR/ADR-006-interface-local-web-page-and-expert-menu.md`

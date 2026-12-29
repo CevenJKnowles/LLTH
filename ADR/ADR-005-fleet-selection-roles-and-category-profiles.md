@@ -3,7 +3,7 @@ id: ADR-005
 title: Fleet Selection, Roles and Category Profiles
 type: adr
 status: amended
-version: v1.9
+version: v1.10
 canonical: true
 scope: llth
 audience:
@@ -39,7 +39,7 @@ provenance:
 
 ## Status
 
-Amended (v1.9)
+Amended (v1.10)
 
 ---
 
@@ -103,7 +103,7 @@ The user chooses an expert for each request, from a menu that the `/mode` comman
 | Expert | Server (§4) | `reasoning_effort` | Intended for | Evidence |
 |---|---|---|---|---|
 | Default | S1 (3.7B) | `medium` | General questions and everyday tasks; the expert on first run | Same model and effort as Administration; not tested separately |
-| Writing | S1 (3.7B) | `low` | Writing, rewording, summaries, short replies | W1, W2, W4 correct in 1 to 2 s; wrong on D1, D4, P1 (`DOC-IMPL-015`) |
+| Writing | S1 (3.7B) | `medium` | Writing, rewording, summaries, short replies | With the system message, at `low` it repeated the identity text in ordinary replies and refused some tasks; `medium` is not tested for this |
 | Administration | S1 (3.7B) | `medium` | Dates, amounts, forms, structured admin text | At medium: D1 and P1 right, **D4 wrong** (a wrong fix), R2 right; W2 and W4 not read (§18). Thin evidence; 89 °C over 20 consecutive medium prompts (`DOC-IMPL-010` §7.2) |
 | Coding | S2 (MoVA) | `medium` | Python, data, anything with numbers | Correct on all seven probe prompts and the most complete W4 (`DOC-IMPL-015`). Only P1 and D4 are code, one sample each; the round 1 Python score (4.60) was at high effort, and medium has no scored round. Thin evidence |
 | Think | S2 (MoVA) | `high` | Hard reasoning, planning, prompts that look easier than they are | Round 1 configuration: Python 4.60, deceptive 3.80 (`DOC-IMPL-010`) |
@@ -157,7 +157,7 @@ Two configurations, exactly as scored in round 1 and as timed in `DOC-IMPL-016`.
 
 ### Negative
 
-- **A wrong choice gives a worse answer.** The Writing expert (low effort) is confidently wrong on numbers and code, and Administration (medium) is better but not reliable (D4 was wrong). The menu descriptions (§3) are the only mitigation.
+- **A wrong choice gives a worse answer.** The 3.7B experts (Default, Writing, Administration) at medium effort are not reliable on numbers and code (D4 was wrong). The menu descriptions (§3) are the only mitigation.
 - **The first-run expert is the small model.** Default runs the 3.7B, so a new user's questions on numbers and code go to it until another expert is chosen.
 - **The effect of the system message on quality is not measured.** The identity text, the spelling line and the instructions were not part of any scored run.
 - **The specialist is slow:** about 10 tokens per second, and a median 264 s per answer at high effort. Medium effort helps (the probe total fell from 971 s to 459 s), but MoVA answers are never instant.
@@ -231,3 +231,4 @@ Rejected: code would always wait for MoVA at high effort, the slowest setting, a
 | v1.7 | 2026-12-18 | §3: each expert gets a limit on the length of one reply (Writing 4,000, Administration 6,000, Coding 8,000, Think 16,000 tokens), a rough first value to be replaced after a proper test (`DOC-IMPL-021`); the expert file gains the key `max_tokens`; the output budget of 32,768 tokens is no longer the limit in use. |
 | v1.8 | 2026-12-29 | §3 adds the Default and Job Search experts, places the expert files in the program, and adds the identity text and the system message that carries it. |
 | v1.9 | 2026-12-29 | §3 lets the user add experts under the root, or replace one of LLTH's with a file of the same name. |
+| v1.10 | 2026-12-29 | §3: Writing runs at `medium` effort instead of `low`. |
