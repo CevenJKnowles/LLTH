@@ -6,6 +6,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Added
 
+- **`/test`** (ADR-015 §3): the current expert writes tests for a Python block of the last reply; they are shown, and after your approval run with it in the sandbox. Every test is run and reported, and finding none counts as a failure.
 - **`/run`** (ADR-015): runs a Python block of the last reply in a `bwrap` sandbox after your approval, with no network or access to your files, and within limits of time, memory and output. The result joins the conversation.
 - **A syntax line under each Python block** of a reply (ADR-015 §2): `Syntax: OK`, or the line and the error. Nothing is run.
 - **`/remember` and `/confirm`** (ADR-007 §3 and §6): `/remember <fact>` saves a memory and its index line without calling a model, after your approval in `ask`, the setting of every new session. `/confirm` switches to `auto`.

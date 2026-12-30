@@ -225,6 +225,7 @@ const COMMANDS = [
   { name: "/delete",   desc: "Put a file in the trash" },
   { name: "/move",     desc: "Move a file to another folder" },
   { name: "/run",      desc: "Run Python from the last reply" },
+  { name: "/test",     desc: "Have tests written, and run them" },
   { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
@@ -558,16 +559,17 @@ const remember = fact => create("/api/remember", { fact }, { line: a => `New mem
 const newProject = name => create("/api/project", { name },
   { line: a => `New project ${a.path}: ${a.name}`, done: answer => setProject(answer.project) });
 // the current expert's draft, or null if it was stopped or failed
-async function draftText(kind) {
+// a draft from the expert: its text, or null if it failed or was stopped
+async function draft(url, fields, doing) {
   const controller = new AbortController();
   busy = true; stop = () => controller.abort();
   input.readOnly = true; input.placeholder = "(Esc to stop)";
-  const waiting = startWaiting("Drafting");
+  const waiting = startWaiting(doing);
   let text = "", finish = null, failed = false;
   try {
-    const response = await fetch("/api/draft", {
+    const response = await fetch(url, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind, messages, project: project?.key ?? null }), signal: controller.signal,
+      body: JSON.stringify(fields), signal: controller.signal,
     });
     if (!response.ok) throw new Error(await problem(response));
     for await (const event of readLines(response)) {
@@ -592,7 +594,7 @@ async function draftText(kind) {
 // a session note or handoff: drafted, shown, then saved
 async function writeNote(kind, done) {
   if (!messages.length) { note("There is nothing in this chat to write down yet."); return; }
-  const text = await draftText(kind);
+  const text = await draft("/api/draft", { kind, messages, project: project?.key ?? null }, "Drafting");
   if (text === null) return;
   render(add("", "llth md", "LLTH"), text);
   log.scrollTop = log.scrollHeight;
@@ -764,30 +766,43 @@ async function checkSyntax(reply) {
     if (atEnd) log.scrollTop = log.scrollHeight;
   } catch { warn("The syntax of the code could not be checked."); }
 }
-// ---- /run: a Python block of the last reply, in the sandbox (ADR-015 §3 and §6) ----
+// ---- /run and /test: a Python block of the last reply, in the sandbox (ADR-015 §3 and §6) ----
 const ENDINGS = {
-  finished: "The program finished.",
-  failed: "The program failed.",
-  time: "The program was stopped at the time limit of 10 seconds.",
+  finished: ["The program finished.", "The tests passed."],
+  failed: ["The program failed.", "The tests failed."],
+  time: Array(2).fill("The program was stopped at the time limit of 10 seconds."),
 };
-function runCode() {
+const pythonOf = reply => [...reply.querySelectorAll("pre[data-python]")].map(pre => pre.textContent);
+function pickBlock(use) {                         // use(code, what it is called)
   if (state && !state.sandbox) { note("Code cannot be run here: the sandbox is not available. Only the syntax is checked."); return; }
-  const code = lastReply ? [...lastReply.shown.querySelectorAll("pre[data-python]")].map(pre => pre.textContent) : [];
+  const code = lastReply ? pythonOf(lastReply.shown) : [];
   if (!code.length) note("The last reply has no Python block.");
-  else if (code.length === 1) askToRun(code[0], "the Python block");
+  else if (code.length === 1) use(code[0], "the Python block");
   else {
     sel = 0;
     showMenu("code", code.map((block, i) => ({
       name: `Block ${i + 1}`, desc: block.trim().split("\n")[0].slice(0, 50),
-      act: () => askToRun(block, `Python block ${i + 1}`),
+      act: () => use(block, `Python block ${i + 1}`),
     })));
   }
 }
-function askToRun(code, what) {
-  note(`Run ${what} of the last reply in the sandbox`);
-  hold(() => execute(code, what), () => { release(); note("Cancelled. Nothing was run."); });
+// the tests are a draft, not a reply: /run and /test keep pointing at the code
+async function writeTests(code, what) {
+  const text = await draft("/api/test", { messages, code }, "Writing tests");
+  if (text === null) return;
+  const shown = add("", "llth md", "LLTH");
+  render(shown, text);
+  checkSyntax(shown);
+  log.scrollTop = log.scrollHeight;
+  const tests = pythonOf(shown).join("\n\n");
+  if (tests) askToRun(code, what, tests);
+  else note("The expert wrote no Python tests.");
 }
-async function execute(code, what) {
+function askToRun(code, what, tests) {
+  note(`Run ${tests ? "these tests with " : ""}${what} of the last reply in the sandbox`);
+  hold(() => execute(code, what, tests), () => { release(); note("Cancelled. Nothing was run."); });
+}
+async function execute(code, what, tests) {
   release();
   const controller = new AbortController();
   busy = true; stop = () => controller.abort();
@@ -796,12 +811,12 @@ async function execute(code, what) {
   try {
     const response = await fetch("/api/run", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }), signal: controller.signal,
+      body: JSON.stringify({ code, tests }), signal: controller.signal,
     });
     if (!response.ok) throw new Error(await problem(response));
     const result = await response.json();
     waiting.stop();
-    showRun(result, what);
+    showRun(result, what, tests);
   } catch (error) {
     waiting.stop();
     if (error.name === "AbortError") stopped("Stopped");
@@ -812,15 +827,16 @@ async function execute(code, what) {
     input.focus();
   }
 }
-function showRun({ ended, output, cut }, what) {
-  const how = ENDINGS[ended] + (cut ? " Only the first 10,000 characters are kept." : "");
+function showRun({ ended, output, cut }, what, tests) {
+  const how = ENDINGS[ended][tests ? 1 : 0] + (cut ? " Only the first 10,000 characters are kept." : "");
   note(output ? how : `${how} It printed nothing.`);
   if (output) {
     add("", "llth md", "Output").appendChild(codeBlock(output.replace(/\n$/, "").split("\n")));
     log.scrollTop = log.scrollHeight;
   }
   // the result joins the conversation, inside the reply it belongs to, so the turns still alternate
-  lastReply.sent.content += `\n\n[LLTH ran ${what} above. ${how} Output:\n${output}]`;
+  const ran = tests ? `these tests with ${what} above:\n\`\`\`python\n${tests}\n\`\`\`\n` : `${what} above. `;
+  lastReply.sent.content += `\n\n[LLTH ran ${ran}${how} Output:\n${output}]`;
 }
 async function send(text) {
   add(text, "you", "You");
@@ -953,7 +969,8 @@ function run(command) {
   else if (command === "/delete" || command === "/move") browse(command);
   else if (command === "/note") writeNote("note");
   else if (command === "/handoff") writeNote("handoff");
-  else if (command === "/run") runCode();
+  else if (command === "/run") pickBlock(askToRun);
+  else if (command === "/test") pickBlock(writeTests);
   else if (command === "/clear") clearChat();
   else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(15)} ${c.desc}`).join("\n"));
   else warn(`Unknown command ${command}. Type / to see the list.`);

@@ -14,6 +14,52 @@ TEMP_LIMIT = 64 * 1024**2
 PROCESS_LIMIT = 64
 OUTPUT_LIMIT = 10_000  # characters kept
 
+# Runs the block, then the expert's tests, and reports on every test itself, so that
+# a test that is written but never called cannot pass unseen.
+RUNNER = """\
+import asyncio as _asyncio, inspect as _inspect, linecache as _linecache
+import sys as _sys, unittest as _unittest
+
+_sys.modules["tested"] = _sys.modules["__main__"]
+__name__ = "tested"  # so that the block's own main part does not run
+
+
+def _part(name, source):
+    _linecache.cache[name] = (len(source), None, source.splitlines(True), name)
+    try:
+        exec(compile(source, name, "exec"), globals())
+    except SystemExit:
+        print(f"{name} ended the program before the tests could report.")
+        _sys.exit(1)
+
+
+class _Case(_unittest.FunctionTestCase):
+    def __str__(self):
+        return self._testFunc.__name__  # not the class unittest wraps it in
+
+
+_part("code.py", _CODE)
+_before = dict(globals())
+_part("tests.py", _TESTS)
+_suite = _unittest.TestSuite()
+for _name, _value in list(globals().items()):
+    if _before.get(_name) is _value:
+        continue
+    if isinstance(_value, type) and issubclass(_value, _unittest.TestCase):
+        if _value is not _unittest.TestCase:
+            _suite.addTests(_unittest.defaultTestLoader.loadTestsFromTestCase(_value))
+    elif _name.startswith("test") and _inspect.isfunction(_value):
+        if _inspect.iscoroutinefunction(_value):
+            _value = lambda run=_value: _asyncio.run(run())
+            _value.__name__ = _name
+        _suite.addTest(_Case(_value))
+if not _suite.countTestCases():
+    print("No tests were found.")
+    _sys.exit(1)
+_runner = _unittest.TextTestRunner(stream=_sys.stdout, verbosity=2)
+_sys.exit(not _runner.run(_suite).wasSuccessful())
+"""
+
 
 def check_syntax(code: str) -> str:
     """One line saying whether the code parses; nothing is run."""
@@ -25,6 +71,23 @@ def check_syntax(code: str) -> str:
     except (ValueError, RecursionError, MemoryError):
         return "Syntax: could not be checked"
     return "Syntax: OK"
+
+
+def test_request(code: str) -> str:
+    """What the expert is asked, to get tests for a block."""
+    return (
+        "Write tests for the Python code below. Your tests are added after the code "
+        "and run with it, so use its names directly: do not import the code and do "
+        "not repeat it. Write each test as a function whose name starts with test_ "
+        "and checks with plain assert, and do not call the test functions. Use only "
+        "the standard library, with no input, files or network. Reply with one "
+        f"python code block and nothing else.\n\n```python\n{code}\n```"
+    )
+
+
+def test_program(code: str, tests: str) -> str:
+    """One program that runs the block and then its tests."""
+    return f"_CODE = {code!r}\n_TESTS = {tests!r}\n{RUNNER}"
 
 
 def command(program: Path) -> list[str]:

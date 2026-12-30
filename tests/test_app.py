@@ -590,3 +590,18 @@ def test_another_host_name_is_refused(client):
 
 def test_the_browser_must_ask_again_for_the_page(client):
     assert client.get("/").headers["cache-control"] == "no-cache"
+
+
+def test_the_expert_is_asked_for_tests(client, server_alive, monkeypatch):
+    sent = []
+
+    async def reply(_settings, _expert, messages):
+        sent.extend(messages)
+        yield {"text": "tests"}
+
+    monkeypatch.setattr(app_module, "stream_reply", reply)
+    messages = [{"role": "user", "content": "add two numbers"}]
+    body = {"messages": messages, "code": "def add(a, b): ..."}
+    assert client.post("/api/test", json=body).json() == {"text": "tests"}
+    assert [m["role"] for m in sent] == ["system", "user", "user"]
+    assert "def add(a, b): ..." in sent[-1]["content"]

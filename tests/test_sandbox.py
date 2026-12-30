@@ -1,5 +1,6 @@
 import asyncio
 import subprocess
+import sys
 
 import pytest
 
@@ -140,3 +141,79 @@ def test_cancelling_a_run_stops_the_program():
     asyncio.run(cancel())
     left = subprocess.run(["pgrep", "-fx", f"/usr/bin/sleep {marker}"], check=False)
     assert left.returncode == 1
+
+
+def run_here(tests, code="def add(a, b):\n    return a + b\n"):
+    """The test program run by this Python: its output and whether it passed."""
+    program = sandbox.test_program(code, tests)
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", program],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return done.stdout + done.stderr, done.returncode == 0
+
+
+def test_every_test_runs_without_being_called():
+    output, passed = run_here(
+        "def test_good():\n    assert add(1, 2) == 3\n"
+        "def test_bad():\n    assert add(1, 2) == 4\n"
+    )
+    assert not passed
+    assert "test_good ... ok" in output
+    assert "test_bad ... FAIL" in output
+    assert "Ran 2 tests" in output
+    assert 'File "tests.py", line 4' in output
+    assert "assert add(1, 2) == 4" in output
+
+
+def test_classes_and_async_tests_run_too():
+    output, passed = run_here(
+        "import unittest\n"
+        "class Case(unittest.TestCase):\n"
+        "    def test_add(self):\n        self.assertEqual(add(1, 1), 2)\n"
+        "async def test_later():\n    assert False\n"
+    )
+    assert not passed
+    assert "Ran 2 tests" in output
+
+
+@pytest.mark.parametrize(
+    ("tests", "said"),
+    [
+        ("x = 1", "No tests were found."),
+        ("def check():\n    pass", "No tests were found."),
+        ("raise SystemExit(0)", "ended the program"),
+        ("def test_x(:\n", "SyntaxError"),
+    ],
+)
+def test_nothing_tested_is_never_a_pass(tests, said):
+    output, passed = run_here(tests)
+    assert said in output
+    assert not passed
+
+
+def test_the_blocks_main_part_does_not_run_and_future_imports_work():
+    code = (
+        "from __future__ import annotations\n"
+        "from dataclasses import dataclass\n"
+        "@dataclass\nclass P:\n    x: int\n"
+        "if __name__ == '__main__':\n    raise SystemExit('main ran')\n"
+    )
+    output, passed = run_here("def test_p():\n    assert P(1).x == 1\n", code)
+    assert passed, output
+
+
+def test_a_test_function_of_the_block_is_not_taken_for_a_test():
+    code = "def test_connection(host):\n    return host\n"
+    output, passed = run_here("def test_it():\n    assert test_connection(1)\n", code)
+    assert passed, output
+    assert "Ran 1 test" in output
+
+
+@needs_sandbox
+def test_tests_run_in_the_sandbox():
+    result = run(sandbox.test_program("ONE = 1", "def test_one():\n    assert ONE"))
+    assert result["ended"] == "finished"
+    assert "OK" in result["output"]

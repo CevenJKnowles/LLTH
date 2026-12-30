@@ -411,6 +411,19 @@ async def warn_if_long(
         yield event
 
 
+@app.post("/api/test")
+def write_tests(
+    messages: Annotated[list[dict], Body(min_length=1)],
+    code: Annotated[str, Body()],
+) -> StreamingResponse:
+    """Stream tests for a block, written by the current expert."""
+    state = current_state()
+    expert = ready_expert(state)
+    messages = [*messages, {"role": "user", "content": sandbox.test_request(code)}]
+    events = stream_reply(state.settings, expert, with_system(state, expert, messages))
+    return StreamingResponse(to_lines(events), media_type="application/x-ndjson")
+
+
 @app.post("/api/syntax")
 def syntax(blocks: Annotated[list[str], Body(embed=True)]) -> list[str]:
     """A line on each Python block of a reply: whether it parses."""
@@ -418,8 +431,14 @@ def syntax(blocks: Annotated[list[str], Body(embed=True)]) -> list[str]:
 
 
 @app.post("/api/run")
-async def run_code(request: Request, code: Annotated[str, Body(embed=True)]) -> dict:
+async def run_code(
+    request: Request,
+    code: Annotated[str, Body(embed=True)],
+    tests: Annotated[str | None, Body()] = None,
+) -> dict:
     """Run approved code in the sandbox; a page that stops waiting stops the run."""
+    if tests is not None:
+        code = sandbox.test_program(code, tests)
     if not sandbox.available():
         raise HTTPException(status_code=409, detail="The sandbox is not available.")
     task = asyncio.create_task(sandbox.run(code))
