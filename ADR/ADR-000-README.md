@@ -3,7 +3,7 @@ id: ADR-000
 title: README | ADR
 type: adr
 status: accepted
-version: v1.98
+version: v1.101
 canonical: true
 scope: llth
 audience:
@@ -46,7 +46,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-002 — Native User-Space Install, No Docker, Localhost Only**
   Path: `$LLTH_HOME/ADR/ADR-002-native-user-space-install-no-docker-localhost-only.md`
-  Status: amended (v1.3 — location of the release binary added)
+  Status: amended (v1.4 — the web page answers only to `127.0.0.1` and `localhost`; location of the release binary added)
 
 - **ADR-003 — llama.cpp Build Configuration**
   Path: `$LLTH_HOME/ADR/ADR-003-llama-cpp-build-configuration.md`
@@ -62,7 +62,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-006 — Interface, a Local Web Page with an Expert Menu**
   Path: `$LLTH_HOME/ADR/ADR-006-interface-local-web-page-and-expert-menu.md`
-  Status: amended (v1.24 — the approval instruction in Labradorite; a line names each change to the user's files, /confirm opens a menu; replies shown formatted from Markdown; a reply that reaches its limit shows a warning; local web page; Confirm has ask and auto in the first version, FastAPI and one HTML file, localhost only; the Confirm setting from ADR-007; document intake from ADR-008, with a drop or a file chooser; the export menu from ADR-009; depends on ADR-005)
+  Status: amended (v1.25 — `/run`, `/test` and the syntax line; the approval instruction in Labradorite; a line names each change to the user's files, /confirm opens a menu; replies shown formatted from Markdown; a reply that reaches its limit shows a warning; local web page; Confirm has ask and auto in the first version, FastAPI and one HTML file, localhost only; the Confirm setting from ADR-007; document intake from ADR-008, with a drop or a file chooser; the export menu from ADR-009; depends on ADR-005)
 
 - **ADR-007 — Storage and Memory, Directory Tree, Locations and Confirmation**
   Path: `$LLTH_HOME/ADR/ADR-007-storage-and-memory-directory-tree-and-confirmation.md`
@@ -82,7 +82,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 
 - **ADR-011 — Python Project Layout, Tooling and Dependencies**
   Path: `$LLTH_HOME/ADR/ADR-011-python-project-layout-tooling-and-dependencies.md`
-  Status: amended (v1.11 — `memory.py`, `projects.py`, `notes.py`, `files.py`; `src/llth/` layout and the module table (`settings.py`, `thinking.py`, `storage.py`, `data_root.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
+  Status: amended (v1.12 — `sandbox.py`; `memory.py`, `projects.py`, `notes.py`, `files.py`; `src/llth/` layout and the module table (`settings.py`, `thinking.py`, `storage.py`, `data_root.py` added), uv and `uv.lock`, dependencies without version limits, `httpx` for streaming, a `llth` console script)
 
 - **ADR-012 — Code Checks in Continuous Integration**
   Path: `$LLTH_HOME/ADR/ADR-012-code-checks-in-continuous-integration.md`
@@ -95,3 +95,7 @@ ADRs capture why a decision was made, so a sub-optimal decision can always be tr
 - **ADR-014 — Release Versioning, Tags and Changelog**
   Path: `$LLTH_HOME/ADR/ADR-014-release-versioning-tags-and-changelog.md`
   Status: amended (v1.7 — version counting starts now; Semantic Versioning with the PEP 440 spelling in the package, a Keep a Changelog `CHANGELOG.md`, `0.0.N` until the first alpha, tags and GitHub Releases at releases and major updates)
+
+- **ADR-015 — Code Verification in a Sandbox**
+  Path: `$LLTH_HOME/ADR/ADR-015-code-verification-in-a-sandbox.md`
+  Status: amended (v1.1 — memory limit for each process; Python only; syntax check, `/run` and `/test` in a `bwrap` sandbox with approval and limits)

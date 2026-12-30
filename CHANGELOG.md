@@ -6,6 +6,9 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Added
 
+- **`/test`** (ADR-015 §3): the current expert writes tests for a Python block of the last reply; they are shown, and after your approval run with it in the sandbox. Every test is run and reported, and finding none counts as a failure.
+- **`/run`** (ADR-015): runs a Python block of the last reply in a `bwrap` sandbox after your approval, with no network or access to your files, and within limits of time, memory and output. The result joins the conversation.
+- **A syntax line under each Python block** of a reply (ADR-015 §2): `Syntax: OK`, or the line and the error. Nothing is run.
 - **`/remember` and `/confirm`** (ADR-007 §3 and §6): `/remember <fact>` saves a memory and its index line without calling a model, after your approval in `ask`, the setting of every new session. `/confirm` switches to `auto`.
 - **`/project`** (ADR-007 §3): choose a project, or start one by typing `/project <name>`, after your approval in `ask`. With a project chosen, the experts read its `PROJECT.md` and handoff, and the bottom line names it.
 - **`/note` and `/handoff`** (ADR-007 §3): the current expert drafts a session note or handoff at low effort; it is shown, then saved after your approval or, in `auto`, within your limits. `/clear` offers a note first.
@@ -28,6 +31,7 @@ All notable changes to LLTH are recorded in this file. The format follows [Keep 
 
 ### Fixed
 
+- **LLTH answered requests under any host name,** so a website could have reached it by pointing its own name at this computer; it now answers only to `127.0.0.1` and `localhost` (ADR-002 §2).
 - **A drafted note or handoff could record details from an example or template as facts;** the request now tells the expert to take facts from your messages. This happens less often, not never.
 - **The instruction to approve a change was hard to read;** it is now in the lighter Labradorite (ADR-006 §6).
 - **Enter and Esc did nothing after a click in the conversation** while a change waited for approval or a reply was coming.

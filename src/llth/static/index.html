@@ -90,6 +90,8 @@
   .md pre { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .3rem; white-space: pre; overflow-wrap: normal; }
   .md table { border-collapse: collapse; overflow-wrap: normal; }
   .md th, .md td { padding: .2rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .md pre:has(+ .syntax) { margin-bottom: .2rem; }
+  .md .syntax { font-size: .875rem; color: var(--dim); }
   .msg.sys { color: var(--dim); }
   .msg.load { color: var(--heading); }
   .msg.wait { color: var(--dim); font-size: .875rem; }   /* "Thinking… 42 s (Esc to stop)": Garnet, one size smaller */
@@ -177,6 +179,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastWarning = null;            // so that a repeated problem is shown once
 let confirmSetting = "ask";        // for this session: the open page (ADR-007 §6)
 let project = null;                // {key, name}, for this session
+let lastReply = null;              // {shown, sent}: on screen and in the conversation
 let noted = 0;                     // how much of the conversation the last session note covers
 let back = null;                   // goes one folder up, while a file menu has a level above it
 let pending = null;                // a change being sent, or waiting for approval
@@ -200,7 +203,7 @@ const stopped = text => add("! " + text, "warn");
 function announce(text) {                       // for screen readers only
   const d = document.createElement("div"); d.className = "sr-only"; d.textContent = text; log.appendChild(d);
 }
-const HEADS = { expert: "Choose an expert", a11y: "Accessibility", confirm: "Confirm", project: "Project" };
+const HEADS = { code: "Run which block?", expert: "Choose an expert", a11y: "Accessibility", confirm: "Confirm", project: "Project" };
 const CONFIRM = [
   { name: "ask",  desc: "Ask before every change",               spoken: "manual" },
   { name: "auto", desc: "Change without asking, within your limits", spoken: "automatic" },
@@ -221,12 +224,14 @@ const COMMANDS = [
   { name: "/handoff",  desc: "Save what a new session reads first" },
   { name: "/delete",   desc: "Put a file in the trash" },
   { name: "/move",     desc: "Move a file to another folder" },
+  { name: "/run",      desc: "Run Python from the last reply" },
+  { name: "/test",     desc: "Have tests written, and run them" },
   { name: "/accessibility", desc: "Prompt box and contrast" },
 ];
 
 // ---- Markdown: LLTH's replies only (ADR-006 §2a) ----
 // Every element is built here and the model's text goes in as text, never as HTML. What is not listed in §2a stays as written.
-const FENCE = /^([ \t]*)(`{3,}|~{3,})[^`]*$/;
+const FENCE = /^([ \t]*)(`{3,}|~{3,})([^`]*)$/;
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(?=\S)(.*?)(?:[ \t]+#+)?[ \t]*$/;
 const ITEM = /^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+(?=\S)/;
 const RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;     // "* * *" is not a list
@@ -236,7 +241,7 @@ const dedent = (line, n) => line.slice(Math.min(n, indent(line)));
 const itemStart = line => line !== undefined && !RULE.test(line) ? line.match(ITEM) : null;
 function element(tag, ...children) { const e = document.createElement(tag); e.append(...children); return e; }
 
-function openFence(line) { const m = line.match(FENCE); return m ? { pad: m[1].length, mark: m[2] } : null; }
+function openFence(line) { const m = line.match(FENCE); return m ? { pad: m[1].length, mark: m[2], python: /^\s*(python|py)(\s|$)/i.test(m[3]) } : null; }
 function closesFence(line, fence) {
   const text = line.trim();
   return indent(line) <= fence.pad + 3 && text.length >= fence.mark.length && text === fence.mark[0].repeat(text.length);
@@ -366,7 +371,11 @@ function blocks(lines) {
       for (i++; i < lines.length && !closesFence(lines[i], fence); i++);
       const body = lines.slice(from + 1, i).map(line => dedent(line, fence.pad));
       i++;
-      make = () => codeBlock(body);
+      make = () => {
+        const pre = codeBlock(body);
+        if (fence.python) pre.dataset.python = "on";
+        return pre;
+      };
     } else if ((m = lines[i].match(HEADING))) {
       const [, hashes, title] = m;               // h1 is the page title
       make = () => inline(element("h" + Math.min(hashes.length + 1, 6)), title);
@@ -550,16 +559,17 @@ const remember = fact => create("/api/remember", { fact }, { line: a => `New mem
 const newProject = name => create("/api/project", { name },
   { line: a => `New project ${a.path}: ${a.name}`, done: answer => setProject(answer.project) });
 // the current expert's draft, or null if it was stopped or failed
-async function draftText(kind) {
+// a draft from the expert: its text, or null if it failed or was stopped
+async function draft(url, fields, doing) {
   const controller = new AbortController();
   busy = true; stop = () => controller.abort();
   input.readOnly = true; input.placeholder = "(Esc to stop)";
-  const waiting = startWaiting("Drafting");
+  const waiting = startWaiting(doing);
   let text = "", finish = null, failed = false;
   try {
-    const response = await fetch("/api/draft", {
+    const response = await fetch(url, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind, messages, project: project?.key ?? null }), signal: controller.signal,
+      body: JSON.stringify(fields), signal: controller.signal,
     });
     if (!response.ok) throw new Error(await problem(response));
     for await (const event of readLines(response)) {
@@ -584,7 +594,7 @@ async function draftText(kind) {
 // a session note or handoff: drafted, shown, then saved
 async function writeNote(kind, done) {
   if (!messages.length) { note("There is nothing in this chat to write down yet."); return; }
-  const text = await draftText(kind);
+  const text = await draft("/api/draft", { kind, messages, project: project?.key ?? null }, "Drafting");
   if (text === null) return;
   render(add("", "llth md", "LLTH"), text);
   log.scrollTop = log.scrollHeight;
@@ -740,6 +750,94 @@ function startWaiting(doing = "Thinking") {     // "Thinking… 42 s (Esc to sto
   const timer = setInterval(() => { seconds++; draw(); }, 1000);
   return { stop() { clearInterval(timer); line.remove(); } };
 }
+// a line under each Python block of a finished reply (ADR-015 §2)
+async function checkSyntax(reply) {
+  const code = [...reply.querySelectorAll("pre[data-python]")];
+  if (!code.length) return;
+  try {
+    const response = await fetch("/api/syntax", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ blocks: code.map(pre => pre.textContent) }),
+    });
+    if (!response.ok) throw new Error();
+    const results = await response.json();
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 4;
+    code.forEach((pre, i) => { const line = element("div", results[i]); line.className = "syntax"; pre.after(line); });
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  } catch { warn("The syntax of the code could not be checked."); }
+}
+// ---- /run and /test: a Python block of the last reply, in the sandbox (ADR-015 §3 and §6) ----
+const ENDINGS = {
+  finished: ["The program finished.", "The tests passed."],
+  failed: ["The program failed.", "The tests failed."],
+  time: Array(2).fill("The program was stopped at the time limit of 10 seconds."),
+};
+const pythonOf = reply => [...reply.querySelectorAll("pre[data-python]")].map(pre => pre.textContent);
+function pickBlock(use) {                         // use(code, what it is called)
+  if (state && !state.sandbox) { note("Code cannot be run here: the sandbox is not available. Only the syntax is checked."); return; }
+  const code = lastReply ? pythonOf(lastReply.shown) : [];
+  if (!code.length) note("The last reply has no Python block.");
+  else if (code.length === 1) use(code[0], "the Python block");
+  else {
+    sel = 0;
+    showMenu("code", code.map((block, i) => ({
+      name: `Block ${i + 1}`, desc: block.trim().split("\n")[0].slice(0, 50),
+      act: () => use(block, `Python block ${i + 1}`),
+    })));
+  }
+}
+// the tests are a draft, not a reply: /run and /test keep pointing at the code
+async function writeTests(code, what) {
+  const text = await draft("/api/test", { messages, code }, "Writing tests");
+  if (text === null) return;
+  const shown = add("", "llth md", "LLTH");
+  render(shown, text);
+  checkSyntax(shown);
+  log.scrollTop = log.scrollHeight;
+  const tests = pythonOf(shown).join("\n\n");
+  if (tests) askToRun(code, what, tests);
+  else note("The expert wrote no Python tests.");
+}
+function askToRun(code, what, tests) {
+  note(`Run ${tests ? "these tests with " : ""}${what} of the last reply in the sandbox`);
+  hold(() => execute(code, what, tests), () => { release(); note("Cancelled. Nothing was run."); });
+}
+async function execute(code, what, tests) {
+  release();
+  const controller = new AbortController();
+  busy = true; stop = () => controller.abort();
+  input.readOnly = true; input.placeholder = "(Esc to stop)";
+  const waiting = startWaiting("Running");
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, tests }), signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(await problem(response));
+    const result = await response.json();
+    waiting.stop();
+    showRun(result, what, tests);
+  } catch (error) {
+    waiting.stop();
+    if (error.name === "AbortError") stopped("Stopped");
+    else warn(error instanceof TypeError ? "The connection to LLTH was lost." : error.message);
+  } finally {
+    busy = false; stop = null;
+    input.readOnly = false; input.placeholder = PLACEHOLDER;
+    input.focus();
+  }
+}
+function showRun({ ended, output, cut }, what, tests) {
+  const how = ENDINGS[ended][tests ? 1 : 0] + (cut ? " Only the first 10,000 characters are kept." : "");
+  note(output ? how : `${how} It printed nothing.`);
+  if (output) {
+    add("", "llth md", "Output").appendChild(codeBlock(output.replace(/\n$/, "").split("\n")));
+    log.scrollTop = log.scrollHeight;
+  }
+  // the result joins the conversation, inside the reply it belongs to, so the turns still alternate
+  const ran = tests ? `these tests with ${what} above:\n\`\`\`python\n${tests}\n\`\`\`\n` : `${what} above. `;
+  lastReply.sent.content += `\n\n[LLTH ran ${ran}${how} Output:\n${output}]`;
+}
 async function send(text) {
   add(text, "you", "You");
   messages.push({ role: "user", content: text });
@@ -781,10 +879,14 @@ async function send(text) {
   } finally {
     waiting.stop();
     if (REDUCED && answer) show();              // a reduced-motion reply is shown once, complete
-    if (reply) paint();                         // the last words, before any line that follows them
+    if (reply) { paint(); checkSyntax(reply); } // the last words, before any line that follows them
     if (aborted) stopped("Stopped");
     else if (finish === "length") stopped("Stopped at the length limit");
-    if (answer) messages.push({ role: "assistant", content: answer }); else messages.pop();
+    if (answer) {
+      const sent = { role: "assistant", content: answer };
+      messages.push(sent);
+      lastReply = reply ? { shown: reply, sent } : null;
+    } else messages.pop();
     overview();
     busy = false; stop = null;
     input.readOnly = false; input.placeholder = PLACEHOLDER;
@@ -797,7 +899,7 @@ async function send(text) {
 // ---- a new conversation ----
 function start() {
   log.replaceChildren();
-  used = 0; tps = null; messages = []; noted = 0;
+  used = 0; tps = null; messages = []; noted = 0; lastReply = null;
   add("What would you like to do today?", "llth", "LLTH");
   if (state) overview();
 }
@@ -835,7 +937,7 @@ function choose() {
   const item = menuItems[sel];
   if (!item) return;
   if (menuMode === "cmd") { hideMenu(); input.value = ""; run(item.name); }
-  else if (menuMode === "files") { hideMenu(); input.value = ""; item.act(); }
+  else if (menuMode === "files" || menuMode === "code") { hideMenu(); input.value = ""; item.act(); }
   else if (menuMode === "project") {
     hideMenu();
     if (item.fresh) input.value = "/project ";               // the name is typed after it
@@ -867,6 +969,8 @@ function run(command) {
   else if (command === "/delete" || command === "/move") browse(command);
   else if (command === "/note") writeNote("note");
   else if (command === "/handoff") writeNote("handoff");
+  else if (command === "/run") pickBlock(askToRun);
+  else if (command === "/test") pickBlock(writeTests);
   else if (command === "/clear") clearChat();
   else if (command === "/help") note(COMMANDS.map(c => `${c.name.padEnd(15)} ${c.desc}`).join("\n"));
   else warn(`Unknown command ${command}. Type / to see the list.`);

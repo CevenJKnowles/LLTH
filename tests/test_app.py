@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from llth import app as app_module
-from llth import settings
+from llth import sandbox, settings
 from llth.app import State
 from llth.experts import Expert
 from llth.servers import Server, ServerSettings
@@ -50,6 +50,10 @@ class FakeSwap:
         self.release.wait(timeout=5)
 
 
+# the address the page is opened at; the app refuses other host names
+URL = "http://127.0.0.1"
+
+
 @pytest.fixture
 def state(monkeypatch):
     """A state with three experts on two servers, in place of the real one."""
@@ -67,7 +71,7 @@ def state(monkeypatch):
 @pytest.fixture
 def client(state):
     """A client that does not run the lifespan, so no model server starts."""
-    return TestClient(app_module.app)
+    return TestClient(app_module.app, base_url=URL)
 
 
 @pytest.fixture
@@ -131,6 +135,7 @@ def test_state_lists_the_experts_in_order(client):
         "context": None,
         "error": None,
         "accessibility": {"always_highlight": False, "high_contrast": False},
+        "sandbox": sandbox.available(),
     }
 
 
@@ -243,7 +248,7 @@ def test_without_instructions_the_message_ends_with_the_spelling(
 
 
 def test_the_lifespan_starts_the_current_experts_server(state, swap):
-    with TestClient(app_module.app):
+    with TestClient(app_module.app, base_url=URL):
         assert swap.started.wait(timeout=5)
         assert swap.keys == ["S1"]
 
@@ -253,7 +258,7 @@ def test_the_lifespan_stops_a_running_server_at_exit(
 ):
     stopped = []
     monkeypatch.setattr(app_module, "stop_server", stopped.append)
-    with TestClient(app_module.app):
+    with TestClient(app_module.app, base_url=URL):
         assert stopped == []
     assert len(stopped) == 1
 
@@ -543,5 +548,60 @@ def test_a_delete_asks_even_in_auto_and_a_memory_move_too(client):
     assert client.get("/api/files?folder=LLTH/settings").status_code == 404
 
 
+def test_each_block_gets_a_syntax_line(client):
+    answer = client.post("/api/syntax", json={"blocks": ["x = 1", "x ="]})
+    ok, error = answer.json()
+    assert ok == "Syntax: OK"
+    assert error.startswith("Syntax: line 1: ")
+
+
+@pytest.mark.skipif(not sandbox.available(), reason="the sandbox cannot start here")
+def test_approved_code_is_run(client):
+    answer = client.post("/api/run", json={"code": "print(6 * 7)"})
+    assert answer.json() == {"ended": "finished", "output": "42\n", "cut": False}
+
+
+def test_without_a_sandbox_nothing_is_run(client, monkeypatch):
+    monkeypatch.setattr(sandbox, "available", lambda: False)
+    assert client.get("/api/state").json()["sandbox"] is False
+    assert client.post("/api/run", json={"code": "print(1)"}).status_code == 409
+
+
+def test_another_website_cannot_run_code(client, monkeypatch):
+    monkeypatch.setattr(sandbox, "run", lambda code: pytest.fail("the code ran"))
+    for headers in ({"Content-Type": "text/plain"}, {}):
+        answer = client.post("/api/run", content='{"code": "1"}', headers=headers)
+        assert answer.status_code == 422
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1:8765", "localhost:8765"])
+def test_the_app_answers_to_its_own_address(client, host):
+    assert client.get("/", headers={"host": host}).status_code == 200
+
+
+def test_another_host_name_is_refused(client):
+    headers = {"host": "attacker.example:8765"}
+    assert client.get("/", headers=headers).status_code == 400
+    body = {"fact": "planted", "setting": "auto"}
+    answer = client.post("/api/remember", json=body, headers=headers)
+    assert answer.status_code == 400
+    assert memories() == []
+
+
 def test_the_browser_must_ask_again_for_the_page(client):
     assert client.get("/").headers["cache-control"] == "no-cache"
+
+
+def test_the_expert_is_asked_for_tests(client, server_alive, monkeypatch):
+    sent = []
+
+    async def reply(_settings, _expert, messages):
+        sent.extend(messages)
+        yield {"text": "tests"}
+
+    monkeypatch.setattr(app_module, "stream_reply", reply)
+    messages = [{"role": "user", "content": "add two numbers"}]
+    body = {"messages": messages, "code": "def add(a, b): ..."}
+    assert client.post("/api/test", json=body).json() == {"text": "tests"}
+    assert [m["role"] for m in sent] == ["system", "user", "user"]
+    assert "def add(a, b): ..." in sent[-1]["content"]
